@@ -36,3 +36,17 @@ Aplique em todo vídeo novo:
 - **Render sem piscar:** vários processos com `--concurrency=1` cada (nunca várias abas no mesmo processo) e
   conferir quadros corrompidos antes de entregar.
 - Ao entregar, sugira título curto com curiosidade + 3 a 5 hashtags.
+
+## Fluxo de trabalho: eu escrevo a narração
+
+1. O usuário manda o **tema** (pessoa, fato, notícia).
+2. Eu **pesquiso os fatos** (datas, números, nomes) e escrevo o **texto da narração** em português do Brasil:
+   - **35–50 s** ≈ 130–180 palavras (~3,7 palavras/s), frases curtas, ritmo de conversa.
+   - **Gancho na 1ª frase** (o fato mais surpreendente, o fim da história ou um contraste forte) — nada de "imagine…".
+   - Batidas da skill: gancho → cenário → ação subindo em 3–4 batidas → virada → explicação com comparação do dia a dia
+     → final com pergunta ou reviravolta que puxe comentário.
+   - Uma ideia visual por frase (cada frase vira uma cena/cartão); números redondos e fáceis de mostrar na tela.
+   - Sem descrever o que já está na imagem; sem fatos que não consegui confirmar (aviso o que não confirmei).
+   - Entrego junto: a lista de fatos com fontes, sugestão de título/hashtags e o plano rápido das cenas.
+3. O usuário gera a voz na **ElevenLabs** e manda o **MP3** aqui.
+4. Eu faço a animação com a skill `desenho-animado` seguindo as regras de retenção acima.
