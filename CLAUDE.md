@@ -18,3 +18,21 @@ use **sempre** a skill `desenho-animado` e faça um vídeo com **bonecos em 2D**
 - Com um vídeo: replique a história e o ritmo, mas com bonecos, cenas e roteiro próprios no estilo da skill.
 - Se a skill não estiver instalada em `~/.claude/skills/desenho-animado/`, instale-a antes a partir de
   https://github.com/davixavier-coder/Animated-23D-Xavier.
+
+## Regras de retenção (aprendidas com o 1º vídeo: 44% saíram aos 2 s, média de 8 s em 105 s)
+
+Aplique em todo vídeo novo:
+- **Gancho nos 2 primeiros segundos.** O quadro 1 já tem rosto grande do personagem principal, movimento (zoom/pop)
+  e som. Nunca abrir com prédio, paisagem ou boneco pequeno.
+- **Texto de gancho na tela desde o quadro 1**, grande e curto, resumindo o fato mais surpreendente
+  (ex.: "ERA ESCRITURÁRIO… AGORA VAI COMANDAR A ECONOMIA DO BRASIL").
+- **Começar pelo fim / pelo clímax** e depois voltar ao começo da história.
+- **Narração:** se o texto/áudio começar devagar, sugira ao usuário uma frase de abertura de impacto (o ponto
+  principal nos primeiros 3 s). Se só houver o áudio, reordene trechos para abrir com a frase mais forte.
+- **Duração alvo: 35–50 s.** Se a narração for bem mais longa, avise e ofereça uma versão curta além da completa.
+- **Nunca ficar parado:** troca de plano ou elemento novo na tela a cada 2–3 s (cartões, números, gráficos, ícones,
+  socos de zoom); legenda palavra por palavra em Cal Sans.
+- **Capa:** escolha e entregue um quadro com o rosto do personagem + texto forte (não um cenário vazio).
+- **Render sem piscar:** vários processos com `--concurrency=1` cada (nunca várias abas no mesmo processo) e
+  conferir quadros corrompidos antes de entregar.
+- Ao entregar, sugira título curto com curiosidade + 3 a 5 hashtags.
