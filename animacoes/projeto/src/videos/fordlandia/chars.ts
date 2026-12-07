@@ -263,10 +263,11 @@ export class Char {
     this.legL.root.rotation.x = -swing; this.legL.mid.rotation.x = knee(-1);
     this.legR.root.rotation.x = swing; this.legR.mid.rotation.x = knee(1);
     // ginga: sobe e desce 2x por ciclo, balança de lado
-    const bob = w === undefined ? Math.sin(t * 2.4) * 0.006 : Math.abs(Math.cos(ph)) * 0.05 * st;
+    // parado também tem ginga: balança o peso de um pé pro outro, respira, mexe os braços
+    const bob = w === undefined ? Math.sin(t * 2.4) * 0.012 + Math.abs(Math.sin(t * 1.15)) * 0.012 : Math.abs(Math.cos(ph)) * 0.05 * st;
     const hop = p.hop ?? 0;
     this.hips.position.y = bob + hop;
-    this.hips.rotation.z = w === undefined ? Math.sin(t * 1.3) * 0.015 : Math.sin(ph) * 0.06 * st;
+    this.hips.rotation.z = w === undefined ? Math.sin(t * 1.15) * 0.045 : Math.sin(ph) * 0.06 * st;
     this.hips.rotation.y = w === undefined ? 0 : Math.sin(ph) * 0.08 * st;
     if (hop > 0.001) { this.legL.root.rotation.x -= 0.4; this.legR.root.rotation.x -= 0.4; this.legL.mid.rotation.x += 0.8; this.legR.mid.rotation.x += 0.8; }
     // respiração + amassada
@@ -276,12 +277,13 @@ export class Char {
     this.hips.rotation.x = -(p.lean ?? 0);
     // braços: balanço da caminhada + gesto; cotovelo sempre um pouco dobrado (nada de braço de robô)
     const aw = swing * 0.9;
-    this.armL.root.rotation.set(-(p.fwdL ?? 0) + aw, 0, -(p.armL ?? 0.18));
-    this.armR.root.rotation.set(-(p.fwdR ?? 0) - aw, 0, p.armR ?? 0.18);
+    const idle = w === undefined ? Math.sin(t * 1.15) * 0.07 : 0;
+    this.armL.root.rotation.set(-(p.fwdL ?? 0) + aw - idle * 0.6, 0, -(p.armL ?? 0.18) - idle);
+    this.armR.root.rotation.set(-(p.fwdR ?? 0) - aw + idle * 0.6, 0, (p.armR ?? 0.18) - idle);
     this.armL.mid.rotation.x = -(p.elbowL ?? 0.25) - (w === undefined ? 0 : Math.max(0, -Math.sin(ph)) * 0.4);
     this.armR.mid.rotation.x = -(p.elbowR ?? 0.25) - (w === undefined ? 0 : Math.max(0, Math.sin(ph)) * 0.4);
     // cabeça: inclina, acena; chapéu atrasa um pouco o movimento
-    this.head.rotation.z = (p.tilt ?? 0) + Math.sin(t * 1.7 + 1) * 0.02;
+    this.head.rotation.z = (p.tilt ?? 0) + Math.sin(t * 1.7 + 1) * 0.04 - (w === undefined ? Math.sin(t * 1.15) * 0.03 : 0);
     this.head.rotation.x = (p.nod ?? 0) + (w === undefined ? 0 : Math.cos(ph * 2) * 0.03);
     this.hat.rotation.x = w === undefined ? 0 : Math.cos(ph * 2 - 0.9) * 0.05;
     this.hat.position.y = this.hat.position.y; // (o chapéu fica preso; só balança)

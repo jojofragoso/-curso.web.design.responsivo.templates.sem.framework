@@ -9,20 +9,21 @@ import { NOINK } from "../pisa/ink";
 export const FPS = 30;
 // ------------------------------------------------------------------ tempos (s) — ajustados pela narração
 export const T = {
-  amazonia: 2.9, nunca: 3.96, prestasse: 5.04,
-  y1928: 6.0, rei: 8.16, pneus: 10.05, ingleses: 12.48, comprou: 13.27, para: 14.35, paises: 15.43,
-  mandou: 16.4, casa: 18.28, hospital: 18.92, piscina: 19.29, golfe: 20.2, refeitorio: 20.99, hamburguer: 21.36, aveia: 21.9,
-  bebida: 22.42, proibida: 22.94,
-  seringueiros: 24.18, riram: 25.26, golfe2: 25.78, selva: 27.11,
-  riram2: 28.35, plantacao: 29.97, amazonia2: 30.76, sozinha: 31.95, longe: 33.5, americanos: 34.29, fila: 35.1, colada: 35.74, montagem: 37.46,
-  sabe: 38.43, gripe: 40.84, espirra: 42.44, turma: 43.09, pega: 43.63,
-  praga: 44.42, folha: 45.23, secou: 46.31, arvore: 47.39,
-  trabalhadores: 48.9, comida: 49.42, bandejao: 50.87, horario: 51.24, sol: 52.32,
-  y1930: 53.65, cansaram: 54.84, quebraram: 55.36, gerentes: 57.08, fugiram: 57.35, barcos: 57.89,
-  sorte: 59.67, nova: 62.57, abaixo: 63.21, azar: 64.15, sintetica: 66.24,
-  y1945: 67.76, neto: 69.75, devolveu: 70.29, brasil: 71.1, vinte: 72.97, milhoes: 73.24, vendeu: 74.3, duzentos: 74.84, mil: 76.19,
-  henry: 77.7, nunca2: 78.49, pisou: 78.76, cidade: 79.58,
-  fim: 81.2,
+  // tempos tirados de words.json (narração ElevenLabs, 103,7 s)
+  amazonia: 4.14, nunca: 5.54, prestasse: 6.94,
+  y1928: 8.9, rei: 10.4, pneus: 12.64, ingleses: 14.96, comprou: 16.76, para: 17.66, paises: 19.18,
+  mandou: 20.42, casa: 22.82, hospital: 23.98, piscina: 24.8, golfe: 25.6, refeitorio: 26.98, hamburguer: 27.84, aveia: 28.62,
+  bebida: 29.06, proibida: 30.32,
+  seringueiros: 31.66, riram: 33.52, golfe2: 34.4, selva: 35.96,
+  riram2: 37.2, plantacao: 39.0, amazonia2: 40.38, sozinha: 42.14, longe: 44.6, americanos: 45.66, fila: 46.96, colada: 47.96, montagem: 50.0,
+  sabe: 51.1, gripe: 53.42, espirra: 55.38, turma: 56.26, pega: 57.1,
+  praga: 58.24, folha: 59.3, secou: 60.46, arvore: 61.9,
+  trabalhadores: 63.12, comida: 64.36, bandejao: 66.22, horario: 67.1, sol: 68.2,
+  y1930: 70.1, cansaram: 71.4, quebraram: 72.52, gerentes: 74.96, fugiram: 75.32, barcos: 76.18,
+  sorte: 77.62, nova: 80.66, abaixo: 81.72, azar: 83.08, sintetica: 86.76,
+  y1945: 88.36, neto: 90.34, devolveu: 90.98, brasil: 92.22, vinte: 94.84, milhoes: 95.3, vendeu: 97.04, duzentos: 97.78, mil: 99.24,
+  henry: 100.36, nunca2: 101.46, pisou: 101.96, cidade: 102.78,
+  fim: 104.4,
 };
 export const TOTAL = Math.round(T.fim * FPS);
 
@@ -52,7 +53,7 @@ const SHOT_DEF: { id: string; t: number; place: Place; light: Light }[] = [
   { id: "newtown", t: T.nova - 0.65, place: "bt", light: "day" },
   { id: "synth", t: T.azar - 0.3, place: "dt", light: "day" },
   { id: "key", t: T.y1945 - 0.3, place: "town", light: "golden" },
-  { id: "money", t: T.vinte - 1.35, place: "town", light: "golden" },
+  { id: "money", t: T.vinte - 1.75, place: "town", light: "golden" },
   { id: "tiny", t: T.vendeu - 0.12, place: "town", light: "golden" },
   { id: "office", t: T.henry - 0.6, place: "dt", light: "day" },
   { id: "empty", t: T.cidade - 0.15, place: "town", light: "golden" },
@@ -239,6 +240,76 @@ const mapTex = canvasTex(1024, 1024, (g) => {
   g.beginPath(); g.moveTo(170, 330); g.bezierCurveTo(320, 300, 460, 330, 640, 260); g.stroke();
   g.lineWidth = 6; g.beginPath(); g.moveTo(500, 316); g.bezierCurveTo(490, 380, 520, 430, 500, 500); g.stroke();
 });
+/** nuvem de desenho: bolotas brancas */
+const cloudMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: GRADM, side: THREE.DoubleSide, fog: false });
+const cloud = (seed: number, s = 1) => {
+  const g = new THREE.Group();
+  for (let k = 0; k < 7; k++) {
+    const r = (10 + hash(seed + k) * 9) * s;
+    const m = mesh(new THREE.SphereGeometry(r, 14, 10), cloudMat, V((k - 3) * 11 * s + hash(seed * 2 + k) * 6, (hash(seed + k * 5) - 0.3) * 8 * s, (hash(seed * 3 + k) - 0.5) * 18 * s), { cast: false, recv: false });
+    m.scale.y = 0.65; g.add(m);
+  }
+  return g;
+};
+/** a Amazônia vista do alto: milhares de copas instanciadas (só aparece nos planos aéreos) */
+const jungleCanopy = (keep: (x: number, z: number) => boolean) => {
+  const pts: [number, number, number][] = [];
+  const add = (cell: number, x0: number, x1: number, z0: number, z1: number, sc: number, skip?: (x: number, z: number) => boolean) => {
+    let i = 0;
+    for (let x = x0; x < x1; x += cell) for (let z = z0; z < z1; z += cell) {
+      i++;
+      const px = x + (hash(i * 1.3 + x) - 0.5) * cell, pz = z + (hash(i * 2.7 + z) - 0.5) * cell;
+      if (skip && skip(px, pz)) continue;
+      if (!keep(px, pz)) continue;
+      pts.push([px, pz, sc * (0.8 + hash(i + x * 0.1) * 0.6)]);
+    }
+  };
+  const near = (x: number, z: number) => Math.abs(x) < 260 && z > -330 && z < 600;
+  add(11, -260, 260, -330, 600, 5.2);
+  add(30, -1500, 1500, -1500, 1500, 14, near);
+  const geo = new THREE.SphereGeometry(1, 9, 6);
+  const mat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: GRADM });
+  const im = new THREE.InstancedMesh(geo, mat, pts.length);
+  const greens = ["#2f7a3a", "#3a8a3c", "#276b35", "#4a9a40", "#2c6e44", "#3f8f45", "#5aa845"].map((c) => new THREE.Color(c));
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  pts.forEach(([x, z, r], i) => {
+    m4.compose(V(x, r * 1.2, z), q, V(r, r * 0.8, r));
+    im.setMatrixAt(i, m4); im.setColorAt(i, greens[i % greens.length]);
+  });
+  im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false;
+  return im;
+};
+/** fábrica (serraria e casa de força da Fordlândia): galpão de tijolo, chaminé alta com fumaça */
+const factory = () => {
+  const g = new THREE.Group();
+  const brick = toon("#b0563c");
+  g.add(mesh(box(14, 7, 8), brick, V(0, 3.5, 0)));
+  const rr = 8.9, rz = 0.2;
+  const r = mesh(new THREE.CylinderGeometry(rr, rr, 8.6, 3, 1), toon("#5a6066"), V(0, 7 + 0.5 * rr * rz, 0)); r.rotation.x = -Math.PI / 2; r.scale.set(1, 1, rz);
+  g.add(r);
+  for (let k = -2; k <= 2; k++) if (k !== 0) g.add(mesh(box(1.6, 1.8, 0.06), toon("#2a3a4a"), V(k * 2.8, 4.4, 4.02), { cast: false }));
+  g.add(mesh(box(3.2, 4.2, 0.08), toon("#3a2a20"), V(0, 2.1, 4.02), { cast: false }));
+  g.add(mesh(new THREE.CylinderGeometry(0.9, 1.3, 24, 14), toon("#8a4030"), V(5, 12, -2.5)));
+  g.add(mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.8, 14), toon("#3a2a2a"), V(5, 24.2, -2.5)));
+  for (let k = 0; k < 5; k++) { const p = mesh(new THREE.SphereGeometry(1.2 + k * 0.5, 12, 9), toon("#d8d6d2"), V(5, 25, -2.5), { cast: false }); p.name = "smoke" + k; g.add(p); }
+  // pilha de toras
+  for (let k = 0; k < 9; k++) {
+    const row = k < 4 ? 0 : k < 7 ? 1 : 2, idx = row === 0 ? k : row === 1 ? k - 4 : k - 7;
+    const lg = mesh(new THREE.CylinderGeometry(0.32, 0.32, 4, 10), toon("#8a5a34"), V(-9.5, 0.32 + row * 0.55, 2.0 + (idx - (row === 0 ? 1.5 : row === 1 ? 1 : 0.5)) * 0.66));
+    lg.rotation.x = Math.PI / 2; lg.rotation.z = Math.PI / 2; g.add(lg);
+    g.add(mesh(new THREE.CircleGeometry(0.3, 12), toon("#e0b878"), lg.position.clone().add(V(2.01, 0, 0)), { cast: false }).rotateY(Math.PI / 2));
+  }
+  return g;
+};
+const stump = (seed: number) => {
+  const g = new THREE.Group();
+  const r = 0.35 + hash(seed) * 0.3, h = 0.4 + hash(seed + 1) * 0.4;
+  g.add(mesh(new THREE.CylinderGeometry(r, r * 1.2, h, 10), toon("#6b4a32"), V(0, h / 2, 0)));
+  g.add(mesh(new THREE.CircleGeometry(r * 0.95, 12).rotateX(-Math.PI / 2), toon("#e0b878"), V(0, h + 0.01, 0), { cast: false }));
+  return g;
+};
+const log = () => { const l = mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 8), toon("#8a5a34"), V(0, -0.05, 0.1)); l.rotation.z = Math.PI / 2; return l; };
+
 // ------------------------------------------------------------------ céu
 const SKY: Record<Light, [string, string]> = { day: ["#2f73cf", "#bcd6f0"], golden: ["#6a4f8c", "#ffcf8a"] };
 const skyMat = new THREE.ShaderMaterial({
@@ -299,9 +370,15 @@ export class FordWorld {
   sneeze: THREE.Mesh[] = []; trays: THREE.Mesh[] = []; noonSun: THREE.Mesh; cafeBoards: THREE.Mesh[] = [];
   btTrees: THREE.Group[] = []; btTower: THREE.Group; tires: THREE.Mesh[] = []; flask: THREE.Mesh; bags: THREE.Group[] = []; tinyBag: THREE.Group; key: THREE.Group;
   bigBag: THREE.Group; postcard: THREE.Mesh; hoe: THREE.Mesh[] = [];
+  canopy: THREE.InstancedMesh; clouds = new THREE.Group(); fact: THREE.Group; factW: Char[] = [];
+  allChars: Char[] = [];
+  /** figurantes andando no fundo, por lugar */
+  walkers: { c: Char; place: Place; a: THREE.Vector3; b: THREE.Vector3; sp: number; ph: number }[] = [];
+  camWarn: string[] = [];
 
   constructor() {
     const R = this.root;
+    const mk = (l: Look) => { const c = new Char(l); this.allChars.push(c); return c; };
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), skyMat);
     this.sky.layers.set(NOINK); this.sky.frustumCulled = false;
     R.add(this.sky, this.hemi, this.sun, this.sun.target);
@@ -331,9 +408,23 @@ export class FordWorld {
     {
       const G = P.town;
       G.add(mesh(new THREE.PlaneGeometry(500, 410).rotateX(-Math.PI / 2), grassMat, V(0, 0, -195), { cast: false }));
-      G.add(mesh(new THREE.PlaneGeometry(600, 300).rotateX(-Math.PI / 2), riverMat, V(0, -0.15, 160), { cast: false }));
+      G.add(mesh(new THREE.PlaneGeometry(3200, 300).rotateX(-Math.PI / 2), riverMat, V(0, -0.15, 160), { cast: false }));
+      // chão verde-escuro embaixo da mata (dos dois lados do rio)
+      G.add(mesh(new THREE.PlaneGeometry(3200, 1600).rotateX(-Math.PI / 2), toon("#2f6a32"), V(0, -0.06, -790), { cast: false }));
+      G.add(mesh(new THREE.PlaneGeometry(3200, 1500).rotateX(-Math.PI / 2), toon("#2f6a32"), V(0, -0.06, 1060), { cast: false }));
+      // clareira desmatada da fábrica: terra, tocos
+      G.add(mesh(new THREE.CircleGeometry(26, 40).rotateX(-Math.PI / 2), toon("#b89068"), V(36, 0.02, -10), { cast: false }));
+      for (let i = 0; i < 26; i++) { const a = hash(i + 40) * Math.PI * 2, r = 12 + hash(i + 41) * 13; const st = stump(i); st.position.set(36 + Math.cos(a) * r, 0, -10 + Math.sin(a) * r * 0.8); if (st.position.z < 4) G.add(st); }
+      this.fact = factory(); this.fact.position.set(34, 0, -8); G.add(this.fact);
+      // a Amazônia inteira (só nos planos aéreos)
+      this.canopy = jungleCanopy((x, z) => (z < 2 || z > 318) && Math.hypot(x / 1.15, z + 32) > 92 && !(x > 8 && x < 64 && z > -40 && z < 4));
+      G.add(this.canopy);
+      // nuvens
+      const cl: [number, number, number, number][] = [[-170, 255, 300, 1.3], [-110, 235, 215, 1.1], [-60, 270, 330, 1.2], [-200, 245, 180, 1.0], [40, 260, 260, 1.4], [-140, 290, 380, 1.0], [80, 240, 120, 1.2], [-20, 250, 150, 1.0], [150, 270, 330, 1.5], [-260, 280, 260, 1.2]];
+      cl.forEach(([x, y, z, sc], i) => { const c = cloud(i * 13, sc); c.position.set(x, y, z); this.clouds.add(c); });
+      G.add(this.clouds);
       // barranco de terra na beira do rio
-      G.add(mesh(box(600, 0.6, 2), toon("#b8865a"), V(0, -0.2, 10.5), { cast: false }));
+      G.add(mesh(box(3200, 0.6, 2), toon("#b8865a"), V(0, -0.2, 10.5), { cast: false }));
       // rua de terra
       G.add(mesh(new THREE.PlaneGeometry(8, 90).rotateX(-Math.PI / 2), toon("#d2b48a"), V(0, 0.01, -30), { cast: false }));
       // cais
@@ -426,11 +517,11 @@ export class FordWorld {
       // bolinha de golfe
       this.ball = mesh(new THREE.SphereGeometry(0.07, 10, 8), toon("#ffffff"), V(0, -10, 0)); G.add(this.ball);
       // mata em volta
-      forestBelt(G, 0, -40, 48, 120, 170, 11, (x, z) => z < 4);
+      forestBelt(G, 0, -40, 48, 120, 170, 11, (x, z) => z < 4 && !(x > 10 && x < 62 && z > -36));
       for (let i = 0; i < 26; i++) { const tr = i % 3 ? jungleTree(200 + i, 1.2) : palm(300 + i, 1.2); tr.position.set(-70 + i * 5.6 + hash(i) * 2, 0, -95 - hash(i + 4) * 20); G.add(tr); }
       // margem de lá do rio
       forestBelt(G, 0, 330, 0, 140, 90, 77, (x, z) => z > 215);
-      G.add(mesh(new THREE.PlaneGeometry(600, 200).rotateX(-Math.PI / 2), grassMat, V(0, 0.05, 340), { cast: false }));
+
       // dinheiro (1945) e chave
       for (let i = 0; i < 40; i++) { const b = moneyBag(1.0); G.add(b); this.bags.push(b); }
       this.tinyBag = moneyBag(0.28); G.add(this.tinyBag);
@@ -538,7 +629,7 @@ export class FordWorld {
         const x = CL - 1.6 + c * 1.6, z = -3.0 + r * 1.7;
         G.add(mesh(box(1.1, 0.08, 0.6), toon("#b07a3c"), V(x, 0.62, z + 0.4)));
         for (const sx of [-0.48, 0.48]) G.add(mesh(box(0.08, 0.62, 0.5), toon("#5a3420"), V(x + sx, 0.31, z + 0.4)));
-        const k = new Char({ ...KIDS[r * 3 + c], scale: 0.7 }); k.root.position.set(x, 0, z - 0.25); G.add(k.root); this.kids.push(k);
+        const k = mk({ ...KIDS[r * 3 + c], scale: 0.7 }); k.root.position.set(x, 0, z - 0.25); G.add(k.root); this.kids.push(k);
       }
       for (let i = 0; i < 30; i++) { const d = mesh(new THREE.SphereGeometry(0.05, 6, 5), new THREE.MeshBasicMaterial({ color: "#d8f0ff", transparent: true, opacity: 0.85 }), V(0, -10, 0), { cast: false, noink: true }); G.add(d); this.sneeze.push(d); }
     }
@@ -556,20 +647,32 @@ export class FordWorld {
     }
 
     // ============ ELENCO ============
-    this.ford = new Char(LOOK.ford); P.dt.add(this.ford.root);
-    this.brit = new Char(LOOK.brit); P.dt.add(this.brit.root);
-    this.chem = new Char(LOOK.chem); P.dt.add(this.chem.root);
-    for (const k of ["ser0", "ser1", "ser2"]) { const c = new Char(LOOK[k]); this.ser.push(c); P.town.add(c.root); }
-    for (const k of ["ser0", "ser1", "ser2"]) { const c = new Char(LOOK[k]); this.serP.push(c); P.plant.add(c.root); }
-    this.mgr = new Char(LOOK.mgr); P.town.add(this.mgr.root);
-    this.mgr2 = new Char(LOOK.mgr2); P.town.add(this.mgr2.root);
-    this.cook = new Char(LOOK.cook); P.town.add(this.cook.root);
-    this.ford2 = new Char(LOOK.ford2); P.town.add(this.ford2.root);
-    this.off = new Char(LOOK.off); P.town.add(this.off.root);
+        const self = this;
+    // todo boneco criado daqui pra baixo entra na lista (pra trava da câmera)
+    this.ford = mk(LOOK.ford); P.dt.add(this.ford.root);
+    this.brit = mk(LOOK.brit); P.dt.add(this.brit.root);
+    this.chem = mk(LOOK.chem); P.dt.add(this.chem.root);
+    for (const k of ["ser0", "ser1", "ser2"]) { const c = mk(LOOK[k]); this.ser.push(c); P.town.add(c.root); }
+    for (const k of ["ser0", "ser1", "ser2"]) { const c = mk(LOOK[k]); this.serP.push(c); P.plant.add(c.root); }
+    this.mgr = mk(LOOK.mgr); P.town.add(this.mgr.root);
+    this.mgr2 = mk(LOOK.mgr2); P.town.add(this.mgr2.root);
+    this.cook = mk(LOOK.cook); P.town.add(this.cook.root);
+    this.ford2 = mk(LOOK.ford2); P.town.add(this.ford2.root);
+    this.off = mk(LOOK.off); P.town.add(this.off.root);
     this.ford2.hold.add(this.key);
-    WORKERS.forEach((l) => { const c = new Char(l); this.workers.push(c); P.town.add(c.root); });
-    WORKERS.slice(0, 5).forEach((l) => { const c = new Char(l); this.fieldW.push(c); P.plant.add(c.root); });
-    for (let i = 0; i < 7; i++) { const tr = mesh(box(0.55, 0.04, 0.38), toon("#a8adb4"), V(0, 0, 0)); this.trays.push(tr); this.workers[i].hold.add(tr); tr.position.set(0, -0.02, 0.18); }
+    WORKERS.forEach((l) => { const c = mk(l); this.workers.push(c); P.town.add(c.root); });
+    WORKERS.slice(0, 5).forEach((l) => { const c = mk(l); this.fieldW.push(c); P.plant.add(c.root); });
+    for (let i = 0; i < 7; i++) { const tr = mesh(box(0.42, 0.04, 0.3), toon("#a8adb4"), V(0, 0, 0)); this.trays.push(tr); this.workers[i].hold.add(tr); tr.position.set(0, -0.02, 0.18); }
+    // trabalhadores da fábrica (abertura): carregam toras entre a pilha e a porta
+    WORKERS.slice(2, 6).forEach((l) => { const c = mk(l); c.hold.add(log()); this.factW.push(c); P.town.add(c.root); });
+    // figurantes andando no fundo de cada lugar
+    const W = (place: Place, l: Look, a: THREE.Vector3, b: THREE.Vector3, sp: number, ph: number) => { const c = mk(l); this.places[place].add(c.root); this.walkers.push({ c, place, a, b, sp, ph }); };
+    WORKERS.forEach((l, i) => W("town", l, V(-70 + i * 1.5, 0, 8.6 - (i % 2) * 0.8), V(-34 + i * 1.5, 0, 8.6 - (i % 2) * 0.8), 1.1 + (i % 3) * 0.2, i * 7.1));
+    WORKERS.slice(0, 4).forEach((l, i) => W("town", { ...l, shirt: ["#e0663b", "#2f8a8a", "#f2c14e", "#7a4ab0"][i] }, V(-2.5 + i * 1.6, 0, -38), V(-2.5 + i * 1.6, 0, -58), 1.0 + i * 0.15, i * 5.3));
+    WORKERS.slice(1, 6).forEach((l, i) => W("plant", l, V(PL - 19.5 + (i % 2) * 39, 0, -3 - i * 1.5), V(PL - 19.5 + (i % 2) * 39, 0, -38), 0.9 + i * 0.12, i * 6.7));
+    WORKERS.slice(0, 5).forEach((l, i) => W("dt", { ...l, shirt: ["#3a4a6a", "#5a6a7a", "#4a5a4a", "#6a5a4a", "#3a5a7a"][i], hat: "cap", hatCol: "#2a2a30" }, V(DT - 30, 0, -16.5 + (i % 2) * 0.9), V(DT + 30, 0, -16.5 + (i % 2) * 0.9), 1.2 + i * 0.1, i * 11.3));
+    WORKERS.slice(2, 6).forEach((l, i) => W("bt", l, V(BT - 22, 0, -25 - i), V(BT + 14, 0, -25 - i), 1.0 + i * 0.1, i * 4.4));
+    void self;
     for (let i = 0; i < 5; i++) {
       const h = new THREE.Group();
       h.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), toon("#8a5a34"), V(0, -0.5, 0)));
@@ -611,6 +714,31 @@ export class FordWorld {
         armL: on && i % 2 ? 0.7 : 0.18, fwdR: on && !(i % 2) ? 0.9 : 0, elbowR: on ? 1.4 : 0.25, tilt: on ? Math.sin(t * 9 + i) * 0.14 : 0, nod: on ? -0.15 : 0, ...extra });
     };
     const lookAtXZ = (ch: Char, x: number, z: number) => { ch.root.rotation.y = Math.atan2(x - ch.root.position.x, z - ch.root.position.z); };
+
+    const aerial = id === "aerial" || id === "empty";
+    this.canopy.visible = aerial; this.clouds.visible = id === "aerial";
+    if (aerial) { this.fog.near = 250; this.fog.far = 1500; }
+    // fumaça da chaminé
+    this.fact.children.forEach((ch) => { if (ch.name.startsWith("smoke")) { const k = +ch.name.slice(5); const ph = (t * 0.35 + k / 5) % 1; ch.position.set(5 + ph * 4, 25 + ph * 9, -2.5 - ph * 2); ch.scale.setScalar(0.7 + ph * 1.6); } });
+    // trabalhadores da fábrica: vão e voltam com toras
+    this.factW.forEach((w, i) => {
+      w.root.visible = s.place === "town" && (id === "aerial" || id === "empty");
+      const L = 7.5, ph = (t * 1.05 + i * 3.1) % (2 * L), go = ph < L, x = go ? ph : 2 * L - ph;
+      w.root.position.set(34 - 8.5 + x * 1.0 + (i % 2) * 0.4, 0, -2.2 + i * 0.9);
+      w.root.rotation.y = go ? Math.PI / 2 : -Math.PI / 2;
+      w.pose({ t: t + i, walk: t * 1.6 + i * 0.4, face: i % 2 ? "proud" : "smile", blink: blink(i + 20), fwdR: 0.8, elbowR: 1.0, armL: 0.3 });
+    });
+    // figurantes no fundo
+    this.walkers.forEach((w, i) => {
+      const on = w.place === s.place && !["food", "class", "map", "office"].includes(id);
+      w.c.root.visible = on;
+      if (!on) return;
+      const L = w.a.distanceTo(w.b), ph = (t * w.sp + w.ph) % (2 * L), go = ph < L, u = (go ? ph : 2 * L - ph) / L;
+      w.c.root.position.copy(w.a).lerp(w.b, u);
+      const d = w.b.clone().sub(w.a); if (!go) d.negate();
+      w.c.root.rotation.y = Math.atan2(d.x, d.z);
+      w.c.pose({ t: t + i, walk: t * 1.7 * w.sp + i * 0.37, face: i % 3 ? "smile" : "neutral", blink: blink(i + 30), armR: 0.25 });
+    });
 
     // ---------------- FORDLÂNDIA ----------------
     if (s.place === "town") {
@@ -672,13 +800,7 @@ export class FordWorld {
 
       if (id === "aerial" || id === "empty") {
         if (id === "aerial") {
-          // gente pequenininha andando na rua
-          show(...this.workers.slice(0, 5), this.mgr);
-          this.workers.slice(0, 5).forEach((w, i) => {
-            const dir = i % 2 ? 1 : -1; const z = ((-10 - i * 9 + dir * t * 1.6) % 50 + 50) % 50 - 55;
-            w.root.position.set(-2 + i * 1.0, 0, z); w.root.rotation.y = dir > 0 ? 0 : Math.PI;
-            w.pose({ t, walk: t * 1.7 + i * 0.3, blink: blink(i), face: "smile" });
-          });
+          show(this.mgr);
           this.mgr.root.position.set(2.5, 0, -20 + t * 1.2); this.mgr.root.rotation.y = 0; this.mgr.pose({ t, walk: t * 1.6, face: "proud" });
         }
       } else if (id === "ship") {
@@ -719,7 +841,7 @@ export class FordWorld {
           // fila do bandejão: vai andando devagar em direção ao balcão
           const adv = clamp01((t - s.ta) / (s.tb - s.ta)) * 0.9;
           w.root.position.set(-10.6 + i * 0.95 - adv, 0, -24.6 + (i % 2) * 0.15); lookAtXZ(w, -14, -25);
-          w.pose({ t: t + i, face: i === 0 ? (t > T.comida + 0.2 ? "sick" : "neutral") : i % 3 === 0 ? "sad" : "neutral", blink: blink(i + 2), fwdR: 0.8, elbowR: 0.9, walk: i > 0 && Math.sin(t * 2 + i) > 0.7 ? t * 1.6 : undefined, stride: 0.4 });
+          w.pose({ t: t + i, face: i === 0 ? (t > T.comida + 0.2 ? "sick" : "neutral") : i % 3 === 0 ? "sad" : "neutral", blink: blink(i + 2), fwdR: 0.35, elbowR: 1.3, walk: i > 0 && Math.sin(t * 2 + i) > 0.7 ? t * 1.6 : undefined, stride: 0.4 });
         });
       } else if (id === "riot" || id === "flee") {
         show(...this.workers, this.mgr, this.mgr2, this.cook);
@@ -932,6 +1054,18 @@ export class FordWorld {
       this.btTrees.forEach((g, i) => { const k = pop(t, T.nova - 0.4 + (i % 10) * 0.05 + Math.floor(i / 10) * 0.12, 0.35); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.001; });
       const k = pop(t, T.abaixo - 0.2, 0.4); this.btTower.scale.set(1, Math.max(0.001, k), 1);
     }
+    // trava da câmera: nenhum boneco a menos de 0,8 m da lente (se acontecer, some e avisa)
+    const hp = new THREE.Vector3();
+    for (const ch of this.allChars) {
+      let o: THREE.Object3D | null = ch.root, vis = true;
+      while (o) { if (!o.visible) { vis = false; break; } o = o.parent; }
+      if (!vis) continue;
+      ch.root.updateMatrixWorld(true);
+      ch.head.getWorldPosition(hp);
+      const d = hp.distanceTo(cam.position);
+      const body = ch.root.getWorldPosition(new THREE.Vector3()).add(V(0, 0.7 * ch.root.scale.y, 0)).distanceTo(cam.position);
+      if (d < 0.8 || body < 0.7) { ch.root.visible = false; const msg = `CAM_PERTO f=${Math.round(f)} cena=${id} d=${Math.min(d, body).toFixed(2)}`; this.camWarn.push(msg); if (typeof console !== "undefined") console.warn(msg); }
+    }
     return focus;
   }
 }
@@ -942,34 +1076,36 @@ type Key = { t: number; pos: [number, number, number]; look: [number, number, nu
 const K = (t: number, pos: [number, number, number], look: [number, number, number], fov: number, roll = 0, cut = false): Key => ({ t, pos, look, fov, roll, cut });
 const S = (id: string) => SHOTS.find((s) => s.id === id)!;
 const KEYS: Record<string, Key[]> = {
-  aerial: [K(0, [30, 34, 60], [-4, 6, -40], 44), K(S("aerial").tb, [14, 16, 34], [-6, 10, -60], 40, -0.04)],
+  // do céu, atravessando as nuvens, a Amazônia, o rio, mergulho até a fábrica na clareira
+  aerial: [K(0, [-250, 520, 470], [-40, 0, 40], 52), K(1.3, [-150, 262, 290], [10, 0, -10], 54), K(2.5, [-60, 110, 150], [25, 0, -20], 50),
+    K(3.7, [20, 22, 36], [34, 4, -6], 46), K(S("aerial").tb, [38.5, 2.2, 7.5], [33.0, 1.4, -1.0], 42, -0.04)],
   cup: [K(S("cup").ta, [PL + 14.4, 1.6, 13.2], [PL + 13.6, 1.25, 8.4], 40), K(S("cup").tb, [PL + 14.3, 1.5, 12.2], [PL + 13.6, 1.15, 8.4], 36, 0.05)],
-  detroit: [K(S("detroit").ta, [DT - 4, 2.2, 12], [DT + 1, 4, -14], 46), K(T.rei - 0.1, [DT + 0.5, 1.7, 6], [DT + 2, 1.9, -6], 40), K(T.ingleses - 0.5, [DT + 2.2, 1.6, 2.2], [DT + 3.2, 1.5, -4.2], 38),
-    K(S("detroit").tb, [DT + 2.6, 1.55, 1.2], [DT + 3.4, 1.5, -4.0], 34, 0.05)],
+  detroit: [K(S("detroit").ta, [DT - 10, 6, 16], [DT, 5, -16], 50), K(T.rei - 0.15, [DT - 2, 2.4, 9], [DT + 1.5, 2.2, -8], 44), K(T.rei - 0.1, [DT + 0.6, 1.5, 0.6], [DT + 2.4, 1.6, -4.8], 36, 0, true), K(T.pneus + 0.6, [DT + 3.6, 1.5, 0.4], [DT + 2.6, 1.45, -4.8], 34, 0.03), K(T.ingleses - 0.3, [DT + 1.6, 1.7, 2.6], [DT + 3.4, 1.4, -4.2], 40, 0, true), K(S("detroit").tb, [DT + 2.4, 1.6, 1.4], [DT + 3.4, 1.45, -4.0], 34, 0.05)],
   map: [K(S("map").ta, [DT - 20.0, 4.9, 8.6], [DT - 20, 1.1, 5.0], 46), K(S("map").tb, [DT - 20.0, 4.4, 8.0], [DT - 20, 1.1, 5.0], 42, -0.04)],
   ship: [K(S("ship").ta, [16, 4, 60], [-10, 3.2, 28], 52), K(S("ship").tb, [11, 4, 55], [-2, 3.4, 27], 50)],
   street: [K(S("street").ta, [0, 2.2, 8], [0, 3.0, -30], 50), K(T.piscina - 0.35, [2, 2.6, 9], [0, 3.0, -40], 46), K(T.piscina - 0.3, [7, 3.4, 11], [16, 0.4, 2], 46, 0, true), K(T.golfe - 0.6, [9, 3.0, 9.5], [16, 0.4, 2], 42), K(T.golfe - 0.55, [-13, 2.4, 8.5], [-20, 1.3, 2], 44, 0, true), K(S("street").tb, [-14, 2.2, 7.5], [-20, 1.4, 2], 38)],
-  food: [K(S("food").ta, [-4.2, 2.0, -26.3], [-11.6, 1.2, -26.3], 46), K(S("food").tb, [-5.2, 1.8, -26.3], [-11.6, 1.2, -26.3], 42, 0.04)],
+  food: [K(S("food").ta, [-3.8, 2.4, -29.2], [-11.6, 1.2, -26.4], 46), K(T.bebida - 0.2, [-4.2, 2.0, -28.4], [-11.6, 1.2, -26.8], 44), K(S("food").tb, [-5.6, 1.7, -27.8], [-11.6, 1.25, -27.2], 36, 0.04)],
   laugh: [K(S("laugh").ta, [-4.2, 1.6, 12.5], [-10, 1.3, 4], 44), K(T.riram - 0.1, [-6.8, 1.6, 12.6], [-4.8, 1.3, 7.4], 38, 0, true), K(T.golfe2 - 0.1, [-19.6, 1.5, 6.0], [-17.0, 1.3, 3.2], 40, 0, true), K(S("laugh").tb, [-20.0, 1.6, 6.6], [-17.0, 1.6, 3.2], 46, -0.05)],
   laugh2: [K(S("laugh2").ta, [PL - 1.6, 1.4, 9.5], [PL - 1.6, 1.6, 2.4], 42), K(S("laugh2").tb, [PL - 1.6, 1.35, 8.4], [PL - 1.6, 1.5, 2.4], 38)],
-  native: [K(S("native").ta, [NAT - 4, 2.2, NATZ + 6], [NAT, 3.4, NATZ - 4], 44), K(T.sozinha + 0.2, [NAT - 3, 2.4, NATZ + 4], [NAT + 1, 3.4, NATZ - 4], 42), K(S("native").tb, [NAT + 6, 6, NATZ - 4], [NAT + 18, 3.6, NATZ - 26], 36)],
-  rows: [K(S("rows").ta, [PL + 22, 16, 18], [PL, 2, -16], 46), K(S("rows").tb, [PL + 16, 22, 12], [PL, 0, -18], 44)],
+  native: [K(S("native").ta, [NAT - 6, 1.6, NATZ + 7], [NAT, 3.0, NATZ - 4], 46), K(T.sozinha + 0.2, [NAT - 2, 2.6, NATZ + 4], [NAT, 3.6, NATZ - 4], 42), K(T.longe - 0.6, [NAT + 2, 4.5, NATZ - 6], [NAT + 18, 3.6, NATZ - 26], 40), K(S("native").tb, [NAT + 7, 5, NATZ - 9], [NAT + 18, 3.2, NATZ - 26], 34)],
+  rows: [K(S("rows").ta, [PL + 26, 14, 16], [PL, 1, -16], 46), K(T.colada, [PL + 8, 20, 22], [PL, 0, -18], 46), K(S("rows").tb, [PL - 12, 18, 18], [PL, 0, -20], 44, 0.04)],
   sabe: [K(S("sabe").ta, [PL - 1.5, 1.6, 7.6], [PL - 1.6, 1.3, 3.0], 38), K(S("sabe").tb, [PL - 1.5, 1.55, 6.9], [PL - 1.6, 1.35, 3.0], 34)],
-  class: [K(S("class").ta, [CL + 0.3, 3.8, 5.6], [CL, 0.7, -0.6], 50), K(S("class").tb, [CL + 0.1, 3.4, 4.8], [CL, 0.7, -0.6], 48)],
+  class: [K(S("class").ta, [CL + 1.8, 4.2, 6.4], [CL, 0.7, -0.6], 50), K(T.espirra - 0.2, [CL + 0.5, 2.7, 3.9], [CL, 0.8, -1.4], 42), K(S("class").tb, [CL - 0.6, 3.6, 5.0], [CL, 0.7, -0.6], 50, 0.04)],
   blight: [K(S("blight").ta, [PL + 18, 18, 22], [PL, 2, -20], 46), K(S("blight").tb, [PL + 10, 12, 10], [PL, 2.5, -22], 44)],
   tray: [K(S("tray").ta, [-12.2, 1.9, -22.4], [-7.6, 1.1, -24.8], 48), K(S("tray").tb, [-11.9, 1.8, -23.0], [-7.6, 1.1, -24.8], 44)],
   noon: [K(S("noon").ta, [PL - 1, 1.0, 10], [PL + 2, 4.0, -2], 50), K(S("noon").tb, [PL - 0.5, 1.1, 8], [PL + 2, 3.6, -2], 46)],
-  riot: [K(S("riot").ta, [4, 2.6, -14], [-7, 1.6, -25], 46), K(T.quebraram - 0.1, [2.5, 2.2, -17], [-7, 1.8, -25], 50, 0.06), K(S("riot").tb, [3, 2.4, -16], [-7, 1.8, -25], 52, -0.04)],
+  riot: [K(S("riot").ta, [5, 3.2, -12], [-7, 1.6, -25], 46), K(T.quebraram - 0.1, [1.5, 2.0, -16.5], [-7, 1.8, -25], 50, 0.06), K(S("riot").tb, [4, 2.8, -20], [-7, 1.8, -25], 54, -0.04)],
   flee: [K(S("flee").ta, [9, 2.6, 40], [3, 1.4, 6], 44), K(T.barcos + 0.2, [10, 2.4, 38], [8, 1.0, 19], 46), K(S("flee").tb, [11, 2.4, 40], [17.5, 0.8, 27], 44)],
   luck: [K(S("luck").ta, [DT + 2.6, 1.6, 0.6], [DT + 2.5, 1.4, -4.8], 40), K(S("luck").tb, [DT + 2.6, 1.6, -0.6], [DT + 2.5, 1.4, -4.8], 36)],
   newtown: [K(S("newtown").ta, [BT + 4, 12, 24], [BT, 1, -14], 46), K(S("newtown").tb, [BT + 10, 9, 16], [BT + 6, 3, -20], 44)],
-  synth: [K(S("synth").ta, [DT + 11.5, 2.4, 14.5], [DT + 14.5, 1.3, 5.2], 46), K(S("synth").tb, [DT + 12.2, 2.2, 13.2], [DT + 14.5, 1.3, 5.2], 42)],
-  key: [K(S("key").ta, [0.0, 1.7, 9.6], [-0.1, 1.3, 3.2], 46), K(S("key").tb, [0.0, 1.6, 8.4], [-0.1, 1.35, 3.2], 42)],
+  synth: [K(S("synth").ta, [DT + 7.5, 2.0, 12.5], [DT + 14.5, 1.4, 5.2], 46), K(T.sintetica - 0.8, [DT + 12.2, 2.4, 13.4], [DT + 14.5, 1.3, 5.2], 44), K(T.sintetica - 0.75, [DT + 15.4, 1.6, 10.2], [DT + 14.2, 1.5, 7.4], 36, 0, true), K(S("synth").tb, [DT + 15.0, 1.55, 9.6], [DT + 14.2, 1.5, 7.4], 32, 0.04)],
+  key: [K(S("key").ta, [3.5, 2.6, 13], [-0.1, 1.5, 3.2], 44), K(T.neto - 0.2, [0.4, 1.8, 9.6], [-0.1, 1.3, 3.2], 44), K(T.neto - 0.15, [1.9, 1.55, 5.6], [-0.4, 1.4, 3.1], 38, 0, true), K(S("key").tb, [1.6, 1.5, 5.2], [-0.3, 1.4, 3.2], 34, -0.03)],
   money: [K(S("money").ta, [0.2, 1.9, 9.0], [-0.2, 2.0, 2.0], 48), K(S("money").tb, [0.6, 2.5, 11.0], [-0.2, 2.3, 1.0], 54)],
   tiny: [K(S("tiny").ta, [-0.1, 1.6, 7.6], [-0.1, 1.2, 3.2], 40), K(T.mil - 0.12, [-0.3, 1.5, 6.4], [-0.6, 1.2, 3.0], 36), K(S("tiny").tb, [-0.35, 1.5, 6.0], [-0.65, 1.25, 3.0], 32, -0.06)],
   office: [K(S("office").ta, [DT + 41.2, 1.9, 3.6], [DT + 40, 1.45, -1.3], 38), K(S("office").tb, [DT + 40.9, 1.8, 2.8], [DT + 40, 1.45, -1.3], 32)],
   empty: [K(S("empty").ta, [1.5, 3, 16], [-5, 8, -60], 44), K(S("empty").tb, [16, 18, 46], [-6, 12, -70], 46)],
 };
+const SPLINE = new Set(["aerial"]);
 const SHADOW_R: Record<string, number> = { aerial: 70, rows: 45, blight: 45, newtown: 45, empty: 70, ship: 40, street: 35, flee: 35, native: 40, money: 18 };
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), ks = KEYS[s.id];
@@ -978,20 +1114,37 @@ export const camAt = (f: number): Cam => {
   const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)];
   let u = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
   if (b.cut) u = 0;
-  const w = sm(u);
-  const L = (x: [number, number, number], y: [number, number, number]) => V(lerp(x[0], y[0], w), lerp(x[1], y[1], w), lerp(x[2], y[2], w));
+  let w = sm(u);
+  let L = (x: [number, number, number], y: [number, number, number]) => V(lerp(x[0], y[0], w), lerp(x[1], y[1], w), lerp(x[2], y[2], w));
+  if (SPLINE.has(s.id)) {
+    // voo contínuo (sem parar em cada chave): Catmull-Rom com o tempo da cena inteira suavizado
+    const T0 = ks[0].t, T1 = ks[ks.length - 1].t;
+    const g = T0 + (T1 - T0) * (0.5 - 0.5 * Math.cos(Math.PI * clamp01((t - T0) / (T1 - T0))));
+    let j = 0;
+    while (j < ks.length - 2 && g >= ks[j + 1].t) j++;
+    const uu = clamp01((g - ks[j].t) / (ks[j + 1].t - ks[j].t));
+    const P = (k: number) => ks[Math.max(0, Math.min(ks.length - 1, k))];
+    const cr = (f0: number, f1: number, f2: number, f3: number) => 0.5 * (2 * f1 + (-f0 + f2) * uu + (2 * f0 - 5 * f1 + 4 * f2 - f3) * uu * uu + (-f0 + 3 * f1 - 3 * f2 + f3) * uu * uu * uu);
+    const C = (sel: (k: Key) => [number, number, number]) => V(...([0, 1, 2].map((c) => cr(sel(P(j - 1))[c], sel(P(j))[c], sel(P(j + 1))[c], sel(P(j + 2))[c])) as [number, number, number]));
+    const pos = C((k) => k.pos), look = C((k) => k.look);
+    return { pos, look, fov: lerp(P(j).fov, P(j + 1).fov, uu), roll: lerp(P(j).roll ?? 0, P(j + 1).roll ?? 0, uu), shadowR: SHADOW_R[s.id] };
+  }
+  void L;
   // tremida curtinha nos impactos
-  const kicks = [T.nunca, T.ingleses, T.comprou + 0.05, T.proibida, T.espirra, T.quebraram, T.vinte, T.mil, T.azar];
+  const kicks = [T.nunca, T.ingleses, T.comprou + 0.05, T.proibida, T.riram, T.espirra, T.quebraram, T.cansaram, T.vinte, T.mil, T.azar, T.pisou];
   const kick = kicks.reduce((acc, k) => { const d = t - k; return d >= 0 && d < 0.23 ? acc + (1 - d / 0.23) * 0.035 * (Math.round(d * FPS) % 2 ? 1 : -1) : acc; }, 0);
+  // soco de zoom nos impactos: a lente fecha rápido e volta devagar
+  const punch = kicks.reduce((acc, k) => { const d = t - k + 0.05; return d >= 0 && d < 0.7 ? Math.max(acc, d < 0.1 ? d / 0.1 : 1 - (d - 0.1) / 0.6) : acc; }, 0);
   const pos = L(a.pos, b.pos); pos.x += kick;
-  return { pos, look: L(a.look, b.look), fov: lerp(a.fov, b.fov, w), roll: lerp(a.roll ?? 0, b.roll ?? 0, w), shadowR: SHADOW_R[s.id] };
+  return { pos, look: L(a.look, b.look), fov: lerp(a.fov, b.fov, w) * (1 - 0.1 * sm(punch)), roll: lerp(a.roll ?? 0, b.roll ?? 0, w), shadowR: SHADOW_R[s.id] };
 };
 /** foco da lente: o que a câmera olha; nos planos abertos a lente fica nítida (cInf baixo, ver Fordlandia.tsx) */
 export const focusAt = (f: number): THREE.Vector3 => camAt(f).look.clone();
 /** desfoque por cena (px a 1080) */
 export const blurAt = (f: number) => {
   const id = shotAt(f).id;
-  if (["aerial", "rows", "blight", "newtown", "empty", "ship", "flee", "money"].includes(id)) return 0;
-  if (["street", "native", "riot", "noon", "class", "detroit"].includes(id)) return 6;
-  return 12;
+  if (id === "aerial") return f / FPS > 4.1 ? 10 : 0; // no fim do mergulho foca nos trabalhadores
+  if (["rows", "blight", "newtown", "empty", "ship", "flee", "money"].includes(id)) return 0;
+  if (["street", "native", "riot", "noon", "class"].includes(id)) return 7;
+  return 15;
 };
