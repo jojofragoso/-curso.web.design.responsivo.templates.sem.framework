@@ -3,7 +3,7 @@
 // Detroit (DT), sala de aula (CL), cidade nova rio abaixo (BT).
 // Tempos das palavras em T (segundos). Rascunho a ~3,7 palavras/s; trocar pelos tempos do words.json da narração.
 import * as THREE from "three";
-import { Char, toon, Look } from "./chars";
+import { Char, toon, Look, Face } from "./chars";
 import { NOINK } from "../pisa/ink";
 
 export const FPS = 30;
@@ -146,6 +146,7 @@ const waterTower = (col = "#b9c1c4") => {
 const jungleTree = (seed: number, s = 1) => {
   const g = new THREE.Group();
   const greens = ["#2f7a3a", "#3a8a3c", "#276b35", "#4a9a40", "#2c6e44"];
+  g.userData.tree = true;
   const h = (5 + hash(seed) * 5) * s;
   g.add(mesh(new THREE.CylinderGeometry(0.25 * s, 0.4 * s, h, 7), toon("#6b4a32"), V(0, h / 2, 0)));
   for (let k = 0; k < 3; k++) {
@@ -158,6 +159,7 @@ const jungleTree = (seed: number, s = 1) => {
 const palm = (seed: number, s = 1) => {
   const g = new THREE.Group();
   const h = (7 + hash(seed) * 4) * s;
+  g.userData.tree = true;
   const trunk = mesh(new THREE.CylinderGeometry(0.15 * s, 0.22 * s, h, 6), toon("#7a6a4a"), V(0, h / 2, 0));
   g.add(trunk);
   for (let k = 0; k < 7; k++) {
@@ -170,7 +172,7 @@ const palm = (seed: number, s = 1) => {
 /** seringueira: tronco claro com corte em diagonal e tigelinha; copa que pode mudar de cor (praga) */
 type Rubber = { g: THREE.Group; crown: THREE.Mesh[]; mat: THREE.MeshToonMaterial; x: number; z: number };
 const rubberTree = (seed: number, s = 1, cup = false): Rubber => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.userData.tree = !cup;
   const h = 4.2 * s;
   g.add(mesh(new THREE.CylinderGeometry(0.22 * s, 0.3 * s, h, 9), toon("#b7a58a"), V(0, h / 2, 0)));
   const mat = new THREE.MeshToonMaterial({ color: "#3f9a3a", gradientMap: GRADM });
@@ -183,7 +185,8 @@ const rubberTree = (seed: number, s = 1, cup = false): Rubber => {
     // corte em espiral (risco escuro) e a tigelinha
     const cut = mesh(new THREE.TorusGeometry(0.31 * s, 0.03, 6, 20, Math.PI * 0.9), toon("#5a3b24"), V(0, 1.3 * s, 0), { cast: false });
     cut.rotation.set(Math.PI / 2 + 0.35, 0, 0.4); g.add(cut);
-    const c = mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.16, 14, 1, true), toon("#8a5a34"), V(0, 0.9 * s, 0.36 * s));
+    const c = mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.16, 14, 1, true), toon("#8a5a34"), V(0, 0.9 * s, 0.43 * s));
+    g.add(mesh(new THREE.CircleGeometry(0.11, 14).rotateX(-Math.PI / 2), toon("#6a4024"), V(0, 0.9 * s - 0.079, 0.43 * s), { cast: false }));
     (c.material as THREE.Material).side = THREE.DoubleSide; c.name = "cup"; g.add(c);
   }
   return { g, crown, mat, x: 0, z: 0 };
@@ -229,16 +232,57 @@ const priceTag = () => {
 };
 /** mapa do Brasil (desenho simples) com a área da Fordlândia que cresce */
 const mapTex = canvasTex(1024, 1024, (g) => {
-  g.fillStyle = "#e9dcb8"; g.fillRect(0, 0, 1024, 1024);
-  g.strokeStyle = "rgba(120,90,50,.25)"; g.lineWidth = 3;
+  g.fillStyle = "#efe2bf"; g.fillRect(0, 0, 1024, 1024);
+  g.strokeStyle = "rgba(120,90,50,.22)"; g.lineWidth = 3;
   for (let i = 0; i < 1024; i += 128) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 1024); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(1024, i); g.stroke(); }
-  g.fillStyle = "#7cbf6a"; g.strokeStyle = "#3a5a2a"; g.lineWidth = 8;
+  // oceano em volta
+  g.fillStyle = "#a9d3e6"; g.fillRect(0, 0, 1024, 1024);
+  g.save(); g.translate(0, -75);
+  g.fillStyle = "#8acb72"; g.strokeStyle = "#2f5a2a"; g.lineWidth = 9;
   const pts = [[230, 250], [360, 180], [520, 200], [640, 170], [760, 260], [880, 330], [900, 420], [820, 520], [760, 640], [700, 760], [600, 860], [520, 900], [470, 820], [430, 700], [340, 640], [260, 560], [180, 470], [150, 360]];
   g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.stroke();
+  // estado do Pará (mais claro, tracejado)
+  g.fillStyle = "#b5dc8e"; g.setLineDash([16, 12]); g.lineWidth = 6; g.strokeStyle = "#3f6a2a";
+  const pa = [[420, 250], [520, 205], [640, 178], [700, 230], [690, 320], [640, 400], [600, 500], [520, 530], [450, 500], [430, 400], [400, 320]];
+  g.beginPath(); pa.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.stroke(); g.setLineDash([]);
   // rio Amazonas e Tapajós
-  g.strokeStyle = "#4a8fc8"; g.lineWidth = 10;
+  g.strokeStyle = "#3f8ac8"; g.lineWidth = 12;
   g.beginPath(); g.moveTo(170, 330); g.bezierCurveTo(320, 300, 460, 330, 640, 260); g.stroke();
-  g.lineWidth = 6; g.beginPath(); g.moveTo(500, 316); g.bezierCurveTo(490, 380, 520, 430, 500, 500); g.stroke();
+  g.lineWidth = 7; g.beginPath(); g.moveTo(500, 316); g.bezierCurveTo(490, 380, 520, 430, 500, 520); g.stroke();
+  g.fillStyle = "#2f4a2a"; g.font = FONT.replace("{s}", "46"); g.textAlign = "center"; g.fillText("PARÁ", 600, 470);
+  g.font = FONT.replace("{s}", "64"); g.fillStyle = "rgba(47,74,42,.55)"; g.fillText("BRASIL", 640, 700);
+  g.restore();
+  // borda do papel
+  g.strokeStyle = "#7a5a34"; g.lineWidth = 18; g.strokeRect(0, 0, 1024, 1024);
+});
+/** ponto do mapa (px da textura, já com o deslocamento) onde fica a Fordlândia */
+const MAP_PX: [number, number] = [500, 380 - 75];
+/** mesa do mapa: o Ford fica em (fx, fz) olhando +z; na pose do carimbo (fwdR 1.57, cotovelo 0.05, lean -0.3) a mão fica em +0.261/0.905/+0.719 */
+const MAPK = (() => {
+  const fx = 1000 - 20, fz = 4.0, size = 1.3;
+  const hand = V(fx + 0.261, fz === 4.0 ? 0.905 : 0, fz + 0.719);
+  const top = hand.y - 0.25; // altura do carimbo (do pegador à base)
+  const cp = V(hand.x, top, hand.z);
+  return { fx, fz, size, top, cp, mx: cp.x - (MAP_PX[0] / 1024 - 0.5) * size, mz: cp.z - (MAP_PX[1] / 1024 - 0.5) * size };
+})();
+/** marca do carimbo */
+const stampTex = canvasTex(256, 256, (g) => {
+  g.strokeStyle = "#d0202a"; g.fillStyle = "#d0202a"; g.lineWidth = 18; g.strokeRect(14, 14, 228, 228);
+  g.font = FONT.replace("{s}", "92"); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("FORD", 128, 120);
+  g.font = FONT.replace("{s}", "34"); g.fillText("COMPRADO", 128, 196);
+});
+/** mancha da terra comprada (borda irregular) */
+const blobTex = (col: string, seed: number) => canvasTex(256, 256, (g) => {
+  g.fillStyle = col; g.strokeStyle = "#7a1018"; g.lineWidth = 8; g.beginPath();
+  for (let k = 0; k <= 24; k++) { const a = (k / 24) * Math.PI * 2, r = 100 + (hash(seed + (k % 24)) - 0.5) * 34; const x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.closePath(); g.fill(); g.stroke();
+});
+/** plaquinha de comparação (país + bandeira) */
+const labelTex = (name: string, cols: string[]) => canvasTex(512, 160, (g) => {
+  g.fillStyle = "#fbf8f0"; g.fillRect(0, 0, 512, 160); g.strokeStyle = "#241726"; g.lineWidth = 10; g.strokeRect(5, 5, 502, 150);
+  cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(24, 30 + i * (100 / cols.length), 110, 100 / cols.length); });
+  g.strokeStyle = "#241726"; g.lineWidth = 4; g.strokeRect(24, 30, 110, 100);
+  g.fillStyle = "#241726"; g.font = FONT.replace("{s}", name.length > 9 ? "50" : "60"); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(name, 150, 84);
 });
 /** nuvem de desenho: bolotas brancas */
 const cloudMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: GRADM, side: THREE.DoubleSide, fog: false });
@@ -276,7 +320,7 @@ const jungleCanopy = (keep: (x: number, z: number) => boolean) => {
     m4.compose(V(x, r * 1.2, z), q, V(r, r * 0.8, r));
     im.setMatrixAt(i, m4); im.setColorAt(i, greens[i % greens.length]);
   });
-  im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false;
+  im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false;
   return im;
 };
 /** fábrica (serraria e casa de força da Fordlândia): galpão de tijolo, chaminé alta com fumaça */
@@ -351,6 +395,89 @@ const KIDS: Look[] = [
   { shirt: "#3a7ab0", skin: "#e9b98e", hat: "cap", hatCol: "#2f9a5f", scale: 0.62 }, { shirt: "#7ac25a", skin: "#a8714a", hat: "bun", hair: "#1d1612", scale: 0.62 },
 ];
 
+// ------------------------------------------------------------------ vida: figurantes com tarefa, bichos, vento
+type Act = "chat" | "listen" | "sweep" | "hammer" | "fish" | "wave" | "tap" | "hoe" | "walk" | "shoulder" | "carry" | "swim" | "saw" | "chop" | "point" | "eat" | "read" | "kick" | "lie" | "drive" | "paddle" | "jump" | "putt" | "caddy" | "bucket";
+type Ex = {
+  c: Char; place: Place; shots: string[]; act: Act; pos: THREE.Vector3; ry: number; ph: number; face?: Face;
+  /** anda pela linha (m/s) a partir de t0; d0 = metros já andados em t0; some no fim (entrou na porta, saiu do quadro) */
+  path?: { pts: THREE.Vector3[]; t0: number; sp: number; d0?: number; loop?: number; stay?: boolean };
+  /** na cena "street" só aparece (pulinho) a partir deste tempo */
+  appear?: keyof typeof T;
+  tool?: THREE.Object3D; mate?: number; y?: number;
+};
+/** posição e direção a d metros ao longo de uma linha quebrada */
+const along = (pts: THREE.Vector3[], d: number) => {
+  let rest = d;
+  for (let k = 0; k < pts.length - 1; k++) {
+    const L = pts[k].distanceTo(pts[k + 1]);
+    if (rest <= L || k === pts.length - 2) { const u = clamp01(rest / L); return { p: pts[k].clone().lerp(pts[k + 1], u), dir: pts[k + 1].clone().sub(pts[k]).normalize(), end: rest > L }; }
+    rest -= L;
+  }
+  return { p: pts[0].clone(), dir: V(1, 0, 0), end: false };
+};
+const pathLen = (pts: THREE.Vector3[]) => pts.reduce((a, p, k) => (k ? a + p.distanceTo(pts[k - 1]) : 0), 0);
+/** cilindro (cabo) de p1 até p2 */
+const stick = (r: number, col: string) => { const m = mesh(new THREE.CylinderGeometry(r, r, 1, 8), toon(col), V(0, 0, 0)); return m; };
+const placeStick = (m: THREE.Object3D, p1: THREE.Vector3, p2: THREE.Vector3) => {
+  const d = p2.clone().sub(p1), L = d.length();
+  m.position.copy(p1).addScaledVector(d, 0.5); m.scale.set(1, Math.max(0.001, L), 1);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+};
+/** ferramenta com cabeça (machado, martelo, vassoura, enxada): o cabo vai de p1 a p2, a cabeça fica em p2 */
+const tool = (kind: "axe" | "hammer" | "broom" | "hoe" | "knife" | "rod" | "club" | "spoon") => {
+  const g = new THREE.Group();
+  const shaft = stick(kind === "rod" ? 0.012 : kind === "knife" || kind === "spoon" ? 0.012 : 0.022, kind === "rod" ? "#6a4a2a" : kind === "club" ? "#c9ccd2" : "#8a5a34");
+  shaft.name = "shaft"; g.add(shaft);
+  const head = new THREE.Group(); head.name = "head"; g.add(head);
+  if (kind === "axe") head.add(mesh(box(0.05, 0.16, 0.22), toon("#9aa0a8"), V(0, 0, 0.06)));
+  if (kind === "hammer") head.add(mesh(box(0.06, 0.06, 0.16), toon("#5a6066"), V(0, 0, 0)));
+  if (kind === "broom") { const b = mesh(new THREE.ConeGeometry(0.13, 0.3, 10), toon("#d9b86a"), V(0, -0.05, 0)); b.rotation.x = Math.PI; head.add(b); }
+  if (kind === "hoe") head.add(mesh(box(0.22, 0.03, 0.14), toon("#5a6066"), V(0, 0, 0.06)));
+  if (kind === "knife") head.add(mesh(box(0.02, 0.08, 0.03), toon("#c9ccd2"), V(0, 0.02, 0)));
+  if (kind === "club") head.add(mesh(box(0.05, 0.05, 0.12), toon("#3a3a40"), V(0, 0, 0.04)));
+  if (kind === "spoon") head.add(mesh(new THREE.SphereGeometry(0.03, 8, 6), toon("#c9ccd2"), V(0, 0, 0)));
+  if (kind === "rod") { const line = stick(0.004, "#f4f4f2"); line.name = "line"; g.add(line); const bob = mesh(new THREE.SphereGeometry(0.04, 8, 6), toon("#e0343c"), V(0, 0, 0)); bob.name = "bob"; g.add(bob); }
+  return g;
+};
+const setTool = (g: THREE.Object3D, p1: THREE.Vector3, p2: THREE.Vector3) => {
+  placeStick(g.getObjectByName("shaft")!, p1, p2);
+  const h = g.getObjectByName("head")!; h.position.copy(p2);
+  h.quaternion.setFromUnitVectors(V(0, 1, 0), p2.clone().sub(p1).normalize());
+};
+/** cachorro caramelo de desenho */
+const dog = () => {
+  const g = new THREE.Group(); const c = toon("#c98a3a"), d = toon("#7a4a24");
+  g.add(mesh(new THREE.CapsuleGeometry(0.13, 0.32, 4, 10).rotateX(Math.PI / 2), c, V(0, 0.36, 0)));
+  const hd = new THREE.Group(); hd.name = "head"; hd.position.set(0, 0.52, 0.27); g.add(hd);
+  hd.add(mesh(new THREE.SphereGeometry(0.13, 14, 10), c, V(0, 0, 0)));
+  hd.add(mesh(new THREE.SphereGeometry(0.06, 10, 8), d, V(0, -0.03, 0.12)));
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.06, 8, 6), d, V(0.09 * s, 0.09, -0.02)); e.scale.set(0.6, 1.3, 0.5); hd.add(e); hd.add(mesh(new THREE.SphereGeometry(0.022, 8, 6), toon("#1d1820"), V(0.055 * s, 0.03, 0.115), { noink: true })); }
+  const tail = mesh(new THREE.CapsuleGeometry(0.025, 0.18, 3, 6), c, V(0, 0.45, -0.25)); tail.name = "tail"; tail.rotation.x = -0.8; g.add(tail);
+  for (const [x, z] of [[-0.08, 0.16], [0.08, 0.16], [-0.08, -0.16], [0.08, -0.16]]) { const l = mesh(new THREE.CapsuleGeometry(0.03, 0.2, 3, 6), c, V(x, 0.15, z)); l.name = "leg"; g.add(l); }
+  return g;
+};
+/** passarinho de desenho (V que bate asa) */
+const birdGeo = new THREE.BoxGeometry(0.5, 0.04, 0.16).translate(0.25, 0, 0);
+const bird = () => {
+  const g = new THREE.Group(); const m = toon("#2a2730");
+  g.add(mesh(new THREE.SphereGeometry(0.09, 8, 6), m, V(0, 0, 0), { cast: false, noink: true }));
+  for (const s of [-1, 1]) { const w = mesh(birdGeo, m, V(0, 0, 0), { cast: false, noink: true }); w.name = s > 0 ? "wR" : "wL"; if (s < 0) w.scale.x = -1; g.add(w); }
+  return g;
+};
+const crate = (s = 0.45) => { const g = new THREE.Group(); g.add(mesh(box(s, s * 0.75, s), toon("#c9a24a"), V(0, 0, 0))); g.add(mesh(box(s * 1.02, 0.05, s * 1.02), toon("#8a6a3a"), V(0, s * 0.2, 0))); return g; };
+const truck = () => {
+  const g = modelT("#3a4a3a");
+  g.add(mesh(box(1.6, 0.12, 2.0), toon("#6a4a2a"), V(0, 1.2, -1.9)));
+  for (let k = 0; k < 6; k++) { const l = mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.2, 10), toon("#8a5a34"), V(-0.5 + (k % 3) * 0.5, 1.47 + Math.floor(k / 3) * 0.38, -1.9)); l.rotation.x = Math.PI / 2; g.add(l); }
+  return g;
+};
+const canoe = () => { const g = new THREE.Group(); const h = mesh(new THREE.CapsuleGeometry(0.35, 3.2, 4, 12).rotateX(Math.PI / 2), toon("#8a5a34"), V(0, 0.05, 0)); h.scale.set(1, 0.45, 1); g.add(h); g.add(mesh(box(0.55, 0.05, 3.2), toon("#5a3b24"), V(0, 0.2, 0))); return g; };
+const deckChair = () => { const g = new THREE.Group(); const c = toon("#2f8a8a"); const a = mesh(box(0.6, 0.06, 1.3), c, V(0, 0.35, 0)); g.add(a); const b = mesh(box(0.6, 0.06, 0.7), c, V(0, 0.62, -0.75)); b.rotation.x = 0.9; g.add(b); for (const x of [-0.27, 0.27]) for (const z of [-0.55, 0.55]) g.add(mesh(box(0.05, 0.35, 0.05), toon("#f4f4f2"), V(x, 0.17, z))); return g; };
+const umbrella = (col: string) => { const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 6), toon("#f4f4f2"), V(0, 1.15, 0))); const top = mesh(new THREE.ConeGeometry(1.2, 0.5, 8), toon(col), V(0, 2.35, 0)); g.add(top); return g; };
+const sawhorse = () => { const g = new THREE.Group(); for (const x of [-0.9, 0.9]) for (const s of [-1, 1]) { const l = mesh(box(0.08, 0.9, 0.08), toon("#6a4a2a"), V(x, 0.42, s * 0.18)); l.rotation.x = s * 0.4; g.add(l); } const lg = mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.4, 12), toon("#8a5a34"), V(0, 0.95, 0)); lg.rotation.z = Math.PI / 2; g.add(lg); return g; };
+const laundry = () => { const g = new THREE.Group(); for (const x of [-1.6, 1.6]) g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.0, 6), toon("#6a4a2a"), V(x, 1.0, 0))); const ln = stick(0.008, "#f4f4f2"); placeStick(ln, V(-1.6, 1.9, 0), V(1.6, 1.9, 0)); g.add(ln); ["#e0663b", "#fbf8f0", "#3f6fb5", "#f2c14e"].forEach((c, i) => { const cl = mesh(new THREE.PlaneGeometry(0.5, 0.6), new THREE.MeshToonMaterial({ color: c, gradientMap: GRADM, side: THREE.DoubleSide }), V(-1.1 + i * 0.72, 1.6, 0), { cast: true }); cl.name = "cloth" + i; g.add(cl); }); return g; };
+const bush = (seed: number, s = 1) => { const g = new THREE.Group(); const greens = ["#3f8f3a", "#4a9a40", "#5aa845", "#2f7a3a"]; for (let k = 0; k < 3; k++) g.add(mesh(new THREE.SphereGeometry((0.45 + hash(seed + k) * 0.3) * s, 12, 9), toon(greens[(seed + k) % 4]), V((k - 1) * 0.45 * s, 0.35 * s, (hash(seed * 3 + k) - 0.5) * 0.4 * s))); if (hash(seed + 9) > 0.5) for (let k = 0; k < 4; k++) g.add(mesh(new THREE.SphereGeometry(0.08 * s, 8, 6), toon(["#f2c14e", "#e27aa0", "#fbf8f0"][(seed + k) % 3]), V((hash(seed + k * 7) - 0.5) * 1.2 * s, 0.55 * s + hash(seed + k) * 0.25 * s, 0.3 * s), { cast: false, noink: true })); return g; };
+
 // ------------------------------------------------------------------ o mundo
 export class FordWorld {
   root = new THREE.Group();
@@ -365,8 +492,8 @@ export class FordWorld {
   // coisas
   houses: { g: THREE.Group; t: keyof typeof T; d: number }[] = [];
   hospital: THREE.Group; pool: THREE.Group; flag: THREE.Group; ship: THREE.Group; rowboat: THREE.Group; tower: THREE.Group;
-  burger: THREE.Group; oat: THREE.Group; bottle: THREE.Group; ban: THREE.Group; tag: THREE.Mesh; mapArea: THREE.Mesh; stamp: THREE.Group;
-  rows: Rubber[] = []; cupTree: Rubber; natTrees: Rubber[] = []; leaves: THREE.Mesh[] = []; plates: THREE.Mesh[] = []; ball: THREE.Mesh;
+  burger: THREE.Group; oat: THREE.Group; bottle: THREE.Group; ban: THREE.Group; tag: THREE.Mesh; mapArea: THREE.Mesh; stamp: THREE.Group; stampMark: THREE.Mesh; dust: THREE.Mesh; countries: THREE.Group[] = [];
+  rows: Rubber[] = []; cupTree: Rubber; latex: THREE.Mesh; drop: THREE.Mesh; cupMilk: THREE.Mesh; dripRing: THREE.Mesh; natTrees: Rubber[] = []; leaves: THREE.Mesh[] = []; plates: THREE.Mesh[] = []; ball: THREE.Mesh;
   sneeze: THREE.Mesh[] = []; trays: THREE.Mesh[] = []; noonSun: THREE.Mesh; cafeBoards: THREE.Mesh[] = [];
   btTrees: THREE.Group[] = []; btTower: THREE.Group; tires: THREE.Mesh[] = []; flask: THREE.Mesh; bags: THREE.Group[] = []; tinyBag: THREE.Group; key: THREE.Group;
   bigBag: THREE.Group; postcard: THREE.Mesh; hoe: THREE.Mesh[] = [];
@@ -509,11 +636,11 @@ export class FordWorld {
       ship.add(mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.4, 14), toon("#c8323f"), V(0, 5.6, -2.0)));
       for (let k = 0; k < 6; k++) ship.add(mesh(box(1.4, 1.2, 1.4), toon(["#c9a24a", "#b07a3c", "#d9b86a"][k % 3]), V((k % 2 ? 0.8 : -0.8), 2.0 + (k > 3 ? 1.2 : 0), 2.0 + Math.floor(k / 2) % 2 * 1.6)));
       for (let k = 0; k < 4; k++) { const puff = mesh(new THREE.SphereGeometry(0.6 + k * 0.25, 12, 9), toon("#eceae6"), V(0, 6.4 + k * 1.1, -2.0 - k * 0.9), { cast: false }); puff.name = "puff" + k; ship.add(puff); }
-      G.add(ship); this.ship = ship;
+      G.add(ship); this.ship = ship; ship.userData.dyn = true;
       const row = new THREE.Group();
       row.add(mesh(box(1.6, 0.5, 4), toon("#8a5a34"), V(0, 0.15, 0)));
       row.add(mesh(box(1.3, 0.1, 3.6), toon("#5a3b24"), V(0, 0.38, 0)));
-      G.add(row); this.rowboat = row;
+      G.add(row); this.rowboat = row; row.userData.dyn = true;
       // bolinha de golfe
       this.ball = mesh(new THREE.SphereGeometry(0.07, 10, 8), toon("#ffffff"), V(0, -10, 0)); G.add(this.ball);
       // mata em volta
@@ -546,6 +673,12 @@ export class FordWorld {
       forestBelt(G, PL, -22, 40, 110, 120, 501, (x, z) => z < 2 || Math.abs(x - PL) > 34);
       // a seringueira da tigelinha (abre o vídeo)
       this.cupTree = rubberTree(999, 1.1, true); this.cupTree.g.position.set(PL + 14, 0, 8); G.add(this.cupTree.g);
+      // látex: filete branco escorrendo do corte até a tigelinha, a gota final e o fundinho da tigela
+      const milk = new THREE.MeshToonMaterial({ color: "#fbf7ea", gradientMap: GRADM });
+      this.latex = mesh(new THREE.CylinderGeometry(1, 1, 1, 10), milk, V(0, -10, 0), { cast: false }); this.latex.scale.z = 0.6; G.add(this.latex);
+      this.drop = mesh(new THREE.SphereGeometry(1, 14, 10), milk, V(0, -10, 0), { cast: false }); G.add(this.drop);
+      this.cupMilk = mesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), milk, V(PL + 14, 0.925, 8 + 0.473), { cast: false, noink: true }); G.add(this.cupMilk);
+      this.dripRing = mesh(new THREE.RingGeometry(0.6, 1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, depthWrite: false }), V(PL + 14, 0.93, 8 + 0.473), { cast: false, noink: true }); G.add(this.dripRing);
       for (let i = 0; i < 40; i++) { const l = mesh(new THREE.PlaneGeometry(0.22, 0.14), new THREE.MeshToonMaterial({ color: "#b8862a", gradientMap: GRADM, side: THREE.DoubleSide }), V(0, -10, 0), { cast: false }); G.add(l); this.leaves.push(l); }
       // sol do meio-dia (disco que brilha) — cena "noon"
       this.noonSun = mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.6, 1.2), toneMapped: true, fog: false }), V(PL + 4, 26, -60), { cast: false, noink: true });
@@ -580,16 +713,31 @@ export class FordWorld {
       for (let i = 0; i < 7; i++) { const c = modelT(); c.position.set(DT - 12 + i * 3.4, 0, -10); c.rotation.y = 0.15; G.add(c); }
       // pilha de pneus
       for (let i = 0; i < 6; i++) { const tr = tire(); tr.rotation.x = Math.PI / 2; tr.position.set(DT + 3.5, 0.16 + i * 0.32, -4.6); G.add(tr); }
-      // mesa com mapa
-      G.add(mesh(box(3.2, 0.12, 3.2), toon("#7a4a2a"), V(DT - 20, 1.0, 6)));
-      for (const [x, z] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) G.add(mesh(box(0.12, 1.0, 0.12), toon("#5a3420"), V(DT - 20 + x, 0.5, 6 + z)));
-      G.add(mesh(new THREE.PlaneGeometry(3.0, 3.0).rotateX(-Math.PI / 2), toonTex(mapTex), V(DT - 20, 1.07, 6), { cast: false }));
-      this.mapArea = mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#e0242c", transparent: true, opacity: 0.75, toneMapped: false }), V(DT - 20 + 0.0, 1.075, 6 - 0.45), { cast: false, noink: true });
+      // mesa com mapa (baixa: o Ford alcança o Pará com o carimbo na mão; ver MAPK)
+      const tcx = MAPK.mx, tcz = MAPK.mz + 0.05, tt = MAPK.top;
+      G.add(mesh(box(1.5, 0.08, 1.5), toon("#7a4a2a"), V(tcx, tt - 0.04, tcz)));
+      for (const [x, z] of [[-0.66, -0.66], [0.66, -0.66], [-0.66, 0.66], [0.66, 0.66]]) G.add(mesh(box(0.09, tt - 0.08, 0.09), toon("#5a3420"), V(tcx + x, (tt - 0.08) / 2, tcz + z)));
+      G.add(mesh(new THREE.PlaneGeometry(MAPK.size, MAPK.size).rotateX(-Math.PI / 2), toonTex(mapTex), V(MAPK.mx, tt + 0.004, MAPK.mz), { cast: false }));
+      // terra comprada (cresce do ponto do carimbo), marca do carimbo, países pra comparar
+      this.mapArea = mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex("rgba(225,20,40,0.85)", 7), transparent: true, depthWrite: false, toneMapped: false }), V(MAPK.cp.x, tt + 0.008, MAPK.cp.z), { cast: false, noink: true });
       G.add(this.mapArea);
+      this.stampMark = mesh(new THREE.PlaneGeometry(0.2, 0.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: stampTex, transparent: true, depthWrite: false, toneMapped: false }), V(MAPK.cp.x, tt + 0.011, MAPK.cp.z), { cast: false, noink: true });
+      G.add(this.stampMark);
+      const ctry: [string, string[], number, number, number][] = [["LUXEMBURGO", ["#e0343c", "#fbf8f0", "#3fa8e0"], -0.36, 0.3, 0.12], ["SINGAPURA", ["#e0343c", "#fbf8f0"], -0.22, 0.56, 0.065]];
+      ctry.forEach(([name, cols, dx, dz, r], i) => {
+        const g = new THREE.Group();
+        g.add(mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex("rgba(60,90,200,0.7)", 30 + i), transparent: true, depthWrite: false, toneMapped: false }), V(0, 0.01, 0), { cast: false, noink: true }));
+        g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 6), toon("#3a3a40"), V(0, 0.13, 0)));
+        const card = mesh(new THREE.PlaneGeometry(0.36, 0.1125), unlit(labelTex(name, cols)), V(0.16, 0.28, 0), { cast: false, noink: true }); g.add(card);
+        g.position.set(MAPK.cp.x + dx, tt, MAPK.cp.z + dz); G.add(g); this.countries.push(g);
+      });
+      this.dust = mesh(new THREE.RingGeometry(0.1, 0.16, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#fff6e0", transparent: true, depthWrite: false }), V(MAPK.cp.x, tt + 0.02, MAPK.cp.z), { cast: false, noink: true });
+      G.add(this.dust);
       const stamp = new THREE.Group();
-      stamp.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 12), toon("#6a3a24"), V(0, 0.3, 0)));
-      stamp.add(mesh(new THREE.SphereGeometry(0.16, 12, 8), toon("#6a3a24"), V(0, 0.52, 0)));
-      stamp.add(mesh(box(0.4, 0.1, 0.4), toon("#c8323f"), V(0, 0.08, 0)));
+      stamp.add(mesh(box(0.2, 0.06, 0.2), toon("#c8323f"), V(0, 0.03, 0)));
+      stamp.add(mesh(box(0.2, 0.012, 0.2), toon("#3a1a1a"), V(0, 0.003, 0), { cast: false }));
+      stamp.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.14, 12), toon("#6a3a24"), V(0, 0.13, 0)));
+      stamp.add(mesh(new THREE.SphereGeometry(0.065, 14, 10), toon("#6a3a24"), V(0, 0.24, 0)));
       G.add(stamp); this.stamp = stamp;
       this.tag = priceTag(); G.add(this.tag);
       // máquina da borracha sintética: caixa com esteira, tubos e balão de química
@@ -663,11 +811,9 @@ export class FordWorld {
     WORKERS.forEach((l) => { const c = mk(l); this.workers.push(c); P.town.add(c.root); });
     WORKERS.slice(0, 5).forEach((l) => { const c = mk(l); this.fieldW.push(c); P.plant.add(c.root); });
     for (let i = 0; i < 7; i++) { const tr = mesh(box(0.42, 0.04, 0.3), toon("#a8adb4"), V(0, 0, 0)); this.trays.push(tr); this.workers[i].hold.add(tr); tr.position.set(0, -0.02, 0.18); }
-    // trabalhadores da fábrica (abertura): carregam toras entre a pilha e a porta
-    WORKERS.slice(2, 6).forEach((l) => { const c = mk(l); c.hold.add(log()); this.factW.push(c); P.town.add(c.root); });
     // figurantes andando no fundo de cada lugar
     const W = (place: Place, l: Look, a: THREE.Vector3, b: THREE.Vector3, sp: number, ph: number) => { const c = mk(l); this.places[place].add(c.root); this.walkers.push({ c, place, a, b, sp, ph }); };
-    WORKERS.forEach((l, i) => W("town", l, V(-70 + i * 1.5, 0, 8.6 - (i % 2) * 0.8), V(-34 + i * 1.5, 0, 8.6 - (i % 2) * 0.8), 1.1 + (i % 3) * 0.2, i * 7.1));
+    WORKERS.forEach((l, i) => W("town", l, V(-70 + i * 1.5, 0, 8.6 - (i % 2) * 0.8), V(-34 + i * 1.5, 0, 8.6 - (i % 2) * 0.8), 1.2, i * 7.1));
     WORKERS.slice(0, 4).forEach((l, i) => W("town", { ...l, shirt: ["#e0663b", "#2f8a8a", "#f2c14e", "#7a4ab0"][i] }, V(-2.5 + i * 1.6, 0, -38), V(-2.5 + i * 1.6, 0, -58), 1.0 + i * 0.15, i * 5.3));
     WORKERS.slice(1, 6).forEach((l, i) => W("plant", l, V(PL - 19.5 + (i % 2) * 39, 0, -3 - i * 1.5), V(PL - 19.5 + (i % 2) * 39, 0, -38), 0.9 + i * 0.12, i * 6.7));
     WORKERS.slice(0, 5).forEach((l, i) => W("dt", { ...l, shirt: ["#3a4a6a", "#5a6a7a", "#4a5a4a", "#6a5a4a", "#3a5a7a"][i], hat: "cap", hatCol: "#2a2a30" }, V(DT - 30, 0, -16.5 + (i % 2) * 0.9), V(DT + 30, 0, -16.5 + (i % 2) * 0.9), 1.2 + i * 0.1, i * 11.3));
@@ -679,6 +825,341 @@ export class FordWorld {
       h.add(mesh(box(0.3, 0.05, 0.2), toon("#5a6066"), V(0, -1.2, 0.1)));
       this.fieldW[i].hold.add(h);
     }
+    this.buildLife(mk);
+  }
+
+
+  // ================================================================ VIDA (figurantes com tarefa, bichos, vento, capim)
+  extras: Ex[] = [];
+  props: { o: THREE.Object3D; place: Place; shots: string[] }[] = [];
+  shoulderLogs: { m: THREE.Mesh; a: number; b: number }[] = [];
+  sawBlade: THREE.Mesh; chips: THREE.Mesh[] = []; yardTruck: THREE.Group; dogs: { g: THREE.Group; place: Place; shots: string[]; cx: number; cz: number; r: number; sp: number }[] = [];
+  birds: THREE.Group[] = []; sway: { g: THREE.Object3D; ph: number; place: Place }[] = []; ball2: THREE.Mesh; puttBall: THREE.Mesh; canoeG: THREE.Group; splash: THREE.Mesh[] = [];
+  dtSmoke: THREE.Mesh[] = []; synthSteam: THREE.Mesh[] = []; rollTire: THREE.Mesh; laundryG: THREE.Group; paper: THREE.Mesh;
+  /** caixas sólidas por lugar (pra checar colisão e pra não plantar capim dentro das coisas) */
+  solids: Record<Place, THREE.Box3[]> = { town: [], plant: [], nat: [], dt: [], cl: [], bt: [] };
+
+  buildLife(mk: (l: Look) => Char) {
+    const P = this.places;
+    const ex = (place: Place, shots: string[], l: Look, act: Act, pos: THREE.Vector3, ry: number, more: Partial<Ex> = {}) => {
+      const c = mk(l); P[place].add(c.root);
+      const e: Ex = { c, place, shots, act, pos, ry, ph: this.extras.length * 1.37, ...more };
+      this.extras.push(e); return this.extras.length - 1;
+    };
+    const prop = (place: Place, shots: string[], o: THREE.Object3D) => { P[place].add(o); this.props.push({ o, place, shots }); return o; };
+    const W = WORKERS;
+    // ---------- serraria (fim do voo do céu; também aparece no fundo da piscina)
+    const YARD = ["aerial", "street"];
+    const P1 = [V(23, 0, -2.4), V(32.2, 0, -2.4), V(33.8, 0, -3.72)];
+    const pair = (t0: number, d0: number, la: Look, lb: Look) => {
+      const a = ex("town", YARD, la, "shoulder", V(0, 0, 0), 0, { path: { pts: P1, t0, sp: 1.0, d0: d0 + 2.6, loop: 13 } });
+      const b = ex("town", YARD, lb, "shoulder", V(0, 0, 0), 0, { path: { pts: P1, t0, sp: 1.0, d0, loop: 13 } });
+      this.extras[a].mate = b; this.extras[b].mate = a;
+      const m = mesh(new THREE.CylinderGeometry(0.17, 0.17, 1, 10), toon("#8a5a34"), V(0, -10, 0)); P.town.add(m); this.shoulderLogs.push({ m, a, b });
+    };
+    pair(0, 1.9, W[2], W[3]); pair(3.5, 0, W[5], W[1]);
+    ex("town", YARD, W[4], "walk", V(0, 0, 0), 0, { path: { pts: [V(33.8, 0, -3.72), V(33.2, 0, -0.8), V(23, 0, -0.8)], t0: 2.4, sp: 1.15, loop: 13 } });
+    const sh = prop("town", YARD, sawhorse()); sh.position.set(38.2, 0, -0.9);
+    ex("town", YARD, W[0], "saw", V(38.2, 0, -1.95), 0);
+    ex("town", YARD, { ...W[6], shirt: "#c8553a" }, "saw", V(38.2, 0, 0.15), Math.PI, { ph: Math.PI });
+    this.sawBlade = mesh(box(0.03, 0.12, 1.5), toon("#c9ccd2"), V(0, -10, 0)); P.town.add(this.sawBlade);
+    const blk = prop("town", YARD, stump(77)); blk.position.set(29.5, 0, 1.7);
+    ex("town", YARD, { ...W[1], shirt: "#e0663b" }, "chop", V(28.45, 0, 1.7), Math.PI / 2, { tool: tool("axe") });
+    for (let i = 0; i < 6; i++) { const ch = mesh(box(0.1, 0.05, 0.06), toon("#e0b878"), V(0, -10, 0), { cast: false }); P.town.add(ch); this.chips.push(ch); }
+    ex("town", YARD, LOOK.mgr2, "point", V(31.4, 0, 0.9), -2.4);
+    ex("town", YARD, W[6], "hammer", V(24.5, 0, -4.3), Math.PI, { tool: tool("hammer") });
+    this.yardTruck = prop("town", YARD, truck()) as THREE.Group; this.yardTruck.userData.dyn = true;
+    ex("town", YARD, { ...W[0], hat: "cap", hatCol: "#3a4a3a" }, "drive", V(0, 0, 0), Math.PI / 2);
+    // ---------- rua (as casas brotam na cena "street"; depois a cidade fica viva)
+    const ST = ["street", "key", "money", "tiny", "laugh", "aerial"];
+    ex("town", ST, { shirt: "#e27aa0", skin: "#ffe0bf", hat: "bun", hair: "#5a3b2a", skirt: true }, "sweep", V(-5.6, 0.25, -16), Math.PI / 2, { appear: "casa", tool: tool("broom") });
+    ex("town", ST, { shirt: "#e6dcc4", skin: "#f1c7a0", hat: "hair", hair: "#8a5a3a", collar: true, tie: "#2f5fa8" }, "read", V(5.5, 0.25, -26), -Math.PI / 2, { appear: "casa" });
+    this.paper = mesh(new THREE.PlaneGeometry(0.42, 0.3), new THREE.MeshToonMaterial({ color: "#f4f0e2", gradientMap: GRADM, side: THREE.DoubleSide }), V(0, -10, 0)); P.town.add(this.paper);
+    ex("town", ST, { shirt: "#3f6fb5", skin: "#e9b98e", hat: "panama", hatCol: "#f6f2e6", hair: "#3a2418" }, "chat", V(5.3, 0.25, -35.3), Math.PI * 0.85, { appear: "casa" });
+    ex("town", ST, { shirt: "#f3d35a", skin: "#ffe0bf", hat: "bun", hair: "#c9893a", skirt: true }, "listen", V(5.55, 0.25, -36.7), 0.1, { appear: "casa" });
+    ex("town", ST, { ...KIDS[0], scale: 0.62 }, "kick", V(-2.6, 0, -29), -Math.PI / 2 + 0.3, { appear: "casa" });
+    ex("town", ST, { ...KIDS[3], scale: 0.62 }, "kick", V(2.0, 0, -31), Math.PI / 2 + 0.3, { appear: "casa", ph: Math.PI });
+    this.ball2 = mesh(new THREE.SphereGeometry(0.13, 14, 10), toon("#e0343c"), V(0, -10, 0)); P.town.add(this.ball2);
+    const dg = dog(); P.town.add(dg); this.dogs.push({ g: dg, place: "town", shots: ST, cx: -0.3, cz: -30, r: 2.2, sp: 1.6 });
+    this.laundryG = prop("town", ST, laundry()) as THREE.Group; this.laundryG.position.set(10.6, 0, -11);
+    ex("town", ST, { shirt: "#7ac25a", skin: "#a8714a", hat: "bun", hair: "#1d1612", skirt: true }, "wave", V(10.2, 0, -10.3), Math.PI, { appear: "casa", face: "smile" });
+    ex("town", ST, { ...W[2], shirt: "#2f8a8a" }, "hammer", V(5.2, 0.25, -4.6), Math.PI / 2, { appear: "casa", tool: tool("hammer") });
+    ex("town", ST, { shirt: "#c8553a", skin: "#c99067", hat: "bun", hair: "#1d1612", skirt: true }, "wave", V(-5.4, 0.25, -46), Math.PI / 2, { appear: "casa" });
+    const car = prop("town", ST, modelT("#2a3a5a")); car.position.set(3.85, 0, -20.5);
+    // ---------- piscina e golfe (brotam junto)
+    const PO = ["street"];
+    ex("town", PO, { ...KIDS[6], scale: 0.7 }, "swim", V(14, 0, 1.5), 0.5, { appear: "piscina" });
+    ex("town", PO, { ...KIDS[9], scale: 0.7 }, "swim", V(17.6, 0, 3.3), -2.0, { appear: "piscina", ph: 2 });
+    ex("town", PO, { shirt: "#e2453c", skin: "#ffe0bf", hat: "hair", hair: "#c9893a" }, "swim", V(19.3, 0, 0.5), 2.6, { appear: "piscina", ph: 4 });
+    ex("town", PO, { ...KIDS[1], scale: 0.7 }, "jump", V(12.2, 0.3, -0.75), 0.3, { appear: "piscina" });
+    const dc = prop("town", PO, deckChair()); dc.position.set(22.7, 0, 2.3); dc.rotation.y = -Math.PI / 2;
+    ex("town", PO, { shirt: "#f2c14e", skin: "#f6d3b0", hat: "panama", hatCol: "#f6f2e6", hair: "#8a5a3a" }, "lie", V(22.8, 0.42, 2.3), -Math.PI / 2, { appear: "piscina" });
+    const um = prop("town", PO, umbrella("#e0663b")); um.position.set(23.6, 0, 3.7);
+    for (let i = 0; i < 8; i++) { const sp = mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: "#eaf8ff" }), V(0, -10, 0), { cast: false, noink: true }); P.town.add(sp); this.splash.push(sp); }
+    ex("town", PO, LOOK.mgr2, "putt", V(-21.5, 0, 2.15), Math.PI / 2, { appear: "golfe", tool: tool("club") });
+    ex("town", PO, { ...W[3], shirt: "#fbf8f0" }, "caddy", V(-22.5, 0, 3.5), Math.PI * 0.7, { appear: "golfe" });
+    this.puttBall = mesh(new THREE.SphereGeometry(0.06, 10, 8), toon("#ffffff"), V(0, -10, 0)); P.town.add(this.puttBall);
+    // ---------- beira-rio: pescador e canoa
+    const RV = ["ship", "flee", "laugh", "key", "aerial"];
+    ex("town", RV, { ...W[5], shirt: "#e8d9b0" }, "fish", V(-24, 0.1, 9.6), 0, { tool: tool("rod") });
+    this.canoeG = prop("town", RV, canoe()) as THREE.Group; this.canoeG.userData.dyn = true;
+    ex("town", RV, { ...W[1], shirt: "#f2c14e" }, "paddle", V(0, 0, 0), 0);
+    // ---------- plantação: sangradores nas árvores e um carregador de baldes
+    const PLS = ["cup", "laugh2", "sabe", "noon", "blight"];
+    for (const [x, z] of [[PL + 12, -6], [PL + 16, -10], [PL - 4, -6], [PL, -10], [PL + 4, -6], [PL - 12, -10]]) ex("plant", PLS, W[Math.abs(Math.round(x + z)) % 7], "tap", V(x, 0, z + 0.62), Math.PI, { tool: tool("knife") });
+    ex("plant", PLS, W[4], "bucket", V(0, 0, 0), 0, { path: { pts: [V(PL - 18, 0, -8), V(PL + 18, 0, -8)], t0: 0, sp: 0.9, loop: 44 } });
+    ex("plant", PLS, W[2], "bucket", V(0, 0, 0), 0, { path: { pts: [V(PL + 18, 0, -12), V(PL - 18, 0, -12)], t0: 0, sp: 0.85, d0: 14, loop: 46 } });
+    // ---------- Detroit: mecânico, rolador de pneu, papo na porta, fumaça das chaminés
+    const DTS = ["detroit", "luck", "synth"];
+    const blue = (l: Look, i: number) => ({ ...l, shirt: ["#3a4a6a", "#5a6a7a", "#4a5a4a"][i % 3], hat: "cap" as const, hatCol: "#2a2a30" });
+    ex("dt", DTS, blue(W[1], 0), "hammer", V(DT - 5.0, 0, -7.9), Math.PI, { tool: tool("hammer") });
+    ex("dt", DTS, blue(W[3], 1), "walk", V(0, 0, 0), 0, { path: { pts: [V(DT + 12, 0, -7.2), V(DT - 12, 0, -7.2)], t0: 0, sp: 1.3, loop: 24 } });
+    this.rollTire = tire(); P.dt.add(this.rollTire);
+    ex("dt", DTS, blue(W[4], 2), "chat", V(DT - 19, 0, -13.6), 2.5);
+    ex("dt", DTS, blue(W[0], 0), "listen", V(DT - 18.2, 0, -14.3), -0.6);
+    ex("dt", ["synth"], { shirt: "#f4f4f2", skin: "#e9b98e", hat: "hair", hair: "#2a201a", collar: true, tie: "#3f6fb5" }, "point", V(DT + 17.6, 0, 6.6), -2.6);
+    for (const x of [-22, -10, 8, 20]) for (let k = 0; k < 4; k++) { const p = mesh(new THREE.SphereGeometry(1.0 + k * 0.4, 12, 9), toon("#d8d6d2"), V(DT + x, 30, -26), { cast: false }); p.userData.base = V(DT + x, 30.5, -26); p.userData.k = k; P.dt.add(p); this.dtSmoke.push(p); }
+    for (let k = 0; k < 5; k++) { const p = mesh(new THREE.SphereGeometry(0.25 + k * 0.08, 10, 8), toon("#f4f4f2"), V(0, -10, 0), { cast: false }); p.userData.k = k; P.dt.add(p); this.synthSteam.push(p); }
+    // ---------- cidade nova: plantando mudas
+    for (const [x, z] of [[BT - 8, 1.5], [BT + 6, 2.2]]) ex("bt", ["newtown"], W[(Math.abs(x) + 1) % 7], "hoe", V(x, 0, z), Math.PI * 0.9, { tool: tool("hoe") });
+    // ---------- bichos: passarinhos (todas as cenas de fora)
+    for (let i = 0; i < 7; i++) { const b = bird(); this.root.add(b); this.birds.push(b); }
+    // ---------- vento nas árvores
+    this.root.updateMatrixWorld(true);
+    for (const [k, g] of Object.entries(P) as [Place, THREE.Group][]) g.traverse((o) => { if (o.userData.tree) this.sway.push({ g: o, ph: hash(this.sway.length) * 9, place: k }); });
+    // ---------- caixas sólidas (colisão) e capim/flores/arbustos
+    this.computeSolids();
+    this.scatter("town", -46, 46, -96, 8.5, 5200, ["#4f9a3a", "#86c95a", "#3f8a3a"], (x, z) => Math.abs(x) > 4.6 && !(Math.hypot(x - 36, z + 10) < 27) && !(Math.hypot(x + 20, z - 2) < 4.2));
+    this.scatter("plant", PL - 34, PL + 34, -46, 14, 4200, ["#5a9a3a", "#8ac95a", "#4a8a3a"], () => true);
+    this.scatter("bt", BT - 30, BT + 30, -40, 8.5, 2600, ["#5a9a3a", "#8ac95a", "#4a8a3a"], () => true);
+    this.scatter("nat", NAT - 40, NAT + 40, NATZ - 60, NATZ + 20, 3600, ["#3f7a2a", "#6aa84a", "#2f6a2a"], () => true);
+    // arbustos na frente das casas e pela beira
+    let bi = 0;
+    for (const h of this.houses) for (const s of [-1, 1]) {
+      const b = bush(500 + bi++, 0.9); const wp = h.g.localToWorld(V(s * 3.4, 0, 2.6)); b.position.set(wp.x, 0, wp.z); P.town.add(b);
+      b.userData.house = h; this.props.push({ o: b, place: "town", shots: ["*"] });
+    }
+    for (let i = 0; i < 30; i++) { const x = -44 + hash(i + 70) * 88, z = -92 + hash(i + 71) * 98; if (Math.abs(x) < 13 || Math.hypot(x - 36, z + 10) < 28 || z > 4) continue; const b = bush(600 + i, 1.1); b.position.set(x, 0, z); P.town.add(b); }
+    this.computeSolids();
+  }
+
+  computeSolids() {
+    for (const o of [...this.bags, ...this.tires, ...this.cafeBoards, this.tinyBag, this.stamp, this.tag, this.rollTire, this.key, this.postcard, this.flask, ...this.plates, ...this.shoulderLogs.map((l) => l.m), this.sawBlade, this.paper, this.cupMilk, this.dripRing, this.latex, this.drop]) if (o) o.userData.dyn = true;
+    for (const e of this.extras) if (e.tool) e.tool.userData.dyn = true;
+    this.root.updateMatrixWorld(true);
+    const charRoots = new Set(this.allChars.map((c) => c.root));
+    for (const [k, g] of Object.entries(this.places) as [Place, THREE.Group][]) {
+      const list: THREE.Box3[] = [];
+      const walk = (o: THREE.Object3D) => {
+        if (charRoots.has(o as THREE.Group) || o.userData.dyn) return;
+        if ((o as THREE.Mesh).isMesh && !(o as THREE.InstancedMesh).isInstancedMesh && o.visible) {
+          const b = new THREE.Box3().setFromObject(o);
+          const sz = b.getSize(V(0, 0, 0));
+          if (b.max.y > 0.35 && b.min.y < 1.6 && b.min.y > -3 && sz.x < 40 && sz.z < 40 && !(sz.x > 6 && sz.z > 6 && sz.y < 0.5)) list.push(b);
+        }
+        o.children.forEach(walk);
+      };
+      walk(g);
+      this.solids[k] = list;
+    }
+  }
+
+  /** capim e florzinhas instanciados (sem contorno) */
+  scatter(place: Place, x0: number, x1: number, z0: number, z1: number, n: number, cols: string[], keep: (x: number, z: number) => boolean) {
+    const blade = new THREE.ConeGeometry(0.05, 0.24, 3).translate(0, 0.12, 0);
+    const tufts = new THREE.InstancedMesh(blade, new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: GRADM }), n * 3);
+    const flow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 6, 5), new THREE.MeshBasicMaterial({ color: "#ffffff" }), Math.floor(n / 6));
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    const solids = this.solids[place];
+    const inside = (x: number, z: number) => solids.some((b) => x > b.min.x - 0.15 && x < b.max.x + 0.15 && z > b.min.z - 0.15 && z < b.max.z + 0.15 && b.min.y < 0.5);
+    const fc = ["#fbf8f0", "#f2c14e", "#e27aa0", "#c9a0f0"].map((c) => new THREE.Color(c));
+    const gc = cols.map((c) => new THREE.Color(c));
+    let ti = 0, fi = 0;
+    for (let i = 0; i < n; i++) {
+      const x = x0 + hash(i * 1.71 + x0) * (x1 - x0), z = z0 + hash(i * 2.93 + z0) * (z1 - z0);
+      if (!keep(x, z) || inside(x, z)) continue;
+      const s = 0.7 + hash(i * 5.1) * 0.8;
+      for (let k = 0; k < 3; k++) {
+        e.set((hash(i + k * 3) - 0.5) * 0.7, hash(i * 3 + k) * 6.28, (hash(i * 7 + k) - 0.5) * 0.7); q.setFromEuler(e);
+        m4.compose(V(x + (k - 1) * 0.06, 0, z + (hash(i + k) - 0.5) * 0.1), q, V(s, s * (0.8 + hash(i + k * 5) * 0.6), s));
+        tufts.setMatrixAt(ti, m4); tufts.setColorAt(ti, gc[(i + k) % gc.length]); ti++;
+      }
+      if (i % 6 === 0 && fi < flow.count && place !== "nat") { m4.compose(V(x + 0.1, 0.22 * s, z), q.identity(), V(1, 1, 1)); flow.setMatrixAt(fi, m4); flow.setColorAt(fi, fc[i % fc.length]); fi++; }
+    }
+    tufts.count = ti; flow.count = fi;
+    for (const im of [tufts, flow]) { im.layers.set(NOINK); im.castShadow = false; im.receiveShadow = true; this.places[place].add(im); }
+  }
+
+  updateLife(t: number, id: string, s: Shot, cam: THREE.PerspectiveCamera, blink: (i: number) => number) {
+    const vis = (place: Place, shots: string[]) => place === s.place && (shots.includes("*") || shots.includes(id));
+    for (const p of this.props) p.o.visible = vis(p.place, p.shots) && (p.o.userData.house ? (p.o.userData.house as { g: THREE.Group }).g.visible : true);
+    const appearK = (e: Ex) => (id === "street" && e.appear ? pop(t, T[e.appear] + 0.25 + (e.ph % 1) * 0.3, 0.35) : 1);
+    const hp = V(0, 0, 0), mp = V(0, 0, 0);
+    this.extras.forEach((e, i) => {
+      const c = e.c;
+      let on = vis(e.place, e.shots);
+      const k = on ? appearK(e) : 0;
+      if (k < 0.001) on = false;
+      c.root.visible = on;
+      if (e.tool) { e.tool.visible = false; if (!e.tool.parent) this.places[e.place].add(e.tool); }
+      if (!on) return;
+      c.root.scale.setScalar((c.look.scale ?? 1) * k);
+      const tt = t + e.ph;
+      let walk: number | undefined;
+      if (e.path) {
+        const pp = e.path, L = pathLen(pp.pts);
+        let el = t - pp.t0; if (pp.loop) el = ((el % pp.loop) + pp.loop) % pp.loop;
+        const d = (pp.d0 ?? 0) + el * pp.sp;
+        if (d > L && !pp.stay) { c.root.visible = false; return; }
+        const a = along(pp.pts, Math.min(d, L));
+        c.root.position.copy(a.p); c.root.rotation.y = Math.atan2(a.dir.x, a.dir.z);
+        walk = d < L ? d * 0.75 : undefined;
+      } else { c.root.position.copy(e.pos); c.root.rotation.y = e.ry; }
+      const sad = id === "blight";
+      const face = (f: Face) => (sad ? "sad" : e.face ?? f);
+      const bl = blink(i + 40);
+      switch (e.act) {
+        case "walk": c.pose({ t: tt, walk, face: face("smile"), blink: bl }); break;
+        case "shoulder": c.pose({ t: tt, walk, stride: 0.8, face: face(i % 2 ? "proud" : "neutral"), blink: bl, fwdR: 2.5, armR: 0.35, elbowR: 2.0, lean: 0.05 }); break;
+        case "bucket": c.pose({ t: tt, walk, stride: 0.8, face: face("neutral"), blink: bl, armL: 0.45, armR: 0.45, elbowL: 0.05, elbowR: 0.05 }); break;
+        case "saw": { const u = Math.sin(t * 6 + e.ph); c.pose({ t: tt, face: face("proud"), blink: bl, fwdR: 1.1 + u * 0.35, elbowR: 0.5 - u * 0.35, lean: -0.15 - u * 0.05, fwdL: 0.5 }); break; }
+        case "chop": {
+          const ph = (t * 1.3 + e.ph) % 1, up = ph < 0.65 ? sm(ph / 0.65) : 1 - clamp01((ph - 0.65) / 0.1);
+          c.pose({ t: tt, face: face(ph > 0.7 && ph < 0.85 ? "shock" : "proud"), blink: bl, fwdR: 0.9 + up * 2.0, fwdL: 0.9 + up * 2.0, elbowR: 0.3, elbowL: 0.3, armL: -0.25, armR: -0.25, lean: -0.1 + up * 0.15 });
+          const hit = ph >= 0.75 && ph < 1;
+          this.chips.forEach((ch, j) => { const u2 = (ph - 0.75) / 0.25; ch.visible = hit; const a = j * 1.1; ch.position.set(29.5 + Math.cos(a) * u2 * 0.8, 0.75 + u2 * 1.2 - u2 * u2 * 1.6, 1.7 + Math.sin(a) * u2 * 0.8); ch.rotation.set(t * 9 + j, t * 7, 0); });
+          break;
+        }
+        case "hammer": { const ph = (t * 2.2 + e.ph) % 1, up = ph < 0.6 ? ph / 0.6 : 1 - (ph - 0.6) / 0.4 * 1.0; c.pose({ t: tt, face: face("proud"), blink: bl, fwdR: 0.7 + (1 - up) * 1.1, elbowR: 0.6 + up * 0.7, nod: 0.25, lean: -0.12, fwdL: 0.6, elbowL: 0.6 }); break; }
+        case "sweep": { const u = Math.sin(t * 3.4 + e.ph); c.pose({ t: tt, face: face("smile"), blink: bl, fwdR: 0.55 + u * 0.25, fwdL: 0.75 + u * 0.25, elbowR: 0.4, elbowL: 0.6, armR: -0.1, armL: -0.25, lean: -0.12, nod: 0.2 }); c.root.rotation.y = e.ry + u * 0.15; break; }
+        case "fish": c.pose({ t: tt, face: face("smile"), blink: bl, fwdR: 1.0 + Math.sin(t * 0.9) * 0.05, elbowR: 0.5, fwdL: 0.7, elbowL: 0.8 }); break;
+        case "wave": c.pose({ t: tt, face: face("grin"), blink: bl, armR: 2.6 + Math.sin(t * 9 + e.ph) * 0.35, elbowR: 0.3 + Math.sin(t * 9 + e.ph) * 0.2, armL: 0.2 }); break;
+        case "tap": { const u = Math.sin(t * 2.5 + e.ph); c.pose({ t: tt, face: face("neutral"), blink: bl, fwdR: 1.2 + u * 0.15, elbowR: 0.9 + u * 0.25, fwdL: 0.9, elbowL: 1.1, lean: -0.12, nod: 0.15 }); break; }
+        case "hoe": { const dig = Math.abs(Math.sin(t * 2.6 + e.ph)); c.pose({ t: tt, face: face("proud"), blink: bl, fwdR: 0.8 + dig * 0.9, fwdL: 0.8 + dig * 0.9, elbowR: 0.3, elbowL: 0.3, lean: -0.2 - dig * 0.1 }); break; }
+        case "chat": { const m = Math.abs(Math.sin(t * 13 + e.ph)); c.pose({ t: tt, face: "talk", mouth: m, blink: bl, fwdR: 0.6 + Math.sin(t * 2.3 + e.ph) * 0.4, elbowR: 0.9, armL: 0.25 + Math.max(0, Math.sin(t * 1.7)) * 0.4, tilt: Math.sin(t * 1.4) * 0.1 }); break; }
+        case "listen": { const lol = Math.sin(t * 0.8 + e.ph) > 0.75; c.pose({ t: tt, face: lol ? "laugh" : "smile", blink: bl, hop: lol ? Math.abs(Math.sin(t * 10)) * 0.03 : 0, nod: Math.sin(t * 2) * 0.08, fwdL: lol ? 0.8 : 0, elbowL: lol ? 1.6 : 0.3 }); break; }
+        case "point": { const on2 = Math.sin(t * 1.1 + e.ph) > 0; c.pose({ t: tt, face: on2 ? "talk" : "proud", mouth: on2 ? Math.abs(Math.sin(t * 12)) : 0, blink: bl, fwdR: on2 ? 1.5 : 0.2, armR: on2 ? 0.5 : 0.18, elbowR: on2 ? 0.05 : 0.3, fwdL: 0.9, elbowL: 1.5 }); break; }
+        case "read": c.pose({ t: tt, face: face(Math.sin(t * 0.7) > 0.6 ? "shock" : "neutral"), blink: bl, fwdR: 1.0, fwdL: 1.0, elbowR: 1.3, elbowL: 1.3, armR: -0.25, armL: -0.25, nod: 0.25 }); break;
+        case "kick": {
+          const per = 1.6, ph = ((t + (e.ph > 3 ? per / 2 : 0)) % per) / per, kick = ph < 0.12 ? Math.sin((ph / 0.12) * Math.PI) : 0;
+          c.pose({ t: tt, face: face("laugh"), blink: bl, armL: 0.5, armR: 0.5, hop: Math.abs(Math.sin(t * 6 + e.ph)) * 0.03 });
+          c.legR.root.rotation.x -= kick * 1.1;
+          break;
+        }
+        case "swim": {
+          c.root.position.y = -1.05 * (c.look.scale ?? 1) + Math.sin(t * 3 + e.ph) * 0.04;
+          const st = t * 4 + e.ph; c.pose({ t: tt, face: face("laugh"), blink: bl, fwdR: 1.5 + Math.sin(st) * 1.4, fwdL: 1.5 - Math.sin(st) * 1.4, elbowR: 0.2, elbowL: 0.2, lean: -0.5 });
+          c.root.position.addScaledVector(V(Math.sin(e.ry), 0, Math.cos(e.ry)), Math.sin(t * 0.6 + e.ph) * 0.8);
+          break;
+        }
+        case "jump": {
+          const tj = t - (T.piscina + 0.3), u = clamp01(tj / 0.55);
+          if (tj < 0) c.pose({ t: tt, face: "grin", blink: bl, lean: -0.15, armL: 0.9, armR: 0.9, squash: 0.08 });
+          else if (u < 1) { c.root.position.set(lerp(12.2, 13.6, u), 0.3 + 1.4 * u - 2.4 * u * u, lerp(-0.75, 0.6, u)); c.pose({ t: tt, face: "laugh", blink: bl, fwdL: 2.8, fwdR: 2.8, elbowL: 0.1, elbowR: 0.1, hop: 0.01 }); }
+          else { c.root.position.set(13.6, -0.75 + Math.sin(t * 3) * 0.04, 0.6); c.pose({ t: tt, face: "laugh", blink: bl, fwdR: 2.2, fwdL: 2.2 }); }
+          const sp = tj - 0.42;
+          this.splash.forEach((d, j) => { const v = sp >= 0 && sp < 0.6; d.visible = v; if (!v) return; const a = (j / 8) * Math.PI * 2; d.position.set(13.6 + Math.cos(a) * sp * 1.4, 0.32 + sp * 3 - sp * sp * 6, 0.6 + Math.sin(a) * sp * 1.4); });
+          break;
+        }
+        case "lie": c.root.rotation.set(-1.25, e.ry, 0, "YXZ"); c.pose({ t: tt, face: face("proud"), blink: 1, armL: 0.4, armR: 0.4, fwdR: 2.4, elbowR: 2.0 }); break;
+        case "putt": {
+          const tp = T.golfe + 0.45, sw = t - tp, ang = sw < -0.35 ? 0 : sw < 0 ? -0.35 * sm((sw + 0.35) / 0.35) : 0.25 * sm(sw / 0.15);
+          const in2 = t > tp + 1.1;
+          c.pose({ t: tt, face: in2 ? "cheer" : "proud", blink: bl, fwdR: 0.75 + ang, fwdL: 0.75 + ang, armR: -0.15, armL: 0.15, elbowR: 0.1, elbowL: 0.1, nod: in2 ? -0.1 : 0.35, lean: -0.15, hop: in2 ? Math.abs(Math.sin(t * 9)) * 0.06 : 0 });
+          const u = clamp01((t - tp) / 1.1);
+          this.puttBall.visible = true; this.puttBall.position.set(lerp(-21.0, -20.0, eo(u)), u >= 1 ? -0.2 : 0.07, lerp(2.15, 2.0, u));
+          break;
+        }
+        case "caddy": c.pose({ t: tt, face: face(t > T.golfe + 1.55 ? "laugh" : "neutral"), blink: bl, fwdR: 0.3, elbowR: 1.4, armL: 0.3 }); break;
+        case "drive": {
+          const tr = this.yardTruck; const u = clamp01(t / 4.6);
+          tr.position.set(lerp(6, 21.5, 1 - (1 - u) ** 2), 0, 2.8); tr.rotation.y = Math.PI / 2;
+          c.root.position.copy(tr.position).add(V(-0.3, 0.55, 0.3)); c.root.rotation.y = Math.PI / 2;
+          c.pose({ t: tt, face: face("grin"), blink: bl, fwdR: 1.2, fwdL: 1.2, elbowR: 0.6, elbowL: 0.6 });
+          break;
+        }
+        case "paddle": {
+          const cg = this.canoeG, u = ((t * 1.4 + 20) % 110) / 110;
+          cg.position.set(lerp(-60, 50, u), -0.05, 30); cg.rotation.y = Math.PI / 2;
+          c.root.position.copy(cg.position).add(V(0, 0.0, 0)); c.root.rotation.y = Math.PI / 2;
+          const st = Math.sin(t * 3); c.pose({ t: tt, face: face("smile"), blink: bl, fwdR: 1.0 + st * 0.6, fwdL: 1.0 - st * 0.6, elbowR: 0.5, elbowL: 0.5 });
+          c.legL.root.visible = c.legR.root.visible = false;
+          break;
+        }
+      }
+      // ferramentas na mão
+      if (e.tool) {
+        c.root.updateMatrixWorld(true);
+        const tip = c.armR.tip.getWorldPosition(hp), mid = c.armR.mid.getWorldPosition(mp);
+        const fwd = tip.clone().sub(mid).normalize();
+        const facing = V(Math.sin(c.root.rotation.y), 0, Math.cos(c.root.rotation.y));
+        e.tool.visible = true;
+        if (e.act === "broom" || e.act === "sweep") setTool(e.tool, tip.clone().add(V(0, 0.25, 0)), V(tip.x, 0.25 + 0.15 + c.root.position.y - c.root.position.y, tip.z).addScaledVector(facing, 0.45).setY(c.root.position.y + 0.12));
+        else if (e.act === "hoe") setTool(e.tool, tip.clone().add(V(0, 0.2, 0)), tip.clone().addScaledVector(facing, 0.5).setY(0.1));
+        else if (e.act === "fish") {
+          const end = tip.clone().addScaledVector(facing, 2.2).add(V(0, 1.2, 0)); setTool(e.tool, tip, end);
+          const bob = V(end.x, 0.0 + Math.sin(t * 2) * 0.02, end.z).addScaledVector(facing, 0.6);
+          placeStick(e.tool.getObjectByName("line")!, end, bob); e.tool.getObjectByName("bob")!.position.copy(bob);
+        } else if (e.act === "putt") setTool(e.tool, tip.clone().add(V(0, 0.05, 0)), V(tip.x, 0.06, tip.z).addScaledVector(facing, 0.25));
+        else setTool(e.tool, tip.clone().addScaledVector(fwd, -0.06), tip.clone().addScaledVector(fwd, e.act === "knife" || e.act === "tap" ? 0.16 : 0.42));
+      }
+      if (e.act === "read") { c.root.updateMatrixWorld(true); const a = c.armR.tip.getWorldPosition(hp).clone(), b2 = c.armL.tip.getWorldPosition(mp).clone(); this.paper.visible = true; this.paper.position.copy(a.add(b2).multiplyScalar(0.5)).add(V(0, 0.12, 0)); this.paper.rotation.set(-0.3, c.root.rotation.y, 0, "YXZ"); }
+    });
+    if (!this.extras.some((e) => e.act === "read" && e.c.root.visible)) this.paper.visible = false;
+    // tora no ombro das duplas
+    for (const L of this.shoulderLogs) {
+      const a = this.extras[L.a].c, b = this.extras[L.b].c;
+      L.m.visible = a.root.visible && b.root.visible;
+      if (!L.m.visible) continue;
+      a.root.updateMatrixWorld(true); b.root.updateMatrixWorld(true);
+      const pa = a.head.getWorldPosition(V(0, 0, 0)), pb = b.head.getWorldPosition(V(0, 0, 0));
+      const dir = pa.clone().sub(pb).normalize(), side = V(-dir.z, 0, dir.x).multiplyScalar(-0.3);
+      placeStick(L.m, pb.clone().add(side).add(V(0, -0.22, 0)).addScaledVector(dir, -0.6), pa.clone().add(side).add(V(0, -0.22, 0)).addScaledVector(dir, 0.6));
+    }
+    // serrote entre os dois serradores
+    const sw = this.extras.filter((e) => e.act === "saw");
+    this.sawBlade.visible = sw.length === 2 && sw[0].c.root.visible;
+    if (this.sawBlade.visible) { sw[0].c.root.updateMatrixWorld(true); sw[1].c.root.updateMatrixWorld(true); const a = sw[0].c.armR.tip.getWorldPosition(V(0, 0, 0)), b = sw[1].c.armR.tip.getWorldPosition(V(0, 0, 0)); placeStick(this.sawBlade, a, b); this.sawBlade.scale.set(1, 1, 1); this.sawBlade.position.copy(a).lerp(b, 0.5); this.sawBlade.lookAt(b); this.sawBlade.scale.z = Math.max(0.2, a.distanceTo(b) / 1.5); }
+    if (!this.extras.some((e) => e.act === "chop" && e.c.root.visible)) this.chips.forEach((c) => (c.visible = false));
+    if (!this.extras.some((e) => e.act === "jump" && e.c.root.visible)) this.splash.forEach((c) => (c.visible = false));
+    if (!this.extras.some((e) => e.act === "putt" && e.c.root.visible)) this.puttBall.visible = false;
+    // bola das crianças
+    const kids = this.extras.filter((e) => e.act === "kick");
+    this.ball2.visible = kids.length === 2 && kids[0].c.root.visible;
+    if (this.ball2.visible) { const per = 1.6, ph = (t % per) / per, go = ph < 0.5, u = go ? ph / 0.5 : (ph - 0.5) / 0.5; const A = kids[0].pos, B = kids[1].pos; const p = go ? A.clone().lerp(B, u) : B.clone().lerp(A, u); p.y = 0.13 + Math.sin(u * Math.PI) * 0.6; this.ball2.position.copy(p); this.ball2.rotation.set(t * 8, t * 5, 0); }
+    // rolador de pneu (Detroit)
+    const roller = this.extras.find((e) => e.place === "dt" && e.act === "walk");
+    this.rollTire.visible = !!roller && roller.c.root.visible;
+    if (roller && this.rollTire.visible) { const f2 = V(Math.sin(roller.c.root.rotation.y), 0, Math.cos(roller.c.root.rotation.y)); this.rollTire.position.copy(roller.c.root.position).addScaledVector(f2, 0.75).setY(0.58); this.rollTire.rotation.set(0, roller.c.root.rotation.y + Math.PI / 2, 0); this.rollTire.rotateZ(-t * 3); roller.c.pose({ t, walk: t * 1.4, face: "smile", blink: blink(3), fwdR: 0.9, fwdL: 0.9, elbowR: 0.2, elbowL: 0.2, lean: -0.15 }); }
+    // cachorro
+    for (const d of this.dogs) {
+      d.g.visible = vis(d.place, d.shots) && (id !== "street" || t > T.casa + 0.6);
+      if (!d.g.visible) continue;
+      const a = t * d.sp / d.r; d.g.position.set(d.cx + Math.cos(a) * d.r, Math.abs(Math.sin(t * 9)) * 0.05, d.cz + Math.sin(a) * d.r * 0.6); d.g.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a) * 0.6);
+      d.g.children.forEach((o, j) => { if (o.name === "leg") o.rotation.x = Math.sin(t * 14 + j * 1.7) * 0.6; if (o.name === "tail") o.rotation.z = Math.sin(t * 16) * 0.6; });
+    }
+    // varal balançando
+    this.laundryG.children.forEach((o) => { if (o.name.startsWith("cloth")) o.rotation.x = Math.sin(t * 2.2 + +o.name.slice(5)) * 0.25; });
+    // fumaça das chaminés de Detroit e vapor da máquina
+    for (const p of this.dtSmoke) { const k2 = p.userData.k as number, ph = (t * 0.3 + k2 / 4) % 1, b0 = p.userData.base as THREE.Vector3; p.position.set(b0.x + ph * 5, b0.y + ph * 10, b0.z - ph * 3); p.scale.setScalar(0.6 + ph * 1.8); }
+    this.synthSteam.forEach((p) => { const k2 = p.userData.k as number, ph = (t * 0.8 + k2 / 5) % 1; p.visible = id === "synth"; p.position.set(DT + 18.5 + Math.sin(ph * 6) * 0.15, 5.8 + ph * 2.4, 4); p.scale.setScalar(0.5 + ph * 1.5); });
+    // vento nas árvores
+    for (const w of this.sway) { if (w.place !== s.place) continue; w.g.rotation.z = Math.sin(t * 1.3 + w.ph) * 0.018; w.g.rotation.x = Math.cos(t * 1.05 + w.ph) * 0.012; }
+    // passarinhos (cenas de fora): bando atravessando o céu na frente da câmera
+    const outdoor = !["food", "class", "map", "office", "tray", "aerial"].includes(id);
+    const fwd2 = V(0, 0, -1).applyQuaternion(cam.quaternion), right = V(1, 0, 0).applyQuaternion(cam.quaternion);
+    const si = SHOTS.findIndex((x) => x.id === id);
+    const u = (((t - s.ta) * 0.13 + hash(si) * 0.4) % 1);
+    this.birds.forEach((b, j) => {
+      b.visible = outdoor;
+      if (!outdoor) return;
+      const row = Math.ceil(j / 2), side = j % 2 ? 1 : -1;
+      const c0 = cam.position.clone().addScaledVector(fwd2, 34 + hash(si + 3) * 10).addScaledVector(right, lerp(-28, 28, u) * (si % 2 ? 1 : -1)).add(V(0, 9 + hash(si + 5) * 5, 0));
+      b.position.copy(c0).addScaledVector(right, -row * 0.9 * (si % 2 ? 1 : -1)).add(V(0, Math.sin(t * 2 + j) * 0.2, 0)).addScaledVector(fwd2, side * row * 0.9);
+      b.lookAt(b.position.clone().addScaledVector(right, si % 2 ? 1 : -1));
+      const fl = Math.sin(t * 14 + j * 0.9) * 0.6;
+      b.getObjectByName("wR")!.rotation.z = fl; b.getObjectByName("wL")!.rotation.z = -fl;
+    });
   }
 
   /** pose de tudo no quadro f */
@@ -686,7 +1167,8 @@ export class FordWorld {
     const t = f / FPS, s = shotAt(f), id = s.id;
     const c = camAt(f);
     cam.position.copy(c.pos); cam.up.set(0, 1, 0); cam.lookAt(c.look); cam.rotateZ(c.roll);
-    cam.fov = c.fov; cam.near = 0.15; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const hi = id === "aerial" || id === "empty" ? c.pos.y : 0;
+    cam.fov = c.fov; cam.near = hi > 6 ? Math.min(30, hi * 0.06) : 0.15; cam.far = hi > 6 ? 3000 : 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
     for (const [k, g] of Object.entries(this.places)) g.visible = k === s.place;
     // luz
@@ -698,8 +1180,13 @@ export class FordWorld {
     this.sun.color.set(golden ? "#ffb36b" : "#fff3e0"); this.sun.intensity = golden ? 2.9 : 2.3;
     const focus = c.look.clone();
     const sunDir = golden ? V(-0.35, 0.32, -0.88).normalize() : V(0.45, 0.8, 0.4).normalize();
-    this.sun.position.copy(focus).addScaledVector(sunDir, 120); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera; const Rr = c.shadowR ?? 22;
+    // sombra estável: prende o centro da sombra na grade de texels da luz (nada de sombra "nadando"/piscando)
+    {
+      const tex = (2 * Rr) / 2048, rot = new THREE.Matrix4().lookAt(V(0, 0, 0), sunDir.clone().negate(), V(0, 1, 0)), inv = rot.clone().invert();
+      const fl = focus.clone().applyMatrix4(inv); fl.x = Math.round(fl.x / tex) * tex; fl.y = Math.round(fl.y / tex) * tex; fl.applyMatrix4(rot);
+      this.sun.position.copy(fl).addScaledVector(sunDir, 120); this.sun.target.position.copy(fl);
+    }
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix();
     this.fog.color.set(hor); this.fog.near = golden ? 60 : 55; this.fog.far = golden ? 420 : 320;
     scene.fog = this.fog; scene.background = null;
@@ -717,28 +1204,27 @@ export class FordWorld {
 
     const aerial = id === "aerial" || id === "empty";
     this.canopy.visible = aerial; this.clouds.visible = id === "aerial";
+    // lá de cima a mata não leva contorno (milhares de bolinhas com linha piscam); perto, leva
+    this.canopy.layers.set(hi > 45 ? NOINK : 0);
     if (aerial) { this.fog.near = 250; this.fog.far = 1500; }
     // fumaça da chaminé
     this.fact.children.forEach((ch) => { if (ch.name.startsWith("smoke")) { const k = +ch.name.slice(5); const ph = (t * 0.35 + k / 5) % 1; ch.position.set(5 + ph * 4, 25 + ph * 9, -2.5 - ph * 2); ch.scale.setScalar(0.7 + ph * 1.6); } });
     // trabalhadores da fábrica: vão e voltam com toras
-    this.factW.forEach((w, i) => {
-      w.root.visible = s.place === "town" && (id === "aerial" || id === "empty");
-      const L = 7.5, ph = (t * 1.05 + i * 3.1) % (2 * L), go = ph < L, x = go ? ph : 2 * L - ph;
-      w.root.position.set(34 - 8.5 + x * 1.0 + (i % 2) * 0.4, 0, -2.2 + i * 0.9);
-      w.root.rotation.y = go ? Math.PI / 2 : -Math.PI / 2;
-      w.pose({ t: t + i, walk: t * 1.6 + i * 0.4, face: i % 2 ? "proud" : "smile", blink: blink(i + 20), fwdR: 0.8, elbowR: 1.0, armL: 0.3 });
-    });
     // figurantes no fundo
     this.walkers.forEach((w, i) => {
-      const on = w.place === s.place && !["food", "class", "map", "office"].includes(id);
+      const on = w.place === s.place && !["food", "class", "map", "office", "riot", "flee", "empty", "tray"].includes(id);
       w.c.root.visible = on;
       if (!on) return;
-      const L = w.a.distanceTo(w.b), ph = (t * w.sp + w.ph) % (2 * L), go = ph < L, u = (go ? ph : 2 * L - ph) / L;
-      w.c.root.position.copy(w.a).lerp(w.b, u);
-      const d = w.b.clone().sub(w.a); if (!go) d.negate();
-      w.c.root.rotation.y = Math.atan2(d.x, d.z);
+      // vai de um ponto a outro (como quem tem destino) e some; depois volta a aparecer do começo
+      const L = w.a.distanceTo(w.b), d = (t * w.sp + w.ph) % (L + 6);
+      if (d > L) { w.c.root.visible = false; return; }
+      const [A, B] = i % 2 ? [w.b, w.a] : [w.a, w.b];
+      w.c.root.position.copy(A).lerp(B, d / L);
+      const dd = B.clone().sub(A);
+      w.c.root.rotation.y = Math.atan2(dd.x, dd.z);
       w.c.pose({ t: t + i, walk: t * 1.7 * w.sp + i * 0.37, face: i % 3 ? "smile" : "neutral", blink: blink(i + 30), armR: 0.25 });
     });
+    this.updateLife(t, id, s, cam, blink);
 
     // ---------------- FORDLÂNDIA ----------------
     if (s.place === "town") {
@@ -840,7 +1326,7 @@ export class FordWorld {
         this.workers.forEach((w, i) => {
           // fila do bandejão: vai andando devagar em direção ao balcão
           const adv = clamp01((t - s.ta) / (s.tb - s.ta)) * 0.9;
-          w.root.position.set(-10.6 + i * 0.95 - adv, 0, -24.6 + (i % 2) * 0.15); lookAtXZ(w, -14, -25);
+          w.root.position.set(-10.2 + i * 0.95 - adv * 0.75, 0, -24.6 + (i % 2) * 0.15); lookAtXZ(w, -14, -25);
           w.pose({ t: t + i, face: i === 0 ? (t > T.comida + 0.2 ? "sick" : "neutral") : i % 3 === 0 ? "sad" : "neutral", blink: blink(i + 2), fwdR: 0.35, elbowR: 1.3, walk: i > 0 && Math.sin(t * 2 + i) > 0.7 ? t * 1.6 : undefined, stride: 0.4 });
         });
       } else if (id === "riot" || id === "flee") {
@@ -848,7 +1334,7 @@ export class FordWorld {
         const charge = clamp01((t - T.cansaram) / 0.6);
         this.workers.forEach((w, i) => {
           const bx = -2 - (i % 4) * 1.3, bz = -22.5 - Math.floor(i / 4) * 1.6 - i * 0.2;
-          w.root.position.set(lerp(bx + 2, bx - 1.5, eo(charge)), 0, bz); lookAtXZ(w, -9, -26);
+          w.root.position.set(lerp(bx + 2, bx - 0.55, eo(charge)), 0, bz); lookAtXZ(w, -9, -26);
           const smash = t >= T.quebraram - 0.1;
           const k = smash ? Math.abs(Math.sin((t - T.quebraram) * 10 + i)) : 0;
           w.pose({ t: t + i, face: t > T.y1930 + 0.4 ? "angry" : "neutral", blink: blink(i + 4), walk: charge > 0 && charge < 1 ? t * 2.2 : undefined, armL: smash ? 2.3 + k * 0.4 : 0.3, armR: smash ? 2.2 + k * 0.4 : 0.3, elbowL: 0.3, elbowR: 0.3, hop: k * 0.1, lean: -0.1 });
@@ -927,6 +1413,29 @@ export class FordWorld {
       });
       this.noonSun.visible = id === "noon";
       for (const ch of [...this.serP, ...this.fieldW]) ch.root.visible = false;
+      // a seringueira escorre... afina... e sobra um pinguinho só
+      {
+        const on = id === "cup", X = PL + 14, TOP = 1.4, BOT = 1.075, Z = 8 + 0.316;
+        const tEnd = T.prestasse - 0.75; // o filete acaba aqui
+        const thin = on ? 1 - sm((t - (T.nunca + 0.2)) / (tEnd - (T.nunca + 0.2))) : 0;
+        const top = lerp(BOT, TOP, 1 - sm((t - (tEnd - 0.5)) / 0.5) * 0.98); // o fim do filete desce
+        this.latex.visible = on && thin > 0.02;
+        if (this.latex.visible) { const r = 0.006 + 0.03 * thin; placeStick(this.latex, V(X, top, Z), V(X, 0.93, Z + 0.15)); this.latex.scale.x = r; this.latex.scale.z = r * 0.7; }
+        // a última gota: incha no corte, desce pela casca, cai na tigela
+        const g0 = T.prestasse - 0.55, g1 = g0 + 0.45, g2 = g1 + 0.35, g3 = g2 + 0.14;
+        this.drop.visible = on && t > g0 && t < g3;
+        if (this.drop.visible) {
+          const r = t < g1 ? 0.004 + 0.016 * sm((t - g0) / (g1 - g0)) : 0.02;
+          let y = TOP, z = Z;
+          if (t >= g1 && t < g2) { const u = (t - g1) / (g2 - g1); y = lerp(TOP, BOT + 0.03, u * u); }
+          else if (t >= g2) { const u = (t - g2) / (g3 - g2); y = lerp(BOT + 0.03, 0.94, u * u); z = lerp(Z, Z + 0.15, u); }
+          this.drop.position.set(X, y, z + 0.012); this.drop.scale.set(r, t >= g1 ? r * 1.35 : r * (1 + 0.3 * sm((t - g0) / 0.45)), r);
+        }
+        const rk = (t - g3) / 0.35;
+        this.dripRing.visible = on && rk >= 0 && rk < 1; this.dripRing.scale.setScalar(0.02 + rk * 0.07); (this.dripRing.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - rk);
+        // tigelinha quase vazia
+        this.cupMilk.visible = on; this.cupMilk.scale.setScalar(on ? 0.035 + 0.02 * (1 - thin) : 0.001);
+      }
       if (id === "cup") {
         const w = this.serP[0]; w.root.visible = true;
         w.root.position.set(PL + 12.9, 0, 8.6); w.root.rotation.y = Math.PI / 2 + 0.25;
@@ -961,7 +1470,7 @@ export class FordWorld {
     if (s.place === "dt") {
       const F = this.ford, B = this.brit, C = this.chem;
       for (const ch of [F, B, C]) ch.root.visible = false;
-      this.tag.visible = false; this.stamp.visible = false; this.mapArea.visible = id === "map";
+      this.tag.visible = false; this.stamp.visible = false; this.mapArea.visible = false; this.stampMark.visible = false; this.dust.visible = false; this.countries.forEach((c) => (c.visible = false));
       this.tires.forEach((tr) => (tr.visible = false));
       this.flask.visible = false; this.postcard.visible = false;
       if (id === "detroit") {
@@ -986,14 +1495,30 @@ export class FordWorld {
         }
       } else if (id === "map") {
         F.root.visible = true;
-        F.root.position.set(DT - 20, 0, 4.0); F.root.rotation.y = 0;
-        const slam = gest(T.comprou + 0.05, 0.22);
-        F.pose({ t, face: t > T.comprou + 0.1 ? "grin" : "proud", blink: blink(1), fwdR: 0.9 + slam * 0.5, elbowR: 0.4, nod: 0.08, lean: -0.1 });
+        F.root.position.set(MAPK.fx, 0, MAPK.fz); F.root.rotation.y = 0;
+        // carimbo: no alto (antecipação) -> PÁ no Pará -> segura -> levanta e mostra a marca
+        const tS = T.comprou - 0.13, tC = T.comprou, tH = T.comprou + 0.38, tL = tH + 0.3;
+        const A = { fwdR: 2.55 + Math.sin(t * 9) * 0.05, elbowR: 0.45, lean: 0.06 }, Cp = { fwdR: 1.57, elbowR: 0.05, lean: -0.3 }, R = { fwdR: 0.95, elbowR: 0.7, lean: -0.08 };
+        const mix = (p: typeof A, q: typeof A, u: number) => ({ fwdR: lerp(p.fwdR, q.fwdR, u), elbowR: lerp(p.elbowR, q.elbowR, u), lean: lerp(p.lean, q.lean, u) });
+        const ps = t < tS ? A : t < tC ? mix(A, Cp, ((t - tS) / (tC - tS)) ** 2) : t < tH ? Cp : mix(Cp, R, sm((t - tH) / (tL - tH)));
+        const cheer = t >= T.paises - 0.1;
+        const hopK = cheer ? Math.abs(Math.sin((t - T.paises) * 8)) : 0;
+        F.pose({ t, face: cheer ? "laugh" : t > tC + 0.05 ? "grin" : "proud", blink: blink(1), ...ps, squash: t >= tC && t < tC + 0.15 ? 0.06 : 0,
+          armL: cheer ? 2.4 + Math.sin(t * 10) * 0.2 : 0.25, elbowL: cheer ? 0.4 : 0.3, hop: cheer ? hopK * 0.05 : 0, nod: t < tC ? 0.25 : 0.15 });
         this.stamp.visible = true;
-        const sy = t < T.comprou + 0.05 ? 0.6 * (1 - sm((t - T.comprou + 0.25) / 0.3)) : 0.25 * clamp01((t - T.comprou - 0.3) / 0.3);
-        this.stamp.position.set(DT - 20 + 0.55, 1.08 + sy, 5.55);
-        const g = clamp01((t - T.comprou) / 0.2) * (0.18 + 0.55 * sm((t - T.para) / (T.paises + 0.3 - T.para)));
-        this.mapArea.scale.set(Math.max(0.001, g), 1, Math.max(0.001, g * 0.8));
+        F.root.updateMatrixWorld(true);
+        const hand = F.armR.tip.getWorldPosition(V(0, 0, 0));
+        if (t >= tC && t < tH) this.stamp.position.copy(MAPK.cp);
+        else this.stamp.position.copy(hand).add(V(0, -0.25, 0));
+        this.stamp.rotation.set(0, 0, 0);
+        // marca, terra crescendo, poeirinha, países
+        const mk = t >= tC ? back((t - tC) / 0.18) : 0;
+        this.stampMark.visible = mk > 0; this.stampMark.scale.set(Math.max(0.001, mk), 1, Math.max(0.001, mk));
+        const g = t < tC ? 0 : lerp(0.2, 0.46, sm((t - (T.para - 0.25)) / (T.paises - T.para + 0.15)));
+        this.mapArea.visible = g > 0; this.mapArea.scale.set(Math.max(0.001, g), 1, Math.max(0.001, g * 0.86));
+        const du = (t - tC) / 0.4;
+        this.dust.visible = du >= 0 && du < 1; this.dust.scale.setScalar(1 + du * 3.5); (this.dust.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - du);
+        this.countries.forEach((c, i) => { const k = pop(t, T.paises - 0.15 + i * 0.25, 0.35); c.visible = k > 0.001; c.scale.setScalar(Math.max(0.001, k)); });
       } else if (id === "luck") {
         F.root.visible = true; F.root.position.set(DT + 2.5, 0, -4.8); F.root.rotation.y = 0.1;
         const hop = Math.abs(Math.sin((t - s.ta) * 7));
@@ -1078,10 +1603,10 @@ const S = (id: string) => SHOTS.find((s) => s.id === id)!;
 const KEYS: Record<string, Key[]> = {
   // do céu, atravessando as nuvens, a Amazônia, o rio, mergulho até a fábrica na clareira
   aerial: [K(0, [-250, 520, 470], [-40, 0, 40], 52), K(1.3, [-150, 262, 290], [10, 0, -10], 54), K(2.5, [-60, 110, 150], [25, 0, -20], 50),
-    K(3.7, [20, 22, 36], [34, 4, -6], 46), K(S("aerial").tb, [38.5, 2.2, 7.5], [33.0, 1.4, -1.0], 42, -0.04)],
-  cup: [K(S("cup").ta, [PL + 14.4, 1.6, 13.2], [PL + 13.6, 1.25, 8.4], 40), K(S("cup").tb, [PL + 14.3, 1.5, 12.2], [PL + 13.6, 1.15, 8.4], 36, 0.05)],
+    K(3.7, [22, 24, 38], [32, 3, -4], 46), K(S("aerial").tb, [36.5, 3.4, 9.8], [31.5, 0.9, -1.2], 50, -0.04)],
+  cup: [K(S("cup").ta, [PL + 14.4, 1.6, 13.2], [PL + 13.6, 1.25, 8.4], 40), K(T.prestasse - 0.95, [PL + 14.35, 1.55, 12.3], [PL + 13.7, 1.2, 8.4], 37), K(T.prestasse - 0.6, [PL + 14.15, 1.85, 9.7], [PL + 14.0, 1.3, 8.35], 34), K(T.prestasse + 0.5, [PL + 14.12, 1.8, 9.55], [PL + 14.0, 1.27, 8.35], 33), K(S("cup").tb, [PL + 14.3, 1.5, 12.0], [PL + 13.5, 1.2, 8.4], 36, 0.05)],
   detroit: [K(S("detroit").ta, [DT - 10, 6, 16], [DT, 5, -16], 50), K(T.rei - 0.15, [DT - 2, 2.4, 9], [DT + 1.5, 2.2, -8], 44), K(T.rei - 0.1, [DT + 0.6, 1.5, 0.6], [DT + 2.4, 1.6, -4.8], 36, 0, true), K(T.pneus + 0.6, [DT + 3.6, 1.5, 0.4], [DT + 2.6, 1.45, -4.8], 34, 0.03), K(T.ingleses - 0.3, [DT + 1.6, 1.7, 2.6], [DT + 3.4, 1.4, -4.2], 40, 0, true), K(S("detroit").tb, [DT + 2.4, 1.6, 1.4], [DT + 3.4, 1.45, -4.0], 34, 0.05)],
-  map: [K(S("map").ta, [DT - 20.0, 4.9, 8.6], [DT - 20, 1.1, 5.0], 46), K(S("map").tb, [DT - 20.0, 4.4, 8.0], [DT - 20, 1.1, 5.0], 42, -0.04)],
+  map: [K(S("map").ta, [MAPK.cp.x + 0.35, 2.25, 6.55], [MAPK.cp.x, 0.85, 4.75], 46), K(T.comprou + 0.1, [MAPK.cp.x + 0.25, 2.1, 6.35], [MAPK.cp.x, 0.8, 4.78], 44), K(T.paises - 0.25, [MAPK.cp.x + 0.05, 2.45, 6.75], [MAPK.cp.x - 0.08, 0.9, 4.75], 46), K(S("map").tb, [MAPK.cp.x - 0.1, 2.4, 6.6], [MAPK.cp.x - 0.1, 0.92, 4.75], 44, -0.04)],
   ship: [K(S("ship").ta, [16, 4, 60], [-10, 3.2, 28], 52), K(S("ship").tb, [11, 4, 55], [-2, 3.4, 27], 50)],
   street: [K(S("street").ta, [0, 2.2, 8], [0, 3.0, -30], 50), K(T.piscina - 0.35, [2, 2.6, 9], [0, 3.0, -40], 46), K(T.piscina - 0.3, [7, 3.4, 11], [16, 0.4, 2], 46, 0, true), K(T.golfe - 0.6, [9, 3.0, 9.5], [16, 0.4, 2], 42), K(T.golfe - 0.55, [-13, 2.4, 8.5], [-20, 1.3, 2], 44, 0, true), K(S("street").tb, [-14, 2.2, 7.5], [-20, 1.4, 2], 38)],
   food: [K(S("food").ta, [-3.8, 2.4, -29.2], [-11.6, 1.2, -26.4], 46), K(T.bebida - 0.2, [-4.2, 2.0, -28.4], [-11.6, 1.2, -26.8], 44), K(S("food").tb, [-5.6, 1.7, -27.8], [-11.6, 1.25, -27.2], 36, 0.04)],
