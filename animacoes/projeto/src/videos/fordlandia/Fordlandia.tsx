@@ -9,7 +9,7 @@ import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, Ton
 import { InkPass, noInkFallback } from "../pisa/ink";
 import { LensBlur } from "../pisa/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../pisa/grade";
-import { Captions } from "./Captions";
+import { Captions, Hook } from "./Captions";
 import { FordWorld, TOTAL, FLASHES, shotAt, focusAt, blurAt } from "./scene";
 
 export const FORD_FRAMES = TOTAL;
@@ -72,7 +72,11 @@ export const FordlandiaShort: React.FC = () => {
         <Inner />
       </ThreeCanvas>
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
-      {!(getInputProps() as { nocap?: boolean }).nocap && <Captions />}
+      {(() => {
+        const p = getInputProps() as { nocap?: boolean; hook?: string[]; hookFrom?: number };
+        if (p.hook) return <Hook lines={p.hook} from={p.hookFrom ?? 0} />;
+        return p.nocap ? null : <Captions />;
+      })()}
     </AbsoluteFill>
   );
 };

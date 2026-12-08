@@ -48,3 +48,25 @@ export const Captions: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+// Gancho da abertura (versão 2): frase grande no terço de cima, mesmo estilo da legenda, entra com pulinho.
+export const Hook: React.FC<{ lines: string[]; from: number }> = ({ lines, from }) => {
+  const f = useCurrentFrame() - from;
+  return (
+    <AbsoluteFill style={{ alignItems: "center", pointerEvents: "none", paddingTop: 300 }}>
+      {lines.map((l, i) => {
+        const u = Math.max(0, Math.min(1, (f + 5 - i * 3) / 7));
+        const k = 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
+        return (
+          <div key={i} style={{
+            fontFamily, fontWeight: 800, fontSize: i === lines.length - 1 ? 112 : 80, lineHeight: 1.08, textAlign: "center",
+            color: i === lines.length - 1 ? "#ffe14d" : "#ffffff", letterSpacing: -1, opacity: Math.min(1, u * 3),
+            transform: `scale(${0.7 + 0.3 * k}) rotate(${i === lines.length - 1 ? -2 : 0}deg)`,
+            textShadow: "0 0 4px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.8), 0 6px 18px rgba(0,0,0,.65), 0 3px 3px rgba(0,0,0,.9)",
+            WebkitTextStroke: "2px rgba(0,0,0,.45)",
+          }}>{l}</div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
