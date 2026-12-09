@@ -356,7 +356,7 @@ export class TeslaWorld {
       G.add(mesh(new THREE.SphereGeometry(0.08, 12, 8), glow(3, 2.2, 4), V(X + 2.6, 1.45, -0.4), { cast: false, noink: true }));
       for (let i = 0; i < 4; i++) { const b = new Bolt(4, 0.008, BOLT2); this.ballBolts.push(b); G.add(b.g); }
       for (let i = 0; i < 5; i++) { const b = new Bolt(9, 0.035); this.bolts.push(b); G.add(b.g); }
-      this.puff = mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshToonMaterial({ color: "#e8e6f0", gradientMap: GRADM, transparent: true, opacity: 0.9 }), V(X + 1.6, 1.1, 1.0), { cast: false, noink: true }); G.add(this.puff);
+      this.puff = mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.2, 3.6), toneMapped: false, transparent: true, opacity: 0.85 }), V(X + 1.6, 1.1, 1.0), { cast: false, noink: true }); G.add(this.puff);
       this.ring = mesh(new THREE.TorusGeometry(1, 0.05, 8, 40).rotateX(Math.PI / 2), glow(2.4, 2.4, 3.6, 0.85), V(X + 1.6, 0.1, 1.0), { cast: false, noink: true }); G.add(this.ring);
       this.tesla = mk(LOOK.tesla); G.add(this.tesla.root);
       this.bulb = mesh(new THREE.SphereGeometry(0.11, 16, 12), glow(0.6, 0.6, 0.6), V(0, -0.12, 0.05), { cast: false, noink: true });
@@ -660,12 +660,26 @@ export class TeslaWorld {
         const back2 = id === "intro";
         T1.root.visible = !gone;
         if (!back2) {
-          T1.root.position.set(X + 1.6, 0, 1.0); T1.root.rotation.y = -0.75;
-          const pre = t > T.sumiram - 0.25 ? sm((t - (T.sumiram - 0.25)) / 0.25) : 0;
-          T1.pose({ t, face: pre > 0 ? "shock" : "neutral", blink: blink(1), fwdL: 1.2, fwdR: 1.2, elbowL: 1.3, elbowR: 1.3, lean: 0.05, nod: 0.2 - pre * 0.4, squash: -pre * 0.15 });
-          T1.root.scale.setScalar(1 - pre * 0.6 + 0.0001);
-          (T1.hold.getObjectByName("bulb") as THREE.Mesh).visible = false; (T1.hold.getObjectByName("bulbBase") as THREE.Mesh).visible = false;
-        } else {
+          // de frente pra câmera, lâmpada acesa na mão, raios em volta; os raios o atingem e ele some
+          const strike = T.sumiram - 0.35;
+          const pre = t > T.sumiram - 0.15 ? sm((t - (T.sumiram - 0.15)) / 0.15) : 0;
+          const hit = t > strike ? sm((t - strike) / 0.2) : 0;
+          T1.root.position.set(X + 0.6, 0, 1.6); T1.root.rotation.y = 0.5 + Math.sin(t * 1.3) * 0.05;
+          T1.pose({ t, face: hit > 0 ? "shock" : t > 0.74 ? "grin" : "proud", blink: blink(1), fwdR: 1.55 - hit * 0.3, elbowR: 1.0, armL: 0.35 + hit * 0.9, fwdL: hit * 0.6,
+            lean: -0.04 - hit * 0.1, nod: -0.12, tilt: 0.06 + (hit ? Math.sin(t * 60) * 0.06 : 0), hop: hit * 0.08 * Math.abs(Math.sin(t * 45)) });
+          T1.root.scale.setScalar(1 - pre * 0.92 + 0.0001);
+          const bm = T1.hold.getObjectByName("bulb") as THREE.Mesh; bm.visible = true; (T1.hold.getObjectByName("bulbBase") as THREE.Mesh).visible = true;
+          const on = Math.min(1, 0.75 + 0.25 * fl(4) + hit);
+          (bm.material as THREE.MeshBasicMaterial).color.setRGB(3.6 * on + hit * 2, 3.0 * on + hit * 2.5, 1.6 * on + hit * 4);
+          T1.root.updateMatrixWorld(true); const bp = new THREE.Vector3(); T1.hold.getWorldPosition(bp);
+          // raios: dois descem da bobina na lâmpada; no golpe, todos caem nele
+          this.bolts.forEach((b, i) => {
+            const seed = Math.floor(t * 15) * 13 + i * 101;
+            if (hit > 0) { b.g.visible = i < 3; b.set(top.clone().add(V((hash(seed + 1) - 0.5) * 1.6, 0, 0)), V(X + 0.6 + (hash(seed + 3) - 0.5) * 0.5, 0.4 + hash(seed + 4) * 1.4, 1.6), seed, 0.1); }
+            else if (i < 2 && hash(seed + 9) > 0.35) { b.g.visible = true; b.set(top.clone().add(V((hash(seed + 1) - 0.5) * 1.2, 0, 0)), bp, seed, 0.09); }
+          });
+          this.zap.intensity = 40 * fl(1) + hit * 120;
+                } else {
           const k = pop(t, T.nikola - 0.05, 0.4);
           T1.root.position.set(X + 1.3, 0, 1.3); T1.root.rotation.y = 0.15; T1.root.scale.setScalar(Math.max(0.001, k));
           const lit = t >= T.genios - 0.05;
@@ -676,7 +690,7 @@ export class TeslaWorld {
           (bm.material as THREE.MeshBasicMaterial).color.setRGB(lerp(0.7, 3.6, on), lerp(0.7, 3.0, on), lerp(0.7, 1.6, on));
         }
         const kp = t >= T.sumiram - 0.02 && t < T.sumiram + 0.6 ? (t - (T.sumiram - 0.02)) / 0.62 : -1;
-        this.puff.visible = kp >= 0; if (kp >= 0) { this.puff.scale.setScalar(0.3 + kp * 1.4); (this.puff.material as THREE.MeshToonMaterial).opacity = 0.9 * (1 - kp); }
+        this.puff.visible = kp >= 0; if (kp >= 0) { this.puff.position.set(X + 0.6, 1.2, 1.6); this.puff.scale.setScalar(0.12 + kp * 0.45); (this.puff.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - kp); }
         const kr = id === "intro" ? (t - (T.nikola - 0.05)) / 0.5 : -1;
         this.ring.visible = kr >= 0 && kr < 1; if (this.ring.visible) { this.ring.position.set(X + 1.3, 0.1, 1.3); this.ring.scale.setScalar(0.3 + kr * 1.8); }
       } else {
@@ -890,7 +904,7 @@ const K = (t: number, pos: [number, number, number], look: [number, number, numb
 const L0 = OX.lab, BN = OX.ben, CT = OX.city, SG = OX.stg, TW = OX.twr, BD = OX.brd, HL = OX.hall, HT = OX.hot, EX = OX.ext, AR = OX.arc, NP = OX.nep, WR = OX.ware;
 const KEYS: Record<string, Key[]> = {
   // gancho: de baixo, a bobina enorme cuspindo raios e o Tesla pequenininho lendo; ele some num puf
-  hook: [K(0, [L0 + 6.5, 1.3, 8.5], [L0 - 0.5, 3.4, -2.5], 52), K(T.sumiram - 0.2, [L0 + 5.2, 1.4, 6.8], [L0 + 0.2, 2.2, -1.0], 46), K(S("hook").tb, [L0 + 4.6, 1.5, 5.9], [L0 + 1.2, 1.4, 0.6], 44)],
+  hook: [K(0, [L0 + 2.65, 1.45, 5.0], [L0 + 0.4, 2.3, 1.0], 44), K(T.sumiram - 0.35, [L0 + 2.4, 1.5, 4.6], [L0 + 0.45, 2.05, 1.3], 40), K(S("hook").tb, [L0 + 2.3, 1.5, 4.5], [L0 + 0.45, 1.9, 1.3], 41)],
   intro: [K(S("intro").ta, [L0 + 2.6, 1.6, 5.4], [L0 + 1.4, 1.35, 1.2], 40), K(T.genios - 0.4, [L0 + 0.2, 1.55, 4.6], [L0 + 1.3, 1.45, 1.2], 38), K(S("intro").tb, [L0 - 0.4, 1.6, 4.2], [L0 + 1.2, 1.5, 1.2], 34, 0.04)],
   bench: [K(S("bench").ta, [BN - 0.4, 1.75, 4.4], [BN + 0.2, 1.1, -2.8], 46), K(T.lampadas, [BN + 0.2, 1.7, 3.4], [BN + 0.25, 1.15, -2.8], 44), K(S("bench").tb, [BN + 0.5, 1.7, 3.1], [BN + 0.4, 1.15, -2.8], 42, -0.03)],
   city: [K(S("city").ta, [CT + 1.0, 7.5, 14], [CT, 3.5, -30], 50), K(S("city").tb, [CT + 0.6, 4.5, 6], [CT, 3.2, -40], 46)],

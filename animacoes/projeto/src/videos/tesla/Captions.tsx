@@ -50,17 +50,20 @@ export const Captions: React.FC = () => {
 };
 
 // Gancho da abertura (versão 2): frase grande no terço de cima, mesmo estilo da legenda, entra com pulinho.
-export const Hook: React.FC<{ lines: string[]; from: number }> = ({ lines, from }) => {
+export const Hook: React.FC<{ lines: string[]; from: number; until?: number }> = ({ lines, from, until = 1e9 }) => {
   const f = useCurrentFrame() - from;
+  const out = Math.max(0, Math.min(1, (until - from - f) / 5));
+  if (out <= 0) return null;
   return (
     <AbsoluteFill style={{ alignItems: "center", pointerEvents: "none", paddingTop: 300 }}>
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(5,6,20,.72) 0%, rgba(5,6,20,.6) 30%, rgba(5,6,20,0) 45%)", opacity: out }} />
       {lines.map((l, i) => {
         const u = Math.max(0, Math.min(1, (f + 5 - i * 3) / 7));
         const k = 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
         return (
           <div key={i} style={{
             fontFamily, fontWeight: 800, fontSize: i === lines.length - 1 ? 112 : 80, lineHeight: 1.08, textAlign: "center",
-            color: i === lines.length - 1 ? "#ffe14d" : "#ffffff", letterSpacing: -1, opacity: Math.min(1, u * 3),
+            color: i === lines.length - 1 ? "#ffe14d" : "#ffffff", letterSpacing: -1, opacity: Math.min(1, u * 3) * out,
             transform: `scale(${0.7 + 0.3 * k}) rotate(${i === lines.length - 1 ? -2 : 0}deg)`,
             textShadow: "0 0 4px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.8), 0 6px 18px rgba(0,0,0,.65), 0 3px 3px rgba(0,0,0,.9)",
             WebkitTextStroke: "2px rgba(0,0,0,.45)",

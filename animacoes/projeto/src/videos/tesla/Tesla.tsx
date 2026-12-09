@@ -75,7 +75,7 @@ export const TeslaShort: React.FC = () => {
       {(() => {
         const p = getInputProps() as { nocap?: boolean; hook?: string[]; hookFrom?: number };
         if (p.hook) return <Hook lines={p.hook} from={p.hookFrom ?? 0} />;
-        return p.nocap ? null : <Captions />;
+        return p.nocap ? null : <><Captions /><Hook lines={["O GÊNIO QUE", "O MUNDO", "APAGOU"]} from={0} until={FLASHES[0]} /></>;
       })()}
     </AbsoluteFill>
   );
