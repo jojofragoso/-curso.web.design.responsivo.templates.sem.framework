@@ -45,7 +45,7 @@ window.SCENES = [
       { type: "ring", at: 64, end: 66, dots: 48, lit: 48, number: "2", sub: "TÍTULOS", label: "1985 · 1986", x: 540, y: 470, r: 250 },
     ] },
 
-  { w: 75, zone: "full",
+  { w: 75, zone: "top", video: { src: 1.5, speed: 0.5, z0: 1.15, z1: 1.0 },
     lines: ["s Anos depois,", "m Prost resumiu", "s a intensidade daquela", "R rivalidade", "s com uma frase", "I impressionante:"] },
 
   { w: 87, zone: "full", quote: true,
@@ -56,10 +56,10 @@ window.SCENES = [
     ],
     author: "— Alain Prost" },
 
-  { w: 110, zone: "top",
+  { w: 110, zone: "top", video: { src: 3.0, speed: 1, z0: 1.0, z1: 1.15, ramp: [119, 122, 0.3] },
     lines: ["s E o mais", "I absurdo", "s é que Senna ainda tinha", "B muito mais", "s para entregar naquele dia."],
     fx: [
-      { type: "card", at: 116, src: 3.0, speed: 0.35, x: 110, y: 1130, w: 860, h: 560, rot: -2, from: "bottom", pull: true },
+      { type: "chip", at: 119, html: "LÍDER · <b>+50 s</b> SOBRE PROST", x: 540, y: 1780, from: "left" },
     ] },
 
   { w: 125, zone: "top",
@@ -79,7 +79,7 @@ window.SCENES = [
   { w: 144, zone: "full", bigMark: "?",
     lines: ["s E fica a pergunta:", "s se não tivesse perdido a", "U concentração,", "s até onde ele", "I teria chegado?"] },
 
-  { w: 159, zone: "full",
+  { w: 159, zone: "top", video: { src: 12.5, speed: 0.45, z0: 1.2, z1: 1.0 },
     lines: ["s Mas existe algo", "s ainda mais", "B impressionante", "s nessa história."] },
 
   { w: 167, zone: "full",
@@ -110,11 +110,10 @@ window.SCENES = [
   { w: 256, zone: "full",
     lines: ["s que, em determinado momento,", ["s a", "I excelência"], "s deixa de depender do", "m pensamento consciente", "s e passa a fazer parte do seu próprio", "R instinto."] },
 
-  { w: 277, zone: "top",
+  { w: 277, zone: "top", video: { src: 7.0, speed: 1.5, z0: 1.0, z1: 1.2 },
     lines: ["s Porque o que Senna demonstrou", "s naquele fim de semana", "s não foi apenas", "B velocidade."],
     fx: [
-      { type: "card", at: 280, src: 0.0, speed: 1.6, x: 60, y: 1120, w: 600, h: 400, rot: -7, from: "left" },
-      { type: "card", at: 286, src: 13.0, speed: 1.6, x: 420, y: 1300, w: 600, h: 400, rot: 6, from: "right", pull: true },
+      { type: "reticle", at: 286, label: "SENNA", sub: "McLaren MP4/4 · 1988", x: 150, y: 1000, w: 780, h: 560 },
     ] },
 
   { w: 290, zone: "full",

@@ -78,6 +78,64 @@ def make_bank():
     return b
 
 
+# ---------------------------------------------------------------- banco gravado (assets/sfx)
+# tipo de evento -> (lista de sons, ganho, alinhamento: "peak" põe o pico do som no instante do evento)
+MAPA = {
+    "whip":        (["quick_whoosh", "short_whoosh", "whoosh_a", "short_whoosh2", "whoosh_b"], 0.42, "peak"),
+    "whoosh":      (["soft_whoosh", "low_slow_whoosh", "hollow_whoosh"], 0.30, "peak"),
+    "impact":      (["shutter_click", "shutter_1", "shutter_2"], 0.26, "start"),
+    "impact_soft": (["shutter_2", "shutter_1"], 0.18, "start"),
+    "hit":         (["blast_whoosh", "attack_whoosh"], 0.40, "peak"),
+    "crash":       (["cinematic_whoosh"], 0.62, "peak"),
+    "slam":        (["shutter_click"], 0.45, "start"),
+    "ratchet":     ([f"tooth_{i:02d}" for i in range(12)], 0.30, "start"),
+    "tick":        ([f"click5_{i}" for i in range(1, 6)], 0.22, "start"),
+    "beep":        (["digital_counting"], 0.28, "start"),
+    "click":       (["click_1", "click_2"], 0.55, "start"),
+    "pop":         (["phone_tap"], 0.40, "start"),
+    "lock":        (["gear"], 0.30, "start"),
+    "freeze":      (["shutter_click"], 0.45, "start"),
+    "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.26, "start"),
+}
+MIN_GAP = {"impact": 0.5, "impact_soft": 0.5, "beep": 1.2, "type": 0.07, "hit": 1.5, "whoosh": 0.35}
+PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick"}
+
+
+def load_wav(path):
+    with wave.open(str(path)) as w:
+        return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float64) / 32767
+
+
+def place_events(events, n):
+    bank_dir = HERE / "assets/sfx"
+    cache, rot, last = {}, {}, {}
+    fx = np.zeros(n); eng_gain = np.full(n, 0.45)
+    starts = []
+    for e in events:
+        k, t = e["k"], e["t"]
+        if k == "eng":                      # filmagem em tela cheia: motor sobe
+            i, j = int(t * SR), min(n, int((t + e["v"]) * SR))
+            ramp = np.ones(max(0, j - i)) * 1.6; m = min(len(ramp) // 2, int(0.15 * SR))
+            if m: ramp[:m] = np.linspace(0.45, 1.6, m); ramp[-m:] = np.linspace(1.6, 0.45, m)
+            eng_gain[i:j] = ramp
+            continue
+        if k not in MAPA: continue
+        if t - last.get(k, -9) < MIN_GAP.get(k, 0): continue
+        if k in PRIORIDADE_BAIXA and any(abs(t - s0) < 0.16 for s0 in starts[-6:]): continue
+        names, gain, align = MAPA[k]
+        name = names[rot.get(k, 0) % len(names)]; rot[k] = rot.get(k, 0) + 1
+        if name not in cache:
+            x = load_wav(bank_dir / f"{name}.wav")
+            env = np.convolve(np.abs(x), np.ones(480) / 480, mode="same")
+            cache[name] = (x, int(np.argmax(env)))
+        x, pk = cache[name]
+        i = int(t * SR) - (pk if align == "peak" else 0)
+        if i < 0: x = x[-i:]; i = 0
+        j = min(n, i + len(x)); fx[i:j] += x[: j - i] * gain
+        last[k] = t; starts.append(t)
+    return fx, eng_gain
+
+
 def engine_rumble(sec):
     t = np.arange(int(SR * sec)) / SR
     rpm = 1 + 0.15 * np.sin(2 * np.pi * 0.09 * t) + 0.05 * np.sin(2 * np.pi * 0.31 * t)
@@ -98,19 +156,7 @@ def load_audio(path, sec):
 def main():
     data = json.loads((HERE / "build/events.json").read_text())
     dur = data["duration"]; n = int(SR * dur)
-    bank = make_bank()
-    fx = np.zeros(n)
-    eng_gain = np.full(n, 0.45)
-    for e in data["events"]:
-        if e["k"] == "eng":                      # filmagem em tela cheia: motor sobe
-            i, j = int(e["t"] * SR), min(n, int((e["t"] + e["v"]) * SR))
-            ramp = np.ones(max(0, j - i)) * 1.6; m = min(len(ramp), int(0.15 * SR))
-            if m: ramp[:m] = np.linspace(0.45, 1.6, m); ramp[-m:] = np.linspace(1.6, 0.45, m)
-            eng_gain[i:j] = ramp
-            continue
-        s = bank[e["k"]]; i = int(e["t"] * SR)
-        if i < 0 or i >= n: continue
-        j = min(n, i + len(s)); fx[i:j] += s[: j - i]
+    fx, eng_gain = place_events(data["events"], n)
 
     narr_p = HERE / "assets/narracao.mp3"
     voice = load_audio(narr_p, dur) if narr_p.exists() else np.zeros(n)

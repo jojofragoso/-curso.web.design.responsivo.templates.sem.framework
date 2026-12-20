@@ -248,7 +248,7 @@
     // tiques: um por mudança de valor visível, no máximo um a cada 45 ms
     let last = -1, lt = -1;
     for (let t = t0; t <= t1 + 0.05; t += 1 / 60) { const v = val(t); if (v !== last && t - lt > 0.045) { ev(t, "ratchet"); last = v; lt = t; } }
-    ev(t1, "impact");
+    ev(t1, "hit");
     s.updaters.push((t) => {
       const q = (t - t0 + 0.25) / 0.35;
       c.style.opacity = clamp(q);
@@ -300,7 +300,7 @@
     const litAt = (t) => fx.count ? Math.round(fx.lit * eio((t - t0) / (t1 - t0))) : Math.round(fx.dots * eo((t - t0) / 0.7));
     let last = -1, lt = -1;
     for (let t = t0; t <= t1 + 0.8; t += 1 / 60) { const v = litAt(t); if (v !== last && t - lt > 0.04) { ev(t, fx.count ? "ratchet" : "tick"); last = v; lt = t; } }
-    ev(fx.count ? t1 : t0 + 0.1, "impact");
+    ev(fx.count ? t1 : t0 + 0.1, "hit");
     s.updaters.push((t) => {
       const q = (t - t0 + 0.3) / 0.4;
       c.style.opacity = clamp(q);
@@ -354,7 +354,7 @@
     const btnRed = w.querySelector(".btn.red"), btnOk = w.querySelector(".btn");
     const cur = el("div", "cursor", s.layer, `<svg viewBox="0 0 24 24" width="70" height="70"><path d="M3 2 L3 20 L8 15 L11.5 22 L14.5 20.6 L11 13.8 L18 13.8 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>`);
     const t0 = T(fx.at) - 0.05, tc = T(fx.click) + 0.1;
-    ev(t0, "pop"); ev(tc, "click"); ev(tc + 0.06, "impact"); ev(tc + 0.06, "glitch");
+    ev(t0, "pop"); ev(tc, "click"); ev(tc + 0.06, "crash");
     // posições do cursor (relativas ao palco)
     const pOk = [fx.x + 70, fx.y + 140], pRed = [fx.x + 290, fx.y + 140], pStart = [980, 1840];
     s.updaters.push((t) => {
@@ -383,7 +383,7 @@
     const st = el("div", "stamp", s.layer, fx.text);
     Object.assign(st.style, { left: fx.x + "px", top: fx.y + "px" });
     const t0 = T(fx.at);
-    ev(t0, "impact"); ev(t0, "slam");
+    ev(t0, "hit"); ev(t0, "slam");
     s.updaters.push((t) => {
       const q = (t - t0) / 0.18;
       st.style.opacity = q <= 0 ? 0 : 1;
