@@ -66,6 +66,38 @@ html, body { margin: 0; background: #000; }
 .card .tag { position: absolute; left: 22px; bottom: -26px; background: var(--ink); color: #fff;
              font: 900 34px "InterV"; padding: 8px 18px; letter-spacing: .04em; }
 
+/* ---- filmagem em tela cheia ---- */
+.full { position: absolute; inset: -60px; z-index: 0; overflow: hidden; background: #111; }
+.full .bgv, .full .fgv { position: absolute; overflow: hidden; }
+.full .bgv { inset: 0; filter: blur(28px) brightness(.55) saturate(1.2); transform: scale(1.15); }
+.full .fgv { left: 50%; top: 600px; width: 2600px; height: 1262px; margin-left: -1300px;
+             -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 88%, transparent 100%); }
+.full img, .full .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; }
+.full .ph { background: repeating-linear-gradient(115deg, #2b2b2b 0 60px, #333 60px 120px); }
+.full .shade { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 38%, rgba(0,0,0,.1) 55%, rgba(0,0,0,.65) 100%); }
+.full .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.on-video .w { color: #fff; text-shadow: 0 .06em .3em rgba(0,0,0,.65), 0 0 .02em rgba(0,0,0,.5); }
+.on-video .st-R { color: #ff3b2f; }
+.on-video .st-U::after { background: #ff3b2f; }
+.scene.vid .counter .num { color: #fff; text-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.scene.vid .counter .lab { background: #ff3b2f; color: #fff; }
+/* marcação na tela (retícula de rastreio) */
+.reticle { position: absolute; z-index: 7; }
+.reticle i { position: absolute; width: 90px; height: 90px; border: 0 solid #ff3b2f; }
+.reticle i:nth-child(1) { left: 0; top: 0; border-left-width: 10px; border-top-width: 10px; }
+.reticle i:nth-child(2) { right: 0; top: 0; border-right-width: 10px; border-top-width: 10px; }
+.reticle i:nth-child(3) { left: 0; bottom: 0; border-left-width: 10px; border-bottom-width: 10px; }
+.reticle i:nth-child(4) { right: 0; bottom: 0; border-right-width: 10px; border-bottom-width: 10px; }
+.reticle .rl { position: absolute; left: -10px; top: -96px; background: #ff3b2f; color: #fff; font: 900 40px "InterV";
+               padding: 10px 20px; letter-spacing: .06em; white-space: nowrap; }
+.reticle .rs { position: absolute; left: -10px; bottom: -76px; font: 700 34px "JetBrains Mono", monospace; color: #fff;
+               background: rgba(0,0,0,.6); padding: 6px 16px; white-space: nowrap; }
+.chip { position: absolute; z-index: 7; transform: translate(-50%, -50%); background: rgba(10,10,10,.78); color: #fff;
+        font: 800 38px "InterV"; padding: 16px 28px; border-radius: 14px; letter-spacing: .04em; white-space: nowrap;
+        border-left: 10px solid #ff3b2f; box-shadow: 0 20px 40px rgba(0,0,0,.4); }
+.chip b { color: #ff3b2f; font-family: "JetBrains Mono", monospace; }
+
 /* ---- contadores ---- */
 .counter { position: absolute; transform: translate(-50%, -50%); text-align: center; z-index: 6; }
 .counter .num { font-family: "Anton"; font-size: 330px; line-height: .95; color: var(--ink);

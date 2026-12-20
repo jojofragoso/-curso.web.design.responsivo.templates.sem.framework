@@ -7,7 +7,7 @@
 // zone: onde o texto fica: "top" (gráfico embaixo), "bottom" (gráfico em cima) ou "full".
 // fx: elementos gráficos; `at` é o índice da palavra que dispara a entrada.
 window.SCENES = [
-  { w: 0, zone: "full",
+  { w: 0, zone: "top", video: { src: 0.0, speed: 1, z0: 1.12, z1: 1.0 },
     lines: ["s Até hoje", "s eu não consigo", "B entender", "s como as pessoas conseguem", "I normalizar"] },
 
   { w: 11, zone: "top",
@@ -18,18 +18,16 @@ window.SCENES = [
       { type: "year", at: 17, end: 19, from: 1960, to: 1988, x: 540, y: 1770 },
     ] },
 
-  { w: 20, zone: "top",
+  { w: 20, zone: "top", video: { src: 5.2, speed: 1, z0: 1.0, z1: 1.12, ramp: [27, 30, 0.35] },
     lines: ["s Estamos falando de um dos circuitos", ["s mais", "B difíceis"], ["s e", "I desafiadores"], "m da Fórmula 1."],
     fx: [
-      { type: "card", at: 22, src: 2.0, speed: 1, x: 70, y: 1020, w: 560, h: 380, rot: -8, from: "top" },
-      { type: "card", at: 26, src: 9.0, speed: 0.6, x: 450, y: 1110, w: 560, h: 380, rot: 7, from: "right" },
-      { type: "card", at: 29, src: 12.0, speed: 0.4, x: 200, y: 1330, w: 680, h: 440, rot: -3, from: "bottom", pull: true },
+      { type: "reticle", at: 25, until: 32, label: "MÔNACO · 1988", sub: "3,328 km de rua · 78 voltas", x: 150, y: 1000, w: 780, h: 560 },
     ] },
 
-  { w: 33, zone: "top",
+  { w: 33, zone: "top", video: { src: 10.5, speed: 0.55, z0: 1.15, z1: 1.02 },
     lines: ["s E Senna simplesmente", "m abriu mais de", "B 50 segundos", "s de vantagem"],
     fx: [
-      { type: "counter", at: 37, end: 41, to: 50, prefix: "+", suffix: "s", label: "DE VANTAGEM", x: 540, y: 1380 },
+      { type: "counter", at: 37, end: 41, to: 50, prefix: "+", suffix: "s", label: "DE VANTAGEM", x: 540, y: 1640 },
     ] },
 
   { w: 43, zone: "top",

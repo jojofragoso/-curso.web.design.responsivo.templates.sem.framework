@@ -37,7 +37,7 @@
 
   // ------------------------------------------------------------- texto
   function buildText(s) {
-    const d = s.d, block = el("div", "block", s.layer);
+    const d = s.d, block = el("div", "block" + (d.video ? " on-video" : ""), s.layer);
     let wi = d.w;
     const lines = d.lines.map((ln) => {
       const groups = Array.isArray(ln) ? ln : [ln];
@@ -179,6 +179,61 @@
       setFootage(f, srcT, zoom + (frozen ? 0.06 * eo((t - tf) / 0.3) : 0), blur);
       tint.style.background = frozen ? `rgba(216,38,28,${(0.55 * eo((t - tf) / 0.25)).toFixed(3)})` : "transparent";
       (f.img || f.ph).style.filter = frozen ? "grayscale(1) contrast(1.2)" : (f.img || f.ph).style.filter;
+    });
+  }
+
+  // ------------------------------------------------------------- filmagem em tela cheia
+  function buildFull(s) {
+    const v = s.d.video;
+    const box = el("div", "full", s.layer);
+    const fb = footageInto(el("div", "bgv", box));
+    const f = footageInto(el("div", "fgv", box));
+    if (f.ph) { f.ph.innerHTML = ""; fb.ph.innerHTML = ""; }
+    el("div", "shade", box);
+    const flash = el("div", "flash", box);
+    ev(s.start, "eng", s.end - s.start);
+    s.updaters.push((t) => {
+      const lt = t - s.start, p = lt / Math.max(0.5, s.end - s.start);
+      let srcT = v.src + lt * (v.speed || 1);
+      if (v.ramp) { const [r0, r1, sp] = v.ramp; const a = T(r0) - s.start, b = T(r1) - s.start;   // câmera lenta entre duas palavras
+        const k = lt < a ? lt : lt < b ? a + (lt - a) * sp : a + (b - a) * sp + (lt - b);
+        srcT = v.src + k * (v.speed || 1); }
+      const zoom = lerp(v.z0 || 1.15, v.z1 || 1.0, eio(p));
+      const pull = clamp(lt / 0.5);
+      setFootage(f, srcT, zoom * lerp(1.25, 1, eo(pull)), (1 - eo(pull)) * 18);
+      setFootage(fb, srcT, 1, 0);
+      flash.style.opacity = s.k > 0 ? (0.55 * (1 - clamp(lt / 0.18))).toFixed(3) : 0;
+    });
+  }
+  function buildReticle(s, fx) {
+    const r = el("div", "reticle", s.layer, `<i></i><i></i><i></i><i></i><div class="rl">${fx.label}</div><div class="rs"></div>`);
+    Object.assign(r.style, { left: fx.x + "px", top: fx.y + "px", width: fx.w + "px", height: fx.h + "px" });
+    const rs = r.querySelector(".rs"), rl = r.querySelector(".rl");
+    const t0 = T(fx.at), t1 = fx.until != null ? T(fx.until) : s.end;
+    ev(t0, "lock"); [...fx.sub].forEach((_, i) => i % 2 === 0 && ev(t0 + 0.25 + i * 0.03, "type"));
+    s.updaters.push((t) => {
+      const q = (t - t0) / 0.3;
+      const out = clamp((t - t1) / 0.2);
+      if (q <= 0 || out >= 1) { r.style.display = "none"; return; }
+      r.style.display = "block";
+      const jit = q < 1.6 ? Math.sin(t * 70) * 6 * (1 - clamp(q - 0.6)) : Math.sin(t * 2.1) * 8;
+      r.style.transform = `translate(${jit.toFixed(1)}px, ${(Math.cos(t * 1.7) * 6).toFixed(1)}px) scale(${lerp(1.6, 1, eo(q)).toFixed(3)})`;
+      r.style.opacity = ((q < 1 && Math.floor(t * 30) % 2) ? 0.4 : 1) * (1 - out);
+      rl.style.clipPath = `inset(0 ${((1 - eo((t - t0 - 0.15) / 0.3)) * 100).toFixed(1)}% 0 0)`;
+      const n = clamp(Math.floor((t - t0 - 0.25) / 0.03), 0, fx.sub.length);
+      rs.textContent = fx.sub.slice(0, n) || " ";
+      rs.style.visibility = n ? "visible" : "hidden";
+    });
+  }
+  function buildChip(s, fx) {
+    const c = el("div", "chip", s.layer, fx.html);
+    Object.assign(c.style, { left: fx.x + "px", top: fx.y + "px" });
+    const t0 = T(fx.at);
+    ev(t0, "pop");
+    s.updaters.push((t) => {
+      const q = (t - t0) / 0.3;
+      c.style.opacity = clamp(q * 2);
+      c.style.transform = `translate(-50%,-50%) translateX(${((1 - back(q)) * (fx.from === "right" ? 500 : -500)).toFixed(1)}px)`;
     });
   }
 
@@ -437,9 +492,10 @@
   }
 
   // ------------------------------------------------------------- montagem
-  const BUILD = { card: buildCard, counter: buildCounter, year: buildYear, ring: buildRing, versus: buildVersus, window: buildWindow, stamp: buildStamp };
+  const BUILD = { reticle: buildReticle, chip: buildChip, card: buildCard, counter: buildCounter, year: buildYear, ring: buildRing, versus: buildVersus, window: buildWindow, stamp: buildStamp };
   scenes.forEach((s) => {
     if (s.d.end) return buildEnd(s);
+    if (s.d.video) { s.layer.classList.add("vid"); buildFull(s); }
     if (s.d.tunnel) buildTunnel(s);
     if (s.d.bigMark) buildBigMark(s);
     if (s.d.quote) buildQuote(s); else buildText(s);

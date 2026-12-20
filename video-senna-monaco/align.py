@@ -44,9 +44,12 @@ def transcribe(audio, words):
     from faster_whisper import WhisperModel
 
     model = WhisperModel("small", device="cpu", compute_type="int8")
+    import subprocess, numpy as np
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", audio, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
     segs, _ = model.transcribe(
-        audio, language="pt", word_timestamps=True,
-        initial_prompt=" ".join(words[:60]),
+        np.frombuffer(raw, dtype=np.float32), language="pt", word_timestamps=True,
+        condition_on_previous_text=False,
     )
     heard = [(x.word.strip(), x.start, x.end) for s in segs for x in s.words]
     a = [norm(w) for w in words]

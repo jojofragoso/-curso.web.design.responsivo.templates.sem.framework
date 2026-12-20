@@ -72,6 +72,8 @@ def make_bank():
     b["pop"] = norm(tone(520, 0.12, pw=3) + tone(780, 0.12, pw=5), 0.3)
     g = noise(0.35); g = np.sign(g) * (np.abs(g) > 1.2)
     b["glitch"] = norm(g * (np.sin(np.arange(len(g)) / SR * 2 * np.pi * 37) > 0) * env(len(g), 0.02, 1), 0.2)
+    t2 = np.arange(int(SR * 0.22)) / SR
+    b["lock"] = norm(np.sin(2 * np.pi * 1320 * t2) * (np.sin(2 * np.pi * 24 * t2) > 0) * np.exp(-t2 * 9), 0.18)
     b["freeze"] = norm(sweep_noise(0.25, 0.4, 0.02, 0.05, 2.5) + tone(880, 0.25, pw=3), 0.3)
     return b
 
@@ -98,7 +100,14 @@ def main():
     dur = data["duration"]; n = int(SR * dur)
     bank = make_bank()
     fx = np.zeros(n)
+    eng_gain = np.full(n, 0.45)
     for e in data["events"]:
+        if e["k"] == "eng":                      # filmagem em tela cheia: motor sobe
+            i, j = int(e["t"] * SR), min(n, int((e["t"] + e["v"]) * SR))
+            ramp = np.ones(max(0, j - i)) * 1.6; m = min(len(ramp), int(0.15 * SR))
+            if m: ramp[:m] = np.linspace(0.45, 1.6, m); ramp[-m:] = np.linspace(1.6, 0.45, m)
+            eng_gain[i:j] = ramp
+            continue
         s = bank[e["k"]]; i = int(e["t"] * SR)
         if i < 0 or i >= n: continue
         j = min(n, i + len(s)); fx[i:j] += s[: j - i]
@@ -117,7 +126,7 @@ def main():
     # o motor some no final (tela escura)
     end_t = data.get("events")[-1]["t"] if data["events"] else dur
     fade = np.ones(n); k = int((dur - 3.4) * SR); fade[k:] = np.linspace(1, 0, n - k) if k < n else 1
-    eng *= fade
+    eng *= fade * eng_gain
 
     # ducking: efeitos e motor abaixam onde há voz
     if np.abs(voice).max() > 0:

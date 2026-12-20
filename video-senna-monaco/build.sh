@@ -14,7 +14,7 @@ fi
 
 if [ -f assets/filmagem.mp4 ]; then
   rm -rf assets/frames && mkdir -p assets/frames
-  ffmpeg -loglevel error -i assets/filmagem.mp4 -vf "fps=30,scale=1280:-2" -q:v 3 assets/frames/f_%05d.jpg
+  ffmpeg -loglevel error -i assets/filmagem.mp4 -vf "fps=30,scale=1080:-2" -q:v 3 assets/frames/f_%05d.jpg
   N=$(ls assets/frames | wc -l)
   echo "window.FOOTAGE={n:$N,fps:30,dur:$(python3 -c "print($N/30)")};" > footage.js
 else
