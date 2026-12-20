@@ -1,0 +1,146 @@
+"""Sintetiza os efeitos sonoros e mixa a trilha final.
+
+Lê build/events.json (gerado pelo render.mjs) e cria build/audio.wav com:
+  - efeitos (whoosh, impacto, clique, catraca, digitação, bipes...) sintetizados aqui;
+  - ronco de motor de fundo, baixo (do áudio da filmagem, se existir; senão sintetizado);
+  - a narração (assets/narracao.mp3), se existir, com os efeitos abaixando sob a voz.
+Depois junta com o vídeo:  python3 sfx.py build/video_sem_audio.mp4 build/senna_monaco.mp4
+"""
+import json, subprocess, sys, wave
+from pathlib import Path
+import numpy as np
+
+SR = 48000
+HERE = Path(__file__).parent
+rng = np.random.default_rng(7)
+
+
+def lp(x, a):  # passa-baixa de um polo (a entre 0 e 1; menor = mais grave)
+    y = np.empty_like(x); acc = 0.0
+    for i, v in enumerate(x):
+        acc += a * (v - acc); y[i] = acc
+    return y
+
+
+def env(n, att, rel_pow=3.0):
+    t = np.linspace(0, 1, n)
+    a = np.clip(t / max(att, 1e-4), 0, 1)
+    return a * (1 - t) ** rel_pow
+
+
+def noise(sec):
+    return rng.standard_normal(int(SR * sec))
+
+
+def sweep_noise(sec, a0, a1, att=0.5, pw=1.5):
+    n = int(SR * sec); x = noise(sec); y = np.empty(n); acc = 0.0
+    a = np.geomspace(a0, a1, n)
+    for i in range(n):
+        acc += a[i] * (x[i] - acc); y[i] = acc
+    return y * env(n, att, pw)
+
+
+def tone(f, sec, att=0.002, pw=4.0, harm=(1,)):
+    t = np.arange(int(SR * sec)) / SR
+    s = sum(np.sin(2 * np.pi * f * h * t) / (k + 1) for k, h in enumerate(harm))
+    return s * env(len(t), att / sec, pw)
+
+
+def norm(x, peak):
+    return x / (np.abs(x).max() + 1e-9) * peak
+
+
+def make_bank():
+    b = {}
+    b["whip"] = norm(sweep_noise(0.32, 0.02, 0.6, 0.55, 2.0), 0.55)
+    b["whoosh"] = norm(sweep_noise(0.45, 0.01, 0.35, 0.6, 1.6), 0.45)
+    b["swish"] = norm(sweep_noise(0.18, 0.05, 0.5, 0.4, 2.0), 0.22)
+    t = np.arange(int(SR * 0.6)) / SR
+    thump = np.sin(2 * np.pi * (48 + 90 * np.exp(-t * 18)) * t) * np.exp(-t * 7)
+    crack = lp(noise(0.6), 0.25) * np.exp(-t * 40)
+    b["impact"] = norm(thump + 0.5 * crack, 0.75)
+    b["impact_soft"] = norm(np.sin(2 * np.pi * (60 + 60 * np.exp(-t * 20)) * t) * np.exp(-t * 10) + 0.2 * crack, 0.45)
+    b["slam"] = norm(lp(noise(0.5), 0.08) * np.exp(-np.arange(int(SR * 0.5)) / SR * 9), 0.5)
+    c = noise(0.03) * np.exp(-np.arange(int(SR * 0.03)) / SR * 300)
+    b["click"] = norm(c + 0.6 * tone(2200, 0.03, pw=8), 0.5)
+    r = noise(0.025) * np.exp(-np.arange(int(SR * 0.025)) / SR * 260)
+    b["ratchet"] = norm(r + 0.5 * tone(1400, 0.025, pw=10), 0.28)
+    b["tick"] = norm(tone(2600, 0.02, pw=10), 0.15)
+    b["beep"] = norm(tone(1760, 0.035, pw=2, harm=(1, 3)), 0.12)
+    ty = noise(0.04) * np.exp(-np.arange(int(SR * 0.04)) / SR * 160)
+    b["type"] = norm(lp(ty, 0.5) + 0.3 * tone(3200, 0.04, pw=12), 0.22)
+    b["pop"] = norm(tone(520, 0.12, pw=3) + tone(780, 0.12, pw=5), 0.3)
+    g = noise(0.35); g = np.sign(g) * (np.abs(g) > 1.2)
+    b["glitch"] = norm(g * (np.sin(np.arange(len(g)) / SR * 2 * np.pi * 37) > 0) * env(len(g), 0.02, 1), 0.2)
+    b["freeze"] = norm(sweep_noise(0.25, 0.4, 0.02, 0.05, 2.5) + tone(880, 0.25, pw=3), 0.3)
+    return b
+
+
+def engine_rumble(sec):
+    t = np.arange(int(SR * sec)) / SR
+    rpm = 1 + 0.15 * np.sin(2 * np.pi * 0.09 * t) + 0.05 * np.sin(2 * np.pi * 0.31 * t)
+    ph = 2 * np.pi * np.cumsum(95 * rpm) / SR
+    x = sum(np.sin(ph * h + h) / h for h in (1, 2, 3, 4.5, 6))
+    x = x * (0.7 + 0.3 * np.sin(2 * np.pi * 13 * t)) + 0.3 * lp(rng.standard_normal(len(t)), 0.05)
+    return norm(x, 0.06)
+
+
+def load_audio(path, sec):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+    n = int(SR * sec)
+    return np.pad(x, (0, max(0, n - len(x))))[:n]
+
+
+def main():
+    data = json.loads((HERE / "build/events.json").read_text())
+    dur = data["duration"]; n = int(SR * dur)
+    bank = make_bank()
+    fx = np.zeros(n)
+    for e in data["events"]:
+        s = bank[e["k"]]; i = int(e["t"] * SR)
+        if i < 0 or i >= n: continue
+        j = min(n, i + len(s)); fx[i:j] += s[: j - i]
+
+    narr_p = HERE / "assets/narracao.mp3"
+    voice = load_audio(narr_p, dur) if narr_p.exists() else np.zeros(n)
+    eng_p = HERE / "assets/filmagem.mp4"
+    try:
+        eng = load_audio(eng_p, 16) if eng_p.exists() else None
+    except subprocess.CalledProcessError:
+        eng = None
+    if eng is not None and np.abs(eng).max() > 1e-3:
+        eng = norm(np.tile(eng, int(dur / 16) + 1)[:n], 0.08)
+    else:
+        eng = engine_rumble(dur)
+    # o motor some no final (tela escura)
+    end_t = data.get("events")[-1]["t"] if data["events"] else dur
+    fade = np.ones(n); k = int((dur - 3.4) * SR); fade[k:] = np.linspace(1, 0, n - k) if k < n else 1
+    eng *= fade
+
+    # ducking: efeitos e motor abaixam onde há voz
+    if np.abs(voice).max() > 0:
+        win = int(SR * 0.08)
+        lvl = np.sqrt(np.convolve(voice ** 2, np.ones(win) / win, mode="same"))
+        duck = 1 - 0.45 * np.clip(lvl / (lvl.max() * 0.3 + 1e-9), 0, 1)
+        voice = norm(voice, 0.9)
+    else:
+        duck = 1.0
+    mix = voice + (fx * 0.9 + eng) * duck
+    mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+    stereo = np.stack([mix, mix], 1)
+    out = HERE / "build/audio.wav"
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(stereo, -1, 1) * 32767).astype("<i2").tobytes())
+    print(f"audio: {out} ({dur:.1f}s, {len(data['events'])} efeitos, narração={'sim' if narr_p.exists() else 'não'})")
+
+    if len(sys.argv) >= 3:
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", sys.argv[1], "-i", str(out),
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", sys.argv[2]], check=True)
+        print("vídeo final:", sys.argv[2])
+
+
+if __name__ == "__main__":
+    main()
