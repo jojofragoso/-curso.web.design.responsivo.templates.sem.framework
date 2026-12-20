@@ -95,10 +95,12 @@ MAPA = {
     "pop":         (["phone_tap"], 0.40, "start"),
     "lock":        (["gear"], 0.30, "start"),
     "freeze":      (["shutter_click"], 0.45, "start"),
+    "cut":         (["short_whoosh2", "quick_whoosh", "low_whoosh"], 0.30, "peak"),
+    "swish":       (["soft_whoosh", "short_whoosh", "hollow_whoosh"], 0.14, "peak"),
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.26, "start"),
 }
-MIN_GAP = {"impact": 0.5, "impact_soft": 0.5, "beep": 1.2, "type": 0.07, "hit": 1.5, "whoosh": 0.35}
-PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick"}
+MIN_GAP = {"swish": 0.6, "cut": 0.3, "impact": 0.5, "impact_soft": 0.5, "beep": 1.2, "type": 0.07, "hit": 1.5, "whoosh": 0.35}
+PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick", "swish"}
 
 
 def load_wav(path):

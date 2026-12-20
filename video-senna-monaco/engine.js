@@ -124,27 +124,17 @@
   }
 
   // ------------------------------------------------------------- filmagem
-  const FOOT = window.FOOTAGE;          // {n, fps, dur} quando os quadros existem
+  const NEED = new Set();               // quadros da fonte pedidos (para extrair só o necessário)
+  const DRY = /dry/.test(location.search);
   const pending = [];
-  function footageInto(vp) {
-    if (FOOT) { const img = el("img", "", vp); img.decoding = "sync"; return { img }; }
-    const ph = el("div", "ph", vp, "FILMAGEM MÔNACO<small>00:00.0</small>");
-    return { ph, small: ph.querySelector("small") };
-  }
-  function setFootage(f, srcT, extraScale, blur) {
-    const dur = FOOT ? FOOT.dur : 16;
-    let tt = ((srcT % dur) + dur) % dur;
-    const target = f.img || f.ph;
-    if (f.img) {
-      const idx = Math.min(FOOT.n, Math.floor(tt * FOOT.fps) + 1);
-      const src = `assets/frames/f_${String(idx).padStart(5, "0")}.jpg`;
-      if (f.cur !== src) { f.cur = src; f.img.src = src; pending.push(f.img.decode().catch(() => {})); }
-    } else {
-      f.small.textContent = "00:" + tt.toFixed(1).padStart(4, "0");
-      f.ph.style.backgroundPosition = `${(-tt * 300).toFixed(0)}px 0`;
-    }
-    target.style.transform = `scale(${extraScale.toFixed(4)})`;
-    target.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
+  function footageInto(vp) { const img = el("img", "", vp); img.decoding = "sync"; return { img }; }
+  function setFootage(f, srcT, extraScale, blur, cx = 0.5) {
+    const key = `${Math.max(0, Math.round(srcT * 30))}_${Math.round(cx * 100)}`;
+    NEED.add(key);
+    const src = `assets/frames/f_${key}.jpg`;
+    if (!DRY && f.cur !== src) { f.cur = src; f.img.src = src; pending.push(f.img.decode().catch(() => {})); }
+    f.img.style.transform = `scale(${extraScale.toFixed(4)})`;
+    f.img.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
   }
 
   const FROM = { left: [-1300, 0], right: [1300, 0], top: [0, -1500], bottom: [0, 1500], zoom: [0, 0] };
@@ -186,23 +176,57 @@
   function buildFull(s) {
     const v = s.d.video;
     const box = el("div", "full", s.layer);
-    const fb = footageInto(el("div", "bgv", box));
-    const f = footageInto(el("div", "fgv", box));
-    if (f.ph) { f.ph.innerHTML = ""; fb.ph.innerHTML = ""; }
-    el("div", "shade", box);
+    const f = footageInto(el("div", "fv", box));
+    el("div", "shade" + (v.dim ? " dim" : ""), box);
     const flash = el("div", "flash", box);
+    const segs = [{ t: s.start, src: v.src, speed: v.speed || 1, cx: v.cx ?? 0.5, ramp: v.ramp }]
+      .concat((v.cuts || []).map((c) => ({ t: T(c.at) - 0.04, src: c.src, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, ramp: c.ramp, cut: true })));
+    segs.forEach((g) => g.cut && ev(g.t, "cut"));
     ev(s.start, "eng", s.end - s.start);
     s.updaters.push((t) => {
-      const lt = t - s.start, p = lt / Math.max(0.5, s.end - s.start);
-      let srcT = v.src + lt * (v.speed || 1);
-      if (v.ramp) { const [r0, r1, sp] = v.ramp; const a = T(r0) - s.start, b = T(r1) - s.start;   // câmera lenta entre duas palavras
-        const k = lt < a ? lt : lt < b ? a + (lt - a) * sp : a + (b - a) * sp + (lt - b);
-        srcT = v.src + k * (v.speed || 1); }
-      const zoom = lerp(v.z0 || 1.15, v.z1 || 1.0, eio(p));
-      const pull = clamp(lt / 0.5);
-      setFootage(f, srcT, zoom * lerp(1.25, 1, eo(pull)), (1 - eo(pull)) * 18);
-      setFootage(fb, srcT, 1, 0);
-      flash.style.opacity = s.k > 0 ? (0.55 * (1 - clamp(lt / 0.18))).toFixed(3) : 0;
+      let g = segs[0]; segs.forEach((x) => { if (t >= x.t) g = x; });
+      const lt = t - g.t, p = (t - s.start) / Math.max(0.5, s.end - s.start);
+      let k = lt;
+      if (g.ramp) { const [r0, r1, sp] = g.ramp; const a = T(r0) - g.t, b = T(r1) - g.t;   // câmera lenta entre duas palavras
+        k = lt < a ? lt : lt < b ? a + (lt - a) * sp : a + (b - a) * sp + (lt - b); }
+      const srcT = g.src + Math.max(0, k) * g.speed;
+      const zoom = lerp(v.z0 || 1.12, v.z1 || 1.0, eio(p));
+      const pull = clamp((t - s.start) / 0.5), cp = g.cut ? clamp(lt / 0.3) : 1;
+      setFootage(f, srcT, zoom * lerp(1.2, 1, eo(pull)) * lerp(1.08, 1, eo(cp)), (1 - eo(pull)) * 16 + (v.dim ? 5 : 0), g.cx);
+      const fl = Math.max(s.k > 0 ? 0.5 * (1 - clamp((t - s.start) / 0.18)) : 0, g.cut ? 0.35 * (1 - clamp(lt / 0.14)) : 0);
+      flash.style.opacity = fl.toFixed(3);
+    });
+  }
+  // ------------------------------------------------------------- fala de piloto: legenda + nome
+  function buildSpeaker(s) {
+    const d = s.d, sp = d.speaker, nextW = s.next ? s.next.w : words.length;
+    const tag = el("div", "spk", s.layer, `<b>${sp.name}</b><span>${sp.role}</span>`);
+    const sub = el("div", "subs", s.layer);
+    const em = new Set(sp.em || []);
+    const chunks = []; let cur = [];
+    for (let i = d.w; i < nextW; i++) {
+      cur.push(i);
+      const end = /[.,:;!?”]$/.test(words[i].w);
+      if (cur.length >= 6 || (end && cur.length >= 3) || i === nextW - 1) { chunks.push(cur); cur = []; }
+    }
+    const built = chunks.map((c) => {
+      const box = el("div", "chunk", sub);
+      return { t: T(c[0]) - 0.05, box, ws: c.map((i) => ({ i, s: T(i), e: el("span", "sw" + (em.has(i) ? " em" : ""), box, words[i].w.replace(/[“”"]/g, "")) })) };
+    });
+    built.forEach((c) => ev(c.t, "tick"));
+    const t0 = s.start + 0.25;
+    ev(t0, "whoosh");
+    s.updaters.push((t) => {
+      const q = (t - t0) / 0.4;
+      tag.style.opacity = clamp(q * 2);
+      tag.style.transform = `translateX(${((1 - eo(q)) * -120).toFixed(1)}px)`;
+      let a = null; built.forEach((c) => { if (t >= c.t) a = c; });
+      built.forEach((c) => { c.box.style.display = c === a ? "block" : "none"; });
+      if (!a) return;
+      const r = clamp((t - a.t) / 0.18);
+      a.box.style.transform = `translateY(${((1 - eo(r)) * 24).toFixed(1)}px)`;
+      a.box.style.opacity = r;
+      a.ws.forEach((w) => { w.e.classList.toggle("on", t >= w.s - 0.03); });
     });
   }
   function buildReticle(s, fx) {
@@ -498,7 +522,7 @@
     if (s.d.video) { s.layer.classList.add("vid"); buildFull(s); }
     if (s.d.tunnel) buildTunnel(s);
     if (s.d.bigMark) buildBigMark(s);
-    if (s.d.quote) buildQuote(s); else buildText(s);
+    if (s.d.speaker) buildSpeaker(s); else buildText(s);
     (s.d.fx || []).forEach((fx) => BUILD[fx.type](s, fx));
   });
   events.sort((a, b) => a.t - b.t);
@@ -516,7 +540,7 @@
 
   let ready = false;
   window.renderAt = async (t) => {
-    if (!ready) { await Promise.all(['100px Anton', 'italic 900 100px Playfair', '500 100px InterV', '900 100px InterV'].map((f) => document.fonts.load(f))); await document.fonts.ready; scenes.forEach((s) => s.text && layoutText(s)); ready = true; }
+    if (!ready) { await Promise.all(['100px Anton', '500 100px InterV', '900 100px InterV'].map((f) => document.fonts.load(f))); await document.fonts.ready; scenes.forEach((s) => s.text && layoutText(s)); ready = true; }
     pending.length = 0;
     let bgx = 0;
     scenes.forEach((s) => {
@@ -537,6 +561,7 @@
     await Promise.all(pending);
   };
   window.getEvents = () => events;
+  window.getNeeds = () => [...NEED];
   window.DURATION = DUR;
   window.ENGINE_ERRORS = errors;
   if (errors.length) console.error(errors.join("\n"));

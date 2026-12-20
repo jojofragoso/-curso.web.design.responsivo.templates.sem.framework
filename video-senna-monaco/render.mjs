@@ -20,6 +20,14 @@ await probe.waitForFunction(() => window.renderAt);
 const { dur, events, errs } = await probe.evaluate(() => ({ dur: window.DURATION, events: window.getEvents(), errs: window.ENGINE_ERRORS }));
 if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
 fs.writeFileSync("build/events.json", JSON.stringify({ duration: dur, events }, null, 0));
+if (args.includes("--needs")) {          // passo seco: lista os quadros da fonte que cada instante usa
+  await probe.goto("file://" + path.resolve("index.html") + "?render&dry");
+  await probe.waitForFunction(() => window.renderAt);
+  const needs = await probe.evaluate(async (d) => { for (let f = 0; f < d * 30; f++) await window.renderAt(f / 30); return window.getNeeds(); }, dur);
+  fs.writeFileSync("build/needs.json", JSON.stringify(needs));
+  console.log(`quadros da fonte necessários: ${needs.length}`);
+  await browser.close(); process.exit(0);
+}
 await probe.close();
 
 const f0 = Math.round(+opt("--from", 0) * FPS), f1 = Math.round(+opt("--to", dur) * FPS);
@@ -32,13 +40,13 @@ async function work(k) {
   if (a >= b) return null;
   const seg = `build/seg_${k}.mp4`;
   const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-",
-    "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", seg], { stdio: ["pipe", "inherit", "inherit"] });
+    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", seg], { stdio: ["pipe", "inherit", "inherit"] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto("file://" + path.resolve("index.html") + "?render");
   await page.waitForFunction(() => window.renderAt);
   for (let f = a; f < b; f++) {
     await page.evaluate((t) => window.renderAt(t), f / FPS);
-    const buf = await page.screenshot({ type: "jpeg", quality: 94, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
+    const buf = await page.screenshot({ type: "jpeg", quality: 97, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
     if (++done % 150 === 0) {
       const el = (Date.now() - t0) / 1000;
