@@ -26,7 +26,7 @@
 ## Preferências do usuário sobre a filmagem (vídeo do Drive, Mônaco 1988)
 - Priorizar a McLaren do Senna vista de costas (abertura do vídeo, 0–16 s) e a sequência dele saindo do carro,
   tirando capacete, balaclava branca e protetores de ouvido (20–66 s). Encaixar conforme a narração.
-- Não usar as cenas de chuva / chão molhado.
+- Não usar as cenas de chuva / chão molhado neste vídeo (Mônaco 1988 foi no seco). Não é regra geral: em roteiro com chuva, pode usar.
 - Evitar trechos com legenda queimada na imagem (68–91 s da fonte) e logos/sobreposições da F1.
 
 ## Estilo atual dos vídeos (versão 5 do Senna)

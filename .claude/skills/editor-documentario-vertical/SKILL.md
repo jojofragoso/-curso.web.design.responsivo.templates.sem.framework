@@ -53,11 +53,14 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 - Janela de notificação com cursor clicando ("Erro na curva Portier").
 - Cartões de citação, **letra cursiva, itálica ou com serifa deitada**: só fonte reta e profissional.
 - Placar / tabela de classificação ("só não conta Prost").
-- Faixas pretas na filmagem; cenas de chuva / chão molhado; trechos com legenda queimada (68–91 s da fonte de Mônaco)
+- Faixas pretas na filmagem; trechos com legenda queimada (68–91 s da fonte de Mônaco)
   e logos/sobreposições da F1; foto com marca d'água (Getty).
 - Música de fundo e ronco de motor constante ("ficou estranho"): só voz + efeitos gravados.
 - Efeitos sonoros sintetizados ("muito iazão").
 - Imagens falsas realistas de pessoas reais geradas por IA.
+
+**Imagem tem de combinar com o roteiro.** Ex.: no vídeo de Mônaco 1988 a corrida foi no seco, então as cenas de chuva
+ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Donington 93, Mônaco 84...), use chuva à vontade.
 
 ## Legenda (aprovada)
 
