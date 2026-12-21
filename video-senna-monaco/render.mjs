@@ -15,7 +15,7 @@ const GRADE = args.includes("--cor") ? "null" : "eq=contrast=1.07:saturation=0.9
 const workers = +opt("--workers", 3);
 fs.mkdirSync("build", { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--allow-file-access-from-files", "--disable-web-security"] });
 const probe = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 await probe.goto("file://" + path.resolve("index.html") + "?render");
 await probe.waitForFunction(() => window.renderAt);

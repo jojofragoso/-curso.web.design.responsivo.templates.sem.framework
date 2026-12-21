@@ -3,7 +3,7 @@ import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import path from "path";
 const [out, ...ts] = process.argv.slice(2);
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ["--allow-file-access-from-files", "--disable-web-security"] });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 p.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
 p.on("pageerror", (e) => console.log("pageerror:", e.message));

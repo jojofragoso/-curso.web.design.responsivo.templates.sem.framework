@@ -1,6 +1,6 @@
 """Recorta os efeitos sonoros dos vídeos de referência (sound effects breakdown) num banco de WAVs.
 
-Uso: python3 sfx_banco.py r2.mp4 r4.mp4 r5.mp4 r6.mp4   (na ordem: breakdown azul, framebyframe, sfx/edit, whooshes)
+Uso: python3 sfx_banco.py r2.mp4 r4.mp4 r5.mp4 r6.mp4 assets/sfx_ref7.mp4   (na ordem: breakdown azul, framebyframe, sfx/edit, whooshes, aura.fx motion)
 Saída: assets/sfx/<nome>.wav (48 kHz, mono, com fade curto, silêncio aparado, pico normalizado)
 """
 import subprocess, sys, wave
@@ -26,6 +26,10 @@ CORTES = {
     "short_whoosh": (3, 0.0, 0.88), "short_whoosh2": (3, 1.0, 1.85), "hollow_whoosh": (3, 2.07, 4.18),
     "attack_whoosh": (3, 4.21, 6.69), "low_whoosh": (3, 6.71, 8.18), "low_slow_whoosh": (3, 8.53, 9.66),
     "quick_whoosh": (3, 10.09, 10.60), "blast_whoosh": (3, 10.89, 13.64),
+    # vídeo 5 (aura.fx, "sound effects for motion")
+    "glass_shine": (4, 0.28, 1.20), "inertia_ramp": (4, 2.00, 3.55), "camera_flash": (4, 4.42, 4.80),
+    "glitch": (4, 5.98, 6.26), "camera_charge": (4, 7.18, 7.70), "riser": (4, 9.47, 10.20),
+    "low_rise": (4, 11.10, 12.00), "thunder": (4, 12.86, 15.00),
     **{f"itap_{i}": (1, a, a + 0.09) for i, a in enumerate([1.28, 1.55, 1.81, 1.97, 2.11, 2.28, 2.43, 2.65])},
 }
 

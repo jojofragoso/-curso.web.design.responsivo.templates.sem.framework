@@ -201,7 +201,7 @@
     const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, T(c.at) - 0.04, true)));
     segs.forEach((g) => g.cut && ev(g.t, "cut"));
     const tFz = v.freeze != null ? T(v.freeze) : null;
-    if (tFz) { ev(tFz, "freeze"); ev(tFz + 0.02, "hit"); }
+    if (tFz) { ev(tFz - 0.4, "charge"); ev(tFz, "flash"); ev(tFz + 0.02, "hit"); }
     ev(s.start, "eng", s.end - s.start);
     s.rig = { rig, cutRig, segs, key: null };
     s.updaters.push((t) => {
@@ -403,7 +403,7 @@
     Object.assign(cut.style, { height: H + "px", width: Wd + "px", left: (540 + (po.cxo || 0) - cxp * Wd) + "px", top: (po.top ?? (1920 - H + 40)) + "px",
       webkitMaskImage: `url(assets/fotos/hd/${po.photo}_m.png)`, webkitMaskSize: "100% 100%" });
     setImg(cut, `assets/fotos/hd/${po.photo}.jpg`);
-    ev(s.start + 0.15, "whoosh"); ev(s.start + 0.45, "impact_soft");
+    ev(s.start + 0.05, "rise"); ev(s.start + 0.15, "whoosh"); ev(s.start + 0.45, "shine");
     s.updaters.push((t) => {
       const lt = t - s.start;
       const q = eo(lt / 0.55), q2 = eo((lt - 0.15) / 0.6);
@@ -627,7 +627,7 @@
     const st = el("div", "stamp", s.layer, fx.text);
     Object.assign(st.style, { left: fx.x + "px", top: fx.y + "px" });
     const t0 = T(fx.at);
-    ev(t0, "hit"); ev(t0, "slam");
+    ev(t0, "hit"); ev(t0, "slam"); ev(t0 + 0.05, "thunder");
     s.updaters.push((t) => {
       const q = (t - t0) / 0.18;
       st.style.opacity = q <= 0 ? 0 : 1;

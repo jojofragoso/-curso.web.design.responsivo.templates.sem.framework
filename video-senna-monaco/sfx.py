@@ -97,9 +97,15 @@ MAPA = {
     "freeze":      (["shutter_click"], 0.45, "start"),
     "cut":         (["short_whoosh2", "quick_whoosh", "low_whoosh"], 0.30, "peak"),
     "swish":       (["soft_whoosh", "short_whoosh", "hollow_whoosh"], 0.14, "peak"),
+    "rise":        (["riser", "low_rise", "inertia_ramp"], 0.22, "end"),
+    "shine":       (["glass_shine"], 0.26, "start"),
+    "thunder":     (["thunder"], 0.30, "start"),
+    "charge":      (["camera_charge"], 0.24, "start"),
+    "flash":       (["camera_flash"], 0.40, "start"),
+    "glitch":      (["glitch"], 0.25, "start"),
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.26, "start"),
 }
-MIN_GAP = {"swish": 0.6, "cut": 0.3, "impact": 0.5, "impact_soft": 0.5, "beep": 1.2, "type": 0.07, "hit": 1.5, "whoosh": 0.35}
+MIN_GAP = {"rise": 3.0, "shine": 2.0, "swish": 0.6, "cut": 0.3, "impact": 0.5, "impact_soft": 0.5, "beep": 1.2, "type": 0.07, "hit": 1.5, "whoosh": 0.35}
 PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick", "swish"}
 
 
@@ -131,7 +137,7 @@ def place_events(events, n):
             env = np.convolve(np.abs(x), np.ones(480) / 480, mode="same")
             cache[name] = (x, int(np.argmax(env)))
         x, pk = cache[name]
-        i = int(t * SR) - (pk if align == "peak" else 0)
+        i = int(t * SR) - (pk if align == "peak" else len(x) if align == "end" else 0)
         if i < 0: x = x[-i:]; i = 0
         j = min(n, i + len(x)); fx[i:j] += x[: j - i] * gain
         last[k] = t; starts.append(t)
