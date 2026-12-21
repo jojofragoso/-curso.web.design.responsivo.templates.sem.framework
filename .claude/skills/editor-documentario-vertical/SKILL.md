@@ -103,6 +103,19 @@ Tela escura com barra de busca digitando **"Senna Fanpage"** (com som de digita�
   @sennafanpage" (confirme o @ com o usuário) e 12–16 hashtags (#ayrtonsenna #senna #formula1 #f1 #monaco ...
   #fy #fyp).
 
+## Material pelo Google Drive e temas novos
+
+- O usuário manda **links do Drive** com vídeos e imagens, e uma **narração MP3**; com isso você monta o vídeo inteiro.
+  Pode ser **qualquer tema**, não só Senna: mantenha o estilo aprovado e troque textos, HUD, capa e o nome do final se ele pedir.
+- Baixar link público do Drive (o link precisa estar em "Qualquer pessoa com o link"; se vier página de login, peça
+  para ele liberar):
+  ```bash
+  ID=<id do link>; curl -sL -c c.txt "https://drive.usercontent.google.com/download?id=$ID&export=download" -o p.html
+  # arquivo grande: a página traz um formulário com uuid; refaça com &confirm=t&uuid=<uuid> e -b c.txt
+  ```
+  Pasta do Drive: peça os links dos arquivos um a um (ou que ele compacte em .zip).
+- Copie a pasta `video-senna-monaco/` para `video-<tema>/` em cada tema novo e reaproveite o motor.
+
 ## Fluxo de trabalho
 
 1. Confira a mídia em `assets/` (narração, `fonte.mov`, fotos em `assets/fotos/`, vídeos extras, `assets/sfx/`).
