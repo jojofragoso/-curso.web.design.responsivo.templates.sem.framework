@@ -10,6 +10,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const out = args[0] && !args[0].startsWith("--") ? args[0] : "build/video_sem_audio.mp4";
 const FPS = 30;
+// cor do estilo editorial: tudo em preto e branco, menos os vermelhos (McLaren, macacão, gráficos)
+const GRADE = args.includes("--cor") ? "null" : "eq=contrast=1.07:saturation=0.92:brightness=-0.01";
 const workers = +opt("--workers", 3);
 fs.mkdirSync("build", { recursive: true });
 
@@ -40,7 +42,7 @@ async function work(k) {
   if (a >= b) return null;
   const seg = `build/seg_${k}.mp4`;
   const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", seg], { stdio: ["pipe", "inherit", "inherit"] });
+    "-vf", GRADE, "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", seg], { stdio: ["pipe", "inherit", "inherit"] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto("file://" + path.resolve("index.html") + "?render");
   await page.waitForFunction(() => window.renderAt);

@@ -27,7 +27,7 @@
   const scenes = SCENES.map((d, k) => {
     const next = SCENES[k + 1];
     const start = k === 0 ? 0 : d.end ? TE(d.w - 1) + 0.25 : T(d.w) - 0.18;
-    return { d, k, start, layer: el("div", "scene", stage), updaters: [], next };
+    return { d, k, start, layer: el("div", "scene", stage), updaters: [], punch: [], next };
   });
   scenes.forEach((s, k) => {
     s.end = k + 1 < scenes.length ? scenes[k + 1].start : DUR;
@@ -126,13 +126,15 @@
   // ------------------------------------------------------------- filmagem
   const NEED = new Set();               // quadros da fonte pedidos (para extrair só o necessário)
   const DRY = /dry/.test(location.search);
+  const TRACKS = window.TRACKS || {};
   const pending = [];
+  const fkey = (srcT, g) => `${g.file ? g.file + "-" : ""}${Math.max(0, Math.round(srcT * 30))}_${g.mode}${Math.round(g.cx * 100)}`;
+  const PHOTOS = window.PHOTOS || {};
   function footageInto(vp) { const img = el("img", "", vp); img.decoding = "sync"; return { img }; }
+  function setImg(img, src) { if (!DRY && img.dataset.src !== src) { img.dataset.src = src; img.src = src; pending.push(img.decode().catch(() => {})); } }
   function setFootage(f, srcT, extraScale, blur, cx = 0.5) {
-    const key = `${Math.max(0, Math.round(srcT * 30))}_${Math.round(cx * 100)}`;
-    NEED.add(key);
-    const src = `assets/frames/f_${key}.jpg`;
-    if (!DRY && f.cur !== src) { f.cur = src; f.img.src = src; pending.push(f.img.decode().catch(() => {})); }
+    const key = fkey(srcT, { mode: "x", cx }); NEED.add(key);
+    setImg(f.img, `assets/frames/f_${key}.jpg`);
     f.img.style.transform = `scale(${extraScale.toFixed(4)})`;
     f.img.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
   }
@@ -173,61 +175,279 @@
   }
 
   // ------------------------------------------------------------- filmagem em tela cheia
+  // rig = quadro vertical 1216x2160 encaixado em .full (1200x2040): 1200x2132, centrado
+  const RIG = { w: 1200, h: 2132, top: -46 };
+  function makeRig(box) {
+    const rig = el("div", "rig", box);
+    Object.assign(rig.style, { width: RIG.w + "px", height: RIG.h + "px", top: RIG.top + "px" });
+    return rig;
+  }
   function buildFull(s) {
     const v = s.d.video;
     const box = el("div", "full", s.layer);
-    const f = footageInto(el("div", "fv", box));
+    const rig = makeRig(box);
+    const wbg = el("img", "wbg", rig), wfg = el("img", "wfg", rig);
+    const img = el("img", "", rig); img.decoding = "sync"; wbg.decoding = wfg.decoding = "sync";
     el("div", "shade" + (v.dim ? " dim" : ""), box);
     const flash = el("div", "flash", box);
-    const segs = [{ t: s.start, src: v.src, speed: v.speed || 1, cx: v.cx ?? 0.5, ramp: v.ramp }]
-      .concat((v.cuts || []).map((c) => ({ t: T(c.at) - 0.04, src: c.src, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, ramp: c.ramp, cut: true })));
+    // camada de recorte (silhueta do objeto) por cima dos títulos
+    let cutBox = null, cutRig = null, cutImg = null;
+    if (v.behind || v.freeze != null) {
+      cutBox = el("div", "full cut", s.layer); cutRig = makeRig(cutBox);
+      cutImg = el("img", "", cutRig); cutImg.decoding = "sync";
+    }
+    const mkseg = (c, t, cut) => ({ t, src: c.src || 0, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, mode: c.photo ? "photo" : (c.track || "x"),
+      ramp: c.ramp, file: c.file, photo: c.photo, ww: c.ww || v.ww || 1600, cut });
+    const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, T(c.at) - 0.04, true)));
     segs.forEach((g) => g.cut && ev(g.t, "cut"));
+    const tFz = v.freeze != null ? T(v.freeze) : null;
+    if (tFz) { ev(tFz, "freeze"); ev(tFz + 0.02, "hit"); }
     ev(s.start, "eng", s.end - s.start);
+    s.rig = { rig, cutRig, segs, key: null };
     s.updaters.push((t) => {
       let g = segs[0]; segs.forEach((x) => { if (t >= x.t) g = x; });
-      const lt = t - g.t, p = (t - s.start) / Math.max(0.5, s.end - s.start);
+      const tt = tFz && t > tFz ? tFz : t;
+      const lt = tt - g.t, p = (t - s.start) / Math.max(0.5, s.end - s.start);
       let k = lt;
-      if (g.ramp) { const [r0, r1, sp] = g.ramp; const a = T(r0) - g.t, b = T(r1) - g.t;   // câmera lenta entre duas palavras
+      if (g.ramp) { const [r0, r1, sp] = g.ramp; const a = T(r0) - g.t, b = T(r1) - g.t;
         k = lt < a ? lt : lt < b ? a + (lt - a) * sp : a + (b - a) * sp + (lt - b); }
       const srcT = g.src + Math.max(0, k) * g.speed;
-      const zoom = lerp(v.z0 || 1.12, v.z1 || 1.0, eio(p));
+      let key, src_;
+      if (g.photo) { key = "photo:" + g.photo; src_ = `assets/fotos/hd/${g.photo}.jpg`; }
+      else { key = fkey(srcT, g); NEED.add(key); src_ = `assets/frames/f_${key}.jpg`; }
+      s.rig.key = key;
+      const wide = g.mode === "w";
+      img.style.display = wide ? "none" : "block"; wbg.style.display = wfg.style.display = wide ? "block" : "none";
+      if (wide) { setImg(wbg, src_); setImg(wfg, src_); wfg.style.width = g.ww + "px"; wfg.style.marginLeft = -g.ww / 2 + "px"; }
+      else setImg(img, src_);
+      if (g.photo) {                                   // foto: centra o rosto/objeto
+        const P = PHOTOS[g.photo] || { w: 1, h: 1, box: null }, b = P.box || [0.3, 0.2, 0.7, 0.8];
+        const fx = Math.min(1, (RIG.w / RIG.h) / (P.w / P.h)), fy = Math.min(1, (P.w / P.h) / (RIG.w / RIG.h));
+        const cxp = (b[0] + b[2]) / 2, cyp = b[1] + (b[3] - b[1]) * 0.3;
+        const ox = fx < 1 ? clamp((cxp - fx / 2) / (1 - fx)) * 100 : 50, oy = fy < 1 ? clamp((cyp - fy / 2) / (1 - fy)) * 100 : 50;
+        img.style.objectFit = "cover"; img.style.objectPosition = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+        g.maskPos = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+      } else { img.style.objectFit = "fill"; }
+      const fz = tFz && t > tFz ? eo((t - tFz) / 0.3) : 0;
+      const zoom = lerp(v.z0 || 1.12, v.z1 || 1.0, eio(p)) * (1 + 0.08 * fz);
       const pull = clamp((t - s.start) / 0.5), cp = g.cut ? clamp(lt / 0.3) : 1;
-      setFootage(f, srcT, zoom * lerp(1.2, 1, eo(pull)) * lerp(1.08, 1, eo(cp)), (1 - eo(pull)) * 16 + (v.dim ? 5 : 0), g.cx);
-      const fl = Math.max(s.k > 0 ? 0.5 * (1 - clamp((t - s.start) / 0.18)) : 0, g.cut ? 0.35 * (1 - clamp(lt / 0.14)) : 0);
+      const sc = zoom * lerp(1.2, 1, eo(pull)) * lerp(1.08, 1, eo(cp));
+      const blur = (1 - eo(pull)) * 16 + (v.dim ? 5 : 0);
+      const tr = `scale(${sc.toFixed(4)})`;
+      rig.style.transform = tr;
+      wfg.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
+      img.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (fz ? `grayscale(${fz.toFixed(2)}) brightness(${(1 - 0.45 * fz).toFixed(2)}) contrast(1.15)` : "");
+      if (cutImg) {
+        const hasMask = g.photo ? true : g.mode !== "x" && g.mode !== "w" && (DRY || TRACKS[key]);
+        const on = hasMask && (v.behind || fz > 0);
+        cutBox.style.display = on ? "block" : "none";
+        if (on) {
+          setImg(cutImg, src_);
+          const mk = g.photo ? `url(assets/fotos/hd/${g.photo}_m.png)` : `url(assets/masks/m_${key}.png)`;
+          if (cutImg.dataset.mk !== mk) { cutImg.dataset.mk = mk; cutImg.style.webkitMaskImage = mk; }
+          if (g.photo) { cutImg.style.objectFit = "cover"; cutImg.style.objectPosition = g.maskPos; cutImg.style.webkitMaskSize = "cover"; cutImg.style.webkitMaskPosition = g.maskPos; }
+          else { cutImg.style.objectFit = "fill"; cutImg.style.webkitMaskSize = "100% 100%"; cutImg.style.webkitMaskPosition = "0 0"; }
+          cutRig.style.transform = tr;
+          cutImg.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (fz ? `drop-shadow(0 0 ${(10 * fz).toFixed(1)}px #fff) drop-shadow(0 0 2px #fff)` : "");
+        }
+      }
+      const fl = Math.max(s.k > 0 ? 0.55 * (1 - clamp((t - s.start) / 0.22)) : 0, g.cut ? 0.4 * (1 - clamp(lt / 0.16)) : 0, fz ? 0.8 * (1 - clamp((t - tFz) / 0.12)) : 0);
       flash.style.opacity = fl.toFixed(3);
     });
   }
-  // ------------------------------------------------------------- fala de piloto: legenda + nome
-  function buildSpeaker(s) {
-    const d = s.d, sp = d.speaker, nextW = s.next ? s.next.w : words.length;
-    const tag = el("div", "spk", s.layer, `<b>${sp.name}</b><span>${sp.role}</span>`);
-    const sub = el("div", "subs", s.layer);
-    const em = new Set(sp.em || []);
-    const chunks = []; let cur = [];
-    for (let i = d.w; i < nextW; i++) {
-      cur.push(i);
-      const end = /[.,:;!?”]$/.test(words[i].w);
-      if (cur.length >= 6 || (end && cur.length >= 3) || i === nextW - 1) { chunks.push(cur); cur = []; }
-    }
-    const built = chunks.map((c) => {
-      const box = el("div", "chunk", sub);
-      return { t: T(c[0]) - 0.05, box, ws: c.map((i) => ({ i, s: T(i), e: el("span", "sw" + (em.has(i) ? " em" : ""), box, words[i].w.replace(/[“”"]/g, "")) })) };
+
+  // caixa do objeto rastreado, em px do palco da cena (antes da câmera)
+  function trackBox(s) {
+    const b = s.rig && TRACKS[s.rig.key]; if (!b) return null;
+    const sc = parseFloat((s.rig.rig.style.transform.match(/scale\(([\d.]+)/) || [0, 1])[1]);
+    const cx = 540, cy = 960;                                   // centro do rig no palco
+    const X = (n) => cx + (n * RIG.w - RIG.w / 2) * sc, Y = (n) => cy + (n * RIG.h - RIG.h / 2) * sc;
+    return [X(b[0]), Y(b[1]), X(b[2]), Y(b[3])];
+  }
+
+  // ------------------------------------------------------------- títulos grandes (atrás do objeto quando behind)
+  function buildTitles(s) {
+    const list = s.d.titles || [];
+    list.forEach((ti, j) => {
+      const t0 = T(ti.at) - 0.05, t1 = j + 1 < list.length ? T(list[j + 1].at) - 0.08 : s.end + WHIP;
+      const e = el("div", "title " + (ti.style || ""), s.layer);
+      Object.assign(e.style, { top: (ti.y ?? 520) + "px", fontSize: (ti.size || 300) + "px" });
+      const letters = [...ti.text].map((ch) => el("span", "", e, ch === " " ? "&nbsp;" : ch));
+      ev(t0, ti.style === "red" ? "hit" : "impact");
+      s.punch.push(t0);
+      s.updaters.push((t) => {
+        if (t < t0 || t > t1 + 0.2) { e.style.display = "none"; return; }
+        e.style.display = "block";
+        const out = clamp((t - t1) / 0.2);
+        const life = t - t0;
+        e.style.transform = `translateX(-50%) scale(${(1 + 0.025 * life).toFixed(4)})`;
+        e.style.letterSpacing = `${lerp(0.12, -0.01, eo(life / 0.6)).toFixed(3)}em`;
+        e.style.opacity = (1 - out).toFixed(3);
+        letters.forEach((l, i) => {
+          const q = clamp((life - i * 0.035) / 0.32);
+          l.style.opacity = q.toFixed(3);
+          l.style.transform = `translateY(${((1 - eo(q)) * 90).toFixed(1)}px)`;
+          l.style.filter = q < 1 ? `blur(${((1 - eo(q)) * 18).toFixed(1)}px)` : "none";
+        });
+      });
     });
-    built.forEach((c) => ev(c.t, "tick"));
-    const t0 = s.start + 0.25;
-    ev(t0, "whoosh");
+  }
+
+  // ------------------------------------------------------------- identificação (nome + função)
+  function buildLower(s, fx) {
+    const e = el("div", "lower", s.layer, `<i></i><b>${fx.name}</b><span>${fx.role}</span>`);
+    Object.assign(e.style, { left: (fx.x ?? 70) + "px", top: (fx.y ?? 1180) + "px" });
+    const bar = e.querySelector("i"), nm = e.querySelector("b"), rl = e.querySelector("span");
+    const t0 = T(fx.at), t1 = fx.until != null ? T(fx.until) : s.end;
+    ev(t0, "whoosh"); [...fx.role].forEach((_, i) => i % 3 === 0 && ev(t0 + 0.35 + i * 0.025, "type"));
     s.updaters.push((t) => {
-      const q = (t - t0) / 0.4;
-      tag.style.opacity = clamp(q * 2);
-      tag.style.transform = `translateX(${((1 - eo(q)) * -120).toFixed(1)}px)`;
-      let a = null; built.forEach((c) => { if (t >= c.t) a = c; });
-      built.forEach((c) => { c.box.style.display = c === a ? "block" : "none"; });
-      if (!a) return;
-      const r = clamp((t - a.t) / 0.18);
-      a.box.style.transform = `translateY(${((1 - eo(r)) * 24).toFixed(1)}px)`;
-      a.box.style.opacity = r;
-      a.ws.forEach((w) => { w.e.classList.toggle("on", t >= w.s - 0.03); });
+      const q = (t - t0) / 0.35, out = clamp((t - t1) / 0.25);
+      if (q <= 0) { e.style.display = "none"; return; }
+      e.style.display = "block"; e.style.opacity = (1 - out).toFixed(3);
+      bar.style.transform = `scaleY(${eo(q).toFixed(3)})`;
+      nm.style.clipPath = `inset(0 ${((1 - eo((t - t0 - 0.12) / 0.4)) * 100).toFixed(1)}% 0 0)`;
+      const n = clamp(Math.floor((t - t0 - 0.35) / 0.025), 0, fx.role.length);
+      rl.textContent = fx.role.slice(0, n) || " ";
     });
+  }
+
+  // ------------------------------------------------------------- marcação que segue o objeto
+  function buildTrack(s, fx) {
+    const r = el("div", "reticle trk", s.layer, `<i></i><i></i><i></i><i></i><div class="rl">${fx.label}</div><div class="rs"></div>`);
+    const rs = r.querySelector(".rs");
+    const t0 = T(fx.at), t1 = fx.until != null ? T(fx.until) : s.end;
+    ev(t0, "lock");
+    let sm = null;
+    s.updaters.push((t) => {
+      const b = trackBox(s), q = (t - t0) / 0.3, out = clamp((t - t1) / 0.2);
+      if (!b || q <= 0 || out >= 1) { r.style.display = "none"; return; }
+      const pad = 26; const nb = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
+      sm = sm ? sm.map((v, i) => lerp(v, nb[i], 0.35)) : nb;
+      r.style.display = "block";
+      Object.assign(r.style, { left: sm[0].toFixed(1) + "px", top: sm[1].toFixed(1) + "px", width: (sm[2] - sm[0]).toFixed(1) + "px", height: (sm[3] - sm[1]).toFixed(1) + "px" });
+      r.style.opacity = ((q < 1 && Math.floor(t * 30) % 2) ? 0.4 : 1) * (1 - out);
+      r.style.transform = `scale(${lerp(1.4, 1, eo(q)).toFixed(3)})`;
+      const n = clamp(Math.floor((t - t0 - 0.25) / 0.03), 0, fx.sub.length);
+      rs.textContent = fx.sub.slice(0, n) || " ";
+    });
+  }
+
+  // ------------------------------------------------------------- mapa do circuito de Mônaco (estilizado)
+  const MONACO = [[250,520],[420,470],[470,400],[560,300],[650,212],[722,200],[762,248],[805,300],[862,326],[832,372],[862,420],[900,470],
+                  [780,540],[640,560],[585,578],[555,556],[470,598],[400,610],[360,590],[262,622],[228,592],[215,550]];
+  const MAPLAB = { 1: "SAINTE DÉVOTE", 5: "CASINO", 8: "LOEWS", 11: "PORTIER", 12: "TÚNEL", 17: "PISCINE" };
+  function crPath(P) {            // Catmull-Rom fechado -> Bézier
+    let d = `M${P[0][0]},${P[0][1]}`;
+    for (let i = 0; i < P.length; i++) {
+      const p0 = P[(i - 1 + P.length) % P.length], p1 = P[i], p2 = P[(i + 1) % P.length], p3 = P[(i + 2) % P.length];
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]},${p2[1]}`;
+    }
+    return d;
+  }
+  function buildMap(s, fx) {
+    const NS = "http://www.w3.org/2000/svg";
+    const box = el("div", "map", s.layer);
+    Object.assign(box.style, { left: (fx.x ?? 40) + "px", top: (fx.y ?? 230) + "px", width: (fx.w ?? 1000) + "px" });
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "180 160 760 500"); box.appendChild(svg);
+    const mk = (tag, at) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); svg.appendChild(e); return e; };
+    const d = crPath(MONACO);
+    mk("path", { d, fill: "none", stroke: "rgba(0,0,0,.55)", "stroke-width": 30, "stroke-linejoin": "round" });
+    const line = mk("path", { d, fill: "none", stroke: "#fff", "stroke-width": 11, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    const L = line.getTotalLength();
+    line.style.strokeDasharray = L;
+    const car = mk("circle", { r: 13, fill: "#ffd21f", stroke: "#111", "stroke-width": 4 });
+    const hi = fx.highlight != null ? MONACO[fx.highlight] : null;
+    const ring = hi ? mk("circle", { cx: hi[0], cy: hi[1], r: 30, fill: "none", stroke: "#ff3b2f", "stroke-width": 8 }) : null;
+    const labs = Object.entries(MAPLAB).map(([i, txt]) => {
+      const p = MONACO[i], red = +i === fx.highlight;
+      const tx = mk("text", { x: p[0] + (p[0] > 700 ? 26 : -26), y: p[1] - 22, "text-anchor": p[0] > 700 ? "start" : "end",
+        fill: red ? "#ff3b2f" : "#fff", "font-family": "InterV", "font-weight": 900, "font-size": red ? 34 : 22, "letter-spacing": 2 });
+      tx.textContent = txt; return { tx, i: +i, red };
+    });
+    const cap = el("div", "maplab", box, fx.label || "");
+    const t0 = T(fx.at), t1 = fx.until != null ? T(fx.until) : s.end;
+    ev(t0, "whoosh"); if (hi) ev(t0 + 0.9, "lock");
+    s.updaters.push((t) => {
+      const q = (t - t0) / 1.1, out = clamp((t - t1) / 0.25);
+      if (t < t0 || out >= 1) { box.style.display = "none"; return; }
+      box.style.display = "block"; box.style.opacity = (clamp(q * 3) * (1 - out)).toFixed(3);
+      line.style.strokeDashoffset = (L * (1 - eio(q))).toFixed(1);
+      const pt = line.getPointAtLength((((t - t0) * 0.22) % 1) * L);
+      car.setAttribute("cx", pt.x.toFixed(1)); car.setAttribute("cy", pt.y.toFixed(1));
+      car.style.opacity = q > 1 ? 1 : 0;
+      labs.forEach((l, k) => { l.tx.style.opacity = clamp((q - 0.4 - k * 0.08) * 3).toFixed(2); });
+      if (ring) { const r = (t - t0 - 0.9); ring.style.opacity = r > 0 ? 1 : 0; ring.setAttribute("r", (30 + 14 * Math.abs(Math.sin(r * 4))).toFixed(1)); }
+      cap.style.opacity = clamp((q - 0.6) * 3).toFixed(2);
+    });
+  }
+
+  // ------------------------------------------------------------- pôster editorial (papel, círculo vermelho, recorte P&B)
+  function buildPoster(s) {
+    const po = s.d.poster, P = PHOTOS[po.photo] || { w: 1, h: 1, box: [0.3, 0.2, 0.7, 0.9] }, b = P.box || [0.3, 0.2, 0.7, 0.9];
+    const bg = el("div", "pbg", s.layer);
+    const circ = el("div", "pcirc", s.layer);
+    const r = po.r || 380; Object.assign(circ.style, { width: 2 * r + "px", height: 2 * r + "px", left: 540 - r + (po.cxo || 0) + "px", top: (po.cy || 900) - r + "px" });
+    const NS = "http://www.w3.org/2000/svg";
+    const deco = document.createElementNS(NS, "svg"); deco.setAttribute("class", "pdeco"); deco.setAttribute("viewBox", "0 0 1080 1920"); s.layer.appendChild(deco);
+    const mk = (tag, at) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); deco.appendChild(e); return e; };
+    const ring1 = mk("circle", { cx: 540, cy: po.cy || 900, r: r + 150, fill: "none", stroke: "rgba(20,20,20,.35)", "stroke-width": 2 });
+    const ring2 = mk("circle", { cx: 540, cy: po.cy || 900, r: r + 60, fill: "none", stroke: "#d8261c", "stroke-width": 4, "stroke-dasharray": "2 16", "stroke-linecap": "round" });
+    const dot = mk("circle", { r: 26, fill: "#d8261c" });
+    mk("line", { x1: 70, y1: 330, x2: 1010, y2: 330, stroke: "rgba(20,20,20,.25)", "stroke-width": 2 });
+    mk("line", { x1: 70, y1: 1700, x2: 1010, y2: 1700, stroke: "rgba(20,20,20,.25)", "stroke-width": 2 });
+    const meta = el("div", "pmeta", s.layer, po.meta || "");
+    // recorte: altura fixa, centrado no objeto
+    const H = po.h || 1650, Wd = H * P.w / P.h;
+    const cut = el("img", "pcut", s.layer); cut.decoding = "sync";
+    const cxp = (b[0] + b[2]) / 2;
+    Object.assign(cut.style, { height: H + "px", width: Wd + "px", left: (540 + (po.cxo || 0) - cxp * Wd) + "px", top: (po.top ?? (1920 - H + 40)) + "px",
+      webkitMaskImage: `url(assets/fotos/hd/${po.photo}_m.png)`, webkitMaskSize: "100% 100%" });
+    setImg(cut, `assets/fotos/hd/${po.photo}.jpg`);
+    ev(s.start + 0.15, "whoosh"); ev(s.start + 0.45, "impact_soft");
+    s.updaters.push((t) => {
+      const lt = t - s.start;
+      const q = eo(lt / 0.55), q2 = eo((lt - 0.15) / 0.6);
+      circ.style.transform = `scale(${lerp(0.2, 1, back(clamp(lt / 0.5))).toFixed(3)})`;
+      cut.style.transform = `translateY(${((1 - q2) * 160).toFixed(1)}px) scale(${(1 + 0.02 * lt).toFixed(4)})`;
+      cut.style.opacity = clamp(q2 * 2).toFixed(3);
+      ring1.style.opacity = q; ring2.style.opacity = q;
+      ring2.setAttribute("transform", `rotate(${(lt * 12).toFixed(2)} 540 ${po.cy || 900})`);
+      const a = lt * 0.9 - 1.2; dot.setAttribute("cx", (540 + Math.cos(a) * (r + 150)).toFixed(1)); dot.setAttribute("cy", ((po.cy || 900) + Math.sin(a) * (r + 150)).toFixed(1));
+      meta.style.opacity = clamp((lt - 0.3) / 0.3).toFixed(2);
+    });
+  }
+
+  // ------------------------------------------------------------- moldura editorial fixa (microtexto, código de barras, contador)
+  const hud = el("div", "hud", stage);
+  {
+    const bars = Array.from({ length: 34 }, (_, i) => `<i style="width:${1 + Math.floor(hash(i + 3) * 4)}px"></i>`).join("");
+    hud.innerHTML = `<div class="tl">MONACO GRAND PRIX<br><span>MONTE CARLO · 15.05.1988</span></div>
+      <div class="tr"><b class="cnt">01</b><span>/ ${String(SCENES.length - 1).padStart(2, "0")}</span><em></em></div>
+      <div class="bl"><div class="bc">${bars}</div><span>ARCHIVE · 16MM</span></div>
+      <div class="br"><span class="tc">00:00:00</span><br>A. SENNA — McLAREN MP4/4</div>
+      <div class="frame"></div>`;
+  }
+  const hudCnt = hud.querySelector(".cnt"), hudTc = hud.querySelector(".tc");
+  function renderHud(t) {
+    let k = 0; scenes.forEach((s) => { if (t >= s.start && !s.d.end) k = s.k; });
+    const end = scenes[scenes.length - 1]; const off = t > end.start ? clamp((t - end.start) / 0.3) : 0;
+    hud.style.opacity = (Math.min(clamp(t / 0.6), 1 - off)).toFixed(3);
+    hudCnt.textContent = String(k + 1).padStart(2, "0");
+    const dark = !!(scenes[k] && scenes[k].d.poster);
+    hud.classList.toggle("dark", dark); subsBox.classList.toggle("dark", dark);
+    const f = Math.floor(t * 30) % 30, sec = Math.floor(t);
+    hudTc.textContent = `00:${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+  }
+
+  // ------------------------------------------------------------- aspas de fala
+  function buildQuoteMark(s) {
+    const q = el("div", "qmark", s.layer, "“");
+    s.updaters.push((t) => { const r = (t - s.start - 0.1) / 0.5; q.style.opacity = (clamp(r) * 0.9).toFixed(2); q.style.transform = `translateY(${((1 - eo(r)) * 60).toFixed(1)}px)`; });
+  }
+  function buildSpeakerTag(s) {
+    const sp = s.d.speaker;
+    buildLower(s, { at: s.d.w, name: sp.name, role: sp.role, x: 70, y: 1180 });
+    buildQuoteMark(s);
   }
   function buildReticle(s, fx) {
     const r = el("div", "reticle", s.layer, `<i></i><i></i><i></i><i></i><div class="rl">${fx.label}</div><div class="rs"></div>`);
@@ -331,7 +551,7 @@
       c.style.transform = `scale(${lerp(0.5, 1, back(q)).toFixed(3)}) rotate(${((1 - eo(q)) * -40).toFixed(1)}deg)`;
       g.setAttribute("transform", `rotate(${(t * 6).toFixed(2)} ${size / 2} ${size / 2})`);
       const lit = litAt(t);
-      dots.forEach((d, i) => d.setAttribute("fill", i < lit ? (fx.count && i === lit - 1 ? "#d8261c" : "#141412") : "rgba(20,20,18,.15)"));
+      const V = s.d.video; dots.forEach((d, i) => d.setAttribute("fill", i < lit ? (fx.count && i === lit - 1 ? (V ? "#ff3b2f" : "#d8261c") : (V ? "#fff" : "#141412")) : (V ? "rgba(255,255,255,.22)" : "rgba(20,20,18,.15)")));
       if (fx.count) num.textContent = String(Math.max(1, Math.round(parseInt(fx.number) * eio((t - t0) / (t1 - t0)))));
       else { num.textContent = fx.number; num.style.transform = `scale(${lerp(1.6, 1, back((t - t0) / 0.4)).toFixed(3)})`; }
     });
@@ -515,14 +735,63 @@
     });
   }
 
+  // ------------------------------------------------------------- legenda (fixa, fora da câmera)
+  const subsBox = el("div", "subs", stage);
+  const SUBS = [];
+  {
+    const em = new Set(); SCENES.forEach((d) => (d.em || (d.speaker && d.speaker.em) || []).forEach((i) => em.add(i)));
+    const starts = new Set(SCENES.map((d) => d.w));
+    const last = SCENES[SCENES.length - 1].end ? SCENES[SCENES.length - 1].w : words.length;
+    let cur = [];
+    const flush = () => { if (cur.length) SUBS.push(cur); cur = []; };
+    for (let i = 0; i < last; i++) {
+      if (starts.has(i)) flush();
+      cur.push(i);
+      const w = words[i].w, n = cur.map((j) => words[j].w).join(" ").length;
+      if (/[.:;!?”]$/.test(w) || (/,$/.test(w) && n > 14) || n > 26) flush();
+    }
+    flush();
+    const quoteW = new Set(); SCENES.forEach((d, k) => { if (d.speaker) { const e = SCENES[k + 1] ? SCENES[k + 1].w : words.length; for (let i = d.w; i < e; i++) quoteW.add(i); } });
+    SUBS.forEach((c, k) => {
+      const box = el("div", "chunk" + (quoteW.has(c[0]) ? " q" : ""), subsBox);
+      const next = SUBS[k + 1];
+      const t1 = next && T(next[0]) - TE(c[c.length - 1]) < 0.6 ? T(next[0]) - 0.05 : TE(c[c.length - 1]) + 0.35;
+      // estilo editorial: começo pequeno em cima, final grande embaixo
+      const clean = (i) => words[i].w.replace(/[“”"]/g, "");
+      let nb = c.length <= 1 ? c.length : (clean(c[c.length - 1]).length >= 7 || c.length <= 2 ? 1 : 2);
+      const emi = c.findIndex((i) => em.has(i));
+      if (emi > 0 && c.length - emi <= 3) nb = c.length - emi;
+      const l1 = el("div", "l1", box), l2 = el("div", "l2", box);
+      SUBS[k] = { t0: T(c[0]) - 0.08, t1, box, ws: c.map((i, j) => ({ s: T(i), e: el("span", "sw" + (em.has(i) ? " em" : ""), j < c.length - nb ? l1 : l2, clean(i)) })) };
+    });
+  }
+  function renderSubs(t) {
+    SUBS.forEach((c) => {
+      const on = t >= c.t0 && t < c.t1;
+      if (on !== c.on) { c.box.style.display = on ? "block" : "none"; c.on = on; }
+      if (!on) return;
+      const r = clamp((t - c.t0) / 0.16);
+      c.box.style.transform = `translateY(${((1 - eo(r)) * 18).toFixed(1)}px)`;
+      c.box.style.opacity = r.toFixed(3);
+      c.ws.forEach((w) => {
+        const q = clamp((t - w.s + 0.04) / 0.2);
+        if (q === w.q) return; w.q = q;
+        w.e.style.opacity = q.toFixed(3);
+        w.e.style.filter = q < 1 ? `blur(${((1 - eo(q)) * 12).toFixed(1)}px)` : "none";
+        w.e.style.transform = q < 1 ? `translateY(${((1 - eo(q)) * 14).toFixed(1)}px)` : "none";
+      });
+    });
+  }
+
   // ------------------------------------------------------------- montagem
-  const BUILD = { reticle: buildReticle, chip: buildChip, card: buildCard, counter: buildCounter, year: buildYear, ring: buildRing, versus: buildVersus, window: buildWindow, stamp: buildStamp };
+  const BUILD = { reticle: buildReticle, chip: buildChip, counter: buildCounter, year: buildYear, ring: buildRing, stamp: buildStamp,
+                  lower: buildLower, track: buildTrack, map: buildMap };
   scenes.forEach((s) => {
     if (s.d.end) return buildEnd(s);
     if (s.d.video) { s.layer.classList.add("vid"); buildFull(s); }
-    if (s.d.tunnel) buildTunnel(s);
-    if (s.d.bigMark) buildBigMark(s);
-    if (s.d.speaker) buildSpeaker(s); else buildText(s);
+    if (s.d.poster) { s.layer.classList.add("poster"); buildPoster(s); }
+    if (s.d.speaker) buildSpeakerTag(s);
+    buildTitles(s);
     (s.d.fx || []).forEach((fx) => BUILD[fx.type](s, fx));
   });
   events.sort((a, b) => a.t - b.t);
@@ -532,6 +801,7 @@
     const p = (t - s.start) / Math.max(0.5, s.end - s.start);
     let x = Math.sin(s.k * 1.7 + t * 0.35) * 14, y = Math.cos(s.k * 2.3 + t * 0.3) * 10;
     let sc = 1 + 0.07 * p, blur = 0, rot = Math.sin(s.k + t * 0.25) * 0.6;
+    s.punch.forEach((tp) => { if (t > tp) sc += 0.045 * Math.exp(-(t - tp) / 0.22) * clamp((t - tp) / 0.05); });
     const dir = s.k % 2 ? 1 : -1;
     if (t > s.end - WHIP) { const q = eio((t - (s.end - WHIP)) / (2 * WHIP)); x += -dir * 1400 * q; blur = 40 * q; }
     if (t < s.start + WHIP && s.k > 0) { const q = eio(((s.start + WHIP) - t) / (2 * WHIP)); x += dir * 1400 * q; blur = 40 * q; }
@@ -540,7 +810,7 @@
 
   let ready = false;
   window.renderAt = async (t) => {
-    if (!ready) { await Promise.all(['100px Anton', '500 100px InterV', '900 100px InterV'].map((f) => document.fonts.load(f))); await document.fonts.ready; scenes.forEach((s) => s.text && layoutText(s)); ready = true; }
+    if (!ready) { await Promise.all(['100px Anton', '500 100px InterV', '900 100px InterV'].map((f) => document.fonts.load(f))); await document.fonts.ready; ready = true; }
     pending.length = 0;
     let bgx = 0;
     scenes.forEach((s) => {
@@ -551,11 +821,9 @@
       if (t >= s.start && t < s.end) bgx = c.x * 0.35;
       s.layer.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) scale(${c.sc.toFixed(4)}) rotate(${c.rot.toFixed(3)}deg)`;
       s.layer.style.filter = c.blur > 0.3 ? `blur(${c.blur.toFixed(1)}px)` : "none";
-      if (s.text) renderText(s, t);
       s.updaters.forEach((u) => u(t));
     });
-    // ajusta a citação para caber na tela (só depois do primeiro layout)
-    scenes.forEach((s) => { if (s.quote && !s.quote.fit && s.shown) { const h = s.quote.box.offsetHeight; s.quote.fit = Math.min(1, 1350 / h); } });
+    renderSubs(t); renderHud(t);
     const gz = 1 + 0.04 * Math.sin(t * 0.13);
     grid.style.transform = `translate(${(bgx - t * 9).toFixed(1)}px, ${(-t * 14 % 180).toFixed(1)}px) scale(${gz.toFixed(4)})`;
     await Promise.all(pending);

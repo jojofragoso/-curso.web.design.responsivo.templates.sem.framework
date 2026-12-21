@@ -67,8 +67,10 @@ html, body { margin: 0; background: #000; }
 
 /* ---- filmagem em tela cheia ---- */
 .full { position: absolute; inset: -60px; z-index: 0; overflow: hidden; background: #111; }
-.full .fv { position: absolute; inset: 0; overflow: hidden; }
-.full img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+.full .rig { position: absolute; left: 0; transform-origin: 50% 50%; }
+.full .rig img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.full.cut { z-index: 11; background: transparent; pointer-events: none; }
+.full.cut img { -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
 .full .shade { position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 38%, rgba(0,0,0,.1) 55%, rgba(0,0,0,.65) 100%); }
 .full .shade.dim { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.85) 100%); }
@@ -158,6 +160,96 @@ html, body { margin: 0; background: #000; }
 .search svg { width: 56px; height: 56px; flex: none; }
 .search .q { font: 700 60px "InterV"; color: #111; letter-spacing: -.01em; }
 .search .caret2 { display: inline-block; width: 5px; height: 64px; background: #111; vertical-align: -10px; margin-left: 4px; }
+
+/* ---- v3: títulos, legenda, identificação, mapa ---- */
+.full .rig img { filter: none; }
+.full .flash { background: radial-gradient(ellipse 80% 60% at 30% 35%, rgba(255,214,160,1), rgba(255,120,40,.55) 55%, rgba(255,60,20,0) 85%); mix-blend-mode: screen; }
+.title { position: absolute; left: 50%; z-index: 9; white-space: nowrap; font-family: "Anton"; line-height: .9; color: #fff;
+         text-transform: uppercase; transform-origin: 50% 50%; text-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.title span { display: inline-block; }
+.title.red { color: #ff3b2f; }
+.title.yellow { color: #ffd21f; }
+.title.outline { color: transparent; -webkit-text-stroke: 5px #fff; text-shadow: none; }
+.subs { position: absolute; left: 60px; right: 60px; top: 1475px; z-index: 45; text-align: center; }
+.subs .chunk { display: none; font: 800 64px/1.18 "InterV"; color: #fff; letter-spacing: -.012em;
+               text-shadow: 0 3px 4px rgba(0,0,0,.65), 0 0 26px rgba(0,0,0,.55); }
+.subs .sw { display: inline-block; margin: 0 .13em; opacity: .38; transition: none; }
+.subs .sw.on { opacity: 1; }
+.subs .sw.em.on { color: #ffd21f; }
+.subs .chunk.q .sw.on { color: #fff; }
+.subs .chunk.q .sw.em.on { color: #ffd21f; }
+.lower { position: absolute; z-index: 12; padding: 4px 0 4px 34px; }
+.lower i { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: #ff3b2f; transform-origin: 50% 0; }
+.lower b { display: block; font: 72px/1 "Anton"; color: #fff; text-transform: uppercase; letter-spacing: .01em; text-shadow: 0 6px 30px rgba(0,0,0,.5); }
+.lower span { display: block; font: 700 30px "InterV"; color: rgba(255,255,255,.85); letter-spacing: .16em; text-transform: uppercase; margin-top: 12px; min-height: 36px; }
+.qmark { position: absolute; left: 60px; top: 260px; z-index: 12; font: 420px/1 "Anton"; color: #ffd21f; }
+.map { position: absolute; z-index: 9; }
+.map svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.maplab { margin-top: 8px; text-align: center; font: 800 30px "InterV"; letter-spacing: .18em; color: rgba(255,255,255,.9); text-transform: uppercase; }
+.scene.vid .ring { color: #fff; }
+.scene.vid .ring .lab { color: #ffd21f; }
+.reticle.trk { transform-origin: 50% 50%; }
+.stamp { background: rgba(10,10,10,.75); color: #ff3b2f; border-color: #ff3b2f; }
+.full .shade { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.12) 30%, rgba(0,0,0,.05) 55%, rgba(0,0,0,.35) 72%, rgba(0,0,0,.82) 100%) !important; }
+.full .shade.dim { background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.5) 50%, rgba(0,0,0,.9) 100%) !important; }
+#grain { opacity: .14; mix-blend-mode: overlay; }
+
+/* ===== v4: estilo editorial (referência "pôster suíço": P&B + vermelho, tipografia limpa) ===== */
+.full .rig img.wbg { object-fit: cover; filter: blur(34px) brightness(.55) !important; transform: scale(1.2); }
+.full .rig img.wfg { position: absolute; left: 50%; top: 50%; height: auto; inset: auto; transform: translateY(-50%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
+.subs { top: 560px; left: 70px; right: 70px; text-align: center; }
+.subs .chunk { font: 500 48px/1.05 "InterV"; letter-spacing: -.035em; text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+.subs .l1 { font-size: 46px; font-weight: 500; opacity: .92; margin-bottom: 6px; }
+.subs .l2 { font-size: 112px; font-weight: 700; letter-spacing: -.055em; line-height: .98; }
+.subs .sw { opacity: 0; margin: 0 .12em; }
+.subs .sw.em { color: #ff2a1f; }
+.subs .chunk.q .l2 { font-size: 100px; }
+.subs.dark .chunk { color: #141414; text-shadow: none; }
+.subs.dark .sw.em { color: #d8261c; }
+.title { font-family: "InterV"; font-weight: 900; letter-spacing: -.07em !important; color: rgba(255,255,255,.34); text-shadow: none; text-transform: lowercase; }
+.title.red { color: rgba(255,42,31,.75); }
+.title.yellow { color: rgba(255,255,255,.55); }
+.title.outline { color: transparent; -webkit-text-stroke: 4px rgba(255,255,255,.7); }
+.scene.poster .title { color: rgba(20,20,20,.88); }
+.scene.poster .title.red { color: #d8261c; }
+.lower { padding-left: 30px; }
+.lower i { width: 14px; height: 14px; bottom: auto; top: 14px; background: #ff2a1f; border-radius: 50%; }
+.lower b { font: 800 60px/1 "InterV"; letter-spacing: -.04em; text-transform: none; }
+.lower span { font: 600 22px "InterV"; letter-spacing: .22em; margin-top: 10px; }
+.qmark { font: 900 380px/1 "InterV"; color: #ff2a1f; top: 200px; }
+.counter .num { font-family: "InterV"; font-weight: 800; letter-spacing: -.07em; }
+.counter .lab { font: 700 28px "InterV"; letter-spacing: .3em; background: #ff2a1f; }
+.ring .num { font-family: "InterV"; font-weight: 800; letter-spacing: -.07em; }
+.ring .sub, .ring .lab { font-family: "InterV"; }
+.year { background: transparent; box-shadow: none; font: 800 200px/1 "InterV"; letter-spacing: -.07em; color: #fff; }
+.year span { color: #ff2a1f; }
+.stamp { font: 900 120px/1 "InterV"; letter-spacing: -.04em; border: 0; background: #ff2a1f; color: #fff; padding: 22px 46px; }
+.reticle i { border-color: #ff2a1f; }
+.reticle .rl { background: #ff2a1f; font: 800 32px "InterV"; letter-spacing: .08em; }
+.reticle .rs { font: 600 24px "InterV"; letter-spacing: .12em; }
+.chip { font-family: "InterV"; }
+/* pôster */
+.pbg { position: absolute; inset: -120px; z-index: 1; background: radial-gradient(ellipse 80% 70% at 50% 45%, #f1f0ec 0%, #dcdad5 70%, #c9c7c2 100%); }
+.pcirc { position: absolute; z-index: 2; border-radius: 50%; background: #d8261c; }
+.pdeco { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 3; }
+.pcut { position: absolute; z-index: 11; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 30px 40px rgba(0,0,0,.35)); -webkit-mask-repeat: no-repeat; transform-origin: 50% 100%; }
+.pmeta { position: absolute; left: 70px; top: 360px; z-index: 12; font: 600 20px/1.5 "InterV"; letter-spacing: .14em; color: #1a1a1a; white-space: pre; text-transform: uppercase; }
+/* moldura editorial */
+.hud { position: absolute; inset: 0; z-index: 47; pointer-events: none; color: rgba(255,255,255,.85); font: 600 19px/1.45 "InterV"; letter-spacing: .16em; }
+.hud .tl { position: absolute; left: 70px; top: 110px; }
+.hud .tl span, .hud .br { font-weight: 500; opacity: .75; }
+.hud .tr { position: absolute; right: 70px; top: 110px; display: flex; align-items: center; gap: 10px; }
+.hud .tr b { font: 800 40px "InterV"; letter-spacing: -.03em; }
+.hud .tr em { width: 14px; height: 14px; border-radius: 50%; background: #ff2a1f; margin-left: 10px; }
+.hud .bl { position: absolute; left: 70px; bottom: 120px; }
+.hud .bc { display: flex; gap: 3px; height: 38px; margin-bottom: 8px; }
+.hud .bc i { display: block; background: currentColor; }
+.hud .br { position: absolute; right: 70px; bottom: 120px; text-align: right; }
+.hud .frame { position: absolute; inset: 40px; border: 2px solid rgba(255,255,255,.18); }
+.hud.dark { color: rgba(20,20,20,.85); }
+.hud.dark .frame { border-color: rgba(20,20,20,.2); }
+#vignette { z-index: 44; }
 </style>
 </head>
 <body>
@@ -167,7 +259,8 @@ html, body { margin: 0; background: #000; }
   <div id="grain"></div>
 </div>
 <script src="timing.js"></script>
-<script src="footage.js" onerror="window.FOOTAGE=null"></script>
+<script src="tracks.js" onerror="window.TRACKS=null"></script>
+<script src="photos.js" onerror="window.PHOTOS=null"></script>
 <script src="scenes.js"></script>
 <script src="engine.js"></script>
 </body>

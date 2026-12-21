@@ -7,3 +7,8 @@ assets/narracao.mp3
 assets/sfx/
 *.mp4
 *.mov
+assets/fotos/
+assets/masks/
+tracks.js
+*.wav
+*.mp4
