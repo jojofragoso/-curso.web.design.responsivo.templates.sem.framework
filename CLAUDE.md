@@ -36,6 +36,6 @@
 - McLaren de costas (abertura): imagem nítida no meio com bordas desfocadas (modo `w`), nunca faixas pretas.
 - Legenda dinâmica estilo CapCut (referência do usuário): 1–3 palavras, finas em cima, principal enorme e grossa
   embaixo, cada palavra sobe no instante em que é falada; nunca palavra fraca sozinha embaixo; fonte reta.
-- Sem música e sem ronco de motor constante no fundo (o usuário achou estranho): só voz + efeitos do banco.
+- Sem música e sem ronco de motor constante em loop (o usuário achou estranho). Mas o vídeo não pode ficar mudo: use o som original do material (motor passando etc.) sincronizado com a cena na tela, baixo sob a voz.
 - Legenda em Poppins (fonte escolhida pelo usuário no CapCut). Final: barra de busca com "Senna Fanpage" (nome da página).
 - Banco de efeitos inclui o vídeo aura.fx (riser, glass shine, camera flash/charge, glitch, thunder).

@@ -55,7 +55,7 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 - Placar / tabela de classificação ("só não conta Prost").
 - Faixas pretas na filmagem; trechos com legenda queimada (68–91 s da fonte de Mônaco)
   e logos/sobreposições da F1; foto com marca d'água (Getty).
-- Música de fundo e ronco de motor constante ("ficou estranho"): só voz + efeitos gravados.
+- Música de fundo e ronco de motor **constante em loop** ("ficou estranho").
 - Efeitos sonoros sintetizados ("muito iazão").
 - Imagens falsas realistas de pessoas reais geradas por IA.
 
@@ -80,6 +80,13 @@ Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na 
 - Mapa: whoosh/whip nos cortes, catraca nos contadores, riser antes do pôster, glass shine quando o recorte entra,
   camera charge + flash no congelamento, thunder baixo no carimbo, digitação no texto da tela final.
 - Efeitos **bem abaixo da voz** (ducking ~45% onde há voz). Poucos e onde a imagem mostra a ação.
+- **O vídeo não pode ficar mudo por baixo da voz.** Use o **som original do material** que o usuário mandar
+  (motor do carro passando, público, box), **sincronizado com a imagem**: só enquanto aquela filmagem está na tela,
+  baixo sob a voz, subindo um pouco nas pausas e nos cortes, com fade curto entre cenas. Não é um ronco fixo em loop
+  (isso ele recusou), é o som da própria cena. Em fotos e pôsteres, deixe só os efeitos.
+  Implementação: em `sfx.py`, para cada trecho de `video:` (evento `eng` com `src`/`speed`/`file`), extraia o áudio
+  da fonte no mesmo tempo (`ffmpeg -ss src -t dur`, `atempo` se `speed` ≠ 1, silêncio em câmera lenta forte) e mixe
+  a ~-24 dB sob a voz.
 - Efeitos novos que o usuário mandar: recorte e guarde no banco; use só se couber ("se não precisar, deixa pro outro vídeo").
 
 ## Final do vídeo
