@@ -162,6 +162,8 @@ def load_audio(path, sec):
 
 
 MUSIC = HERE / "assets/musica.wav"
+USAR_MUSICA = False         # o usuário pediu sem música
+USAR_MOTOR = False          # e sem o ronco de motor constante no fundo
 MUSIC_START = 277.75          # trecho do fim da música; a batida final (382,75 s) cai na tela de encerramento
 
 
@@ -202,13 +204,14 @@ def main():
     else:
         duck = 1.0
     music = np.zeros(n)
-    if MUSIC.exists():
+    if USAR_MUSICA and MUSIC.exists():
         music = load_audio_at(MUSIC, MUSIC_START, dur)
         music = music / (np.sqrt(np.mean(music[: int(SR * 100)] ** 2)) + 1e-9) * 0.07     # leito bem abaixo da voz
         k = int(0.6 * SR); music[:k] *= np.linspace(0, 1, k)
         mduck = 1 - 0.5 * (1 - duck) / 0.45 if np.ndim(duck) else 1.0                       # abaixa ~ -6 dB sob a voz
         music *= mduck
         eng *= 0.5
+    if not USAR_MOTOR: eng = eng * 0
     mix = voice + (fx * 0.9 + eng) * duck + music
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     stereo = np.stack([mix, mix], 1)

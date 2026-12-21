@@ -27,7 +27,7 @@ window.SCENES = [
     em: [44, 45, 51, 52],
     titles: [{ at: 44, text: "prost", size: 420, y: 1100 }, { at: 51, text: "idênticos", size: 250, y: 1180, style: "red" }] },
 
-  { w: 53, video: { src: 170.4, speed: 0.6, track: "p", cx: 0.5, z0: 1.2, z1: 1.05 },
+  { w: 53, video: { src: 170.4, speed: 0.6, track: "x", cx: 0.47, z0: 1.04, z1: 1.0 },
     em: [58],
     titles: [{ at: 58, text: "qualquer", size: 270, y: 1250, style: "outline" }] },
 
@@ -35,7 +35,7 @@ window.SCENES = [
     em: [63, 64],
     titles: [{ at: 63, text: "lenda", size: 430, y: 1150 }, { at: 64, text: "bicampeão", size: 250, y: 1200, style: "red" }] },
 
-  { w: 75, video: { photo: "senna_prost_close", z0: 1.0, z1: 1.1, behind: true },
+  { w: 75, video: { photo: "senna_prost_close", pcx: 0.24, z0: 1.0, z1: 1.1, behind: true },
     em: [82],
     titles: [{ at: 82, text: "rivalidade", size: 250, y: 1180, style: "red" }] },
 
@@ -64,7 +64,7 @@ window.SCENES = [
     em: [164],
     titles: [{ at: 163, text: "impressionante", size: 165, y: 1300 }] },
 
-  { w: 167, video: { src: 48.2, speed: 1, track: "p", cx: 0.62, z0: 1.15, z1: 1.0, behind: true },
+  { w: 167, video: { src: 48.2, speed: 1, track: "x", cx: 0.66, z0: 1.15, z1: 1.0, behind: true },
     em: [181, 184],
     titles: [{ at: 181, text: "além", size: 430, y: 1150 }, { at: 184, text: "consciência", size: 210, y: 1250, style: "red" }] },
 

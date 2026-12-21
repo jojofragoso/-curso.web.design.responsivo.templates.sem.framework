@@ -56,7 +56,8 @@ for rest, allns in need.items():
       ns = sorted(int(n.split("-")[-1]) for n in allns if (n.split("-")[0] if "-" in n else "") == fileid)
       pre = f"{fileid}-" if fileid else ""
       mode, hint = rest[0], int(rest[1:]) / 100
-      ns = [n for n in ns if not (OUT / f"f_{pre}{n}_{rest}.jpg").exists()]
+      ns = [n for n in ns if not (OUT / f"f_{pre}{n}_{rest}.jpg").exists()
+            or (mode == "w" and not fileid and f"wx_{n}_{rest}" not in tracks)]
       runs, a, b = [], None, None
       for n in ns:
           if a is None: a = b = n
@@ -66,11 +67,27 @@ for rest, allns in need.items():
       for a, b in runs:
           frames = read_run(a, b, str(HERE / f"assets/{fileid}.mp4") if fileid else src)
           if mode == "w":                 # imagem inteira (o motor põe a cópia desfocada nas bordas)
+              if not fileid:              # posição do carro (para o motor manter o carro no centro)
+                  if det is None:
+                      from det import Det; det = Det()
+                  cx, ref = [], 0.5
+                  for f in frames:
+                      cs = [d for d in det(f, 0.12) if d["cls"] == "car"]
+                      if cs:
+                          b_ = max(cs, key=lambda d: d["score"] * np.sqrt((d["box"][2] - d["box"][0]) * (d["box"][3] - d["box"][1]))
+                                   * np.exp(-((((d["box"][0] + d["box"][2]) / 2 / SW) - ref) / 0.3) ** 2))["box"]
+                          ref = (b_[0] + b_[2]) / 2 / SW
+                      cx.append(ref)
+                  k = np.exp(-0.5 * (np.arange(-15, 16) / 6.0) ** 2); k /= k.sum()
+                  sm = np.convolve(np.pad(np.array(cx), 15, mode="edge"), k, mode="same")[15:-15]
+                  for i in range(len(frames)): tracks[f"wx_{a + i}_{rest}"] = round(float(sm[i]), 4)
               for i, f in enumerate(frames):
                   y0, y1 = EXTRA[fileid] if fileid else geom(a + i)[:2]
                   c = f[y0:y1]; c = cv2.resize(c, (1920, round(1920 * c.shape[0] / c.shape[1])), interpolation=cv2.INTER_LANCZOS4)
                   bl = cv2.GaussianBlur(c, (0, 0), 1.6); c = cv2.addWeighted(c, 1.35, bl, -0.35, 0)
                   cv2.imwrite(str(OUT / f"f_{pre}{a + i}_{rest}.jpg"), c, [cv2.IMWRITE_JPEG_QUALITY, 95])
+              print(f"{rest} {a}-{b}: {len(frames)} quadros (inteiro)", flush=True)
+              TRK.write_text(json.dumps(tracks))
               continue
           if mode == "x":
               for i, f in enumerate(frames):

@@ -197,7 +197,7 @@
       cutImg = el("img", "", cutRig); cutImg.decoding = "sync";
     }
     const mkseg = (c, t, cut) => ({ t, src: c.src || 0, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, mode: c.photo ? "photo" : (c.track || "x"),
-      ramp: c.ramp, file: c.file, photo: c.photo, ww: c.ww || v.ww || 1600, cut });
+      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut });
     const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, T(c.at) - 0.04, true)));
     segs.forEach((g) => g.cut && ev(g.t, "cut"));
     const tFz = v.freeze != null ? T(v.freeze) : null;
@@ -213,17 +213,21 @@
         k = lt < a ? lt : lt < b ? a + (lt - a) * sp : a + (b - a) * sp + (lt - b); }
       const srcT = g.src + Math.max(0, k) * g.speed;
       let key, src_;
-      if (g.photo) { key = "photo:" + g.photo; src_ = `assets/fotos/hd/${g.photo}.jpg`; }
+      if (g.photo) { key = "photo:" + g.photo + (g.pcx != null ? "@" + g.pcx : ""); src_ = `assets/fotos/hd/${g.photo}.jpg`; }
       else { key = fkey(srcT, g); NEED.add(key); src_ = `assets/frames/f_${key}.jpg`; }
       s.rig.key = key;
       const wide = g.mode === "w";
       img.style.display = wide ? "none" : "block"; wbg.style.display = wfg.style.display = wide ? "block" : "none";
-      if (wide) { setImg(wbg, src_); setImg(wfg, src_); wfg.style.width = g.ww + "px"; wfg.style.marginLeft = -g.ww / 2 + "px"; }
+      if (wide) { setImg(wbg, src_); setImg(wfg, src_); wfg.style.width = g.ww + "px";
+        // carro sempre no centro: desloca a imagem nítida conforme a posição do carro na fonte
+        const wx = TRACKS && TRACKS["wx_" + key], lim = (g.ww - 1080) / 2 + 60;
+        const sh = wx != null ? Math.max(-lim, Math.min(lim, (0.5 - wx) * g.ww)) : 0;
+        wfg.style.marginLeft = (-g.ww / 2 + sh).toFixed(1) + "px"; }
       else setImg(img, src_);
       if (g.photo) {                                   // foto: centra o rosto/objeto
         const P = PHOTOS[g.photo] || { w: 1, h: 1, box: null }, b = P.box || [0.3, 0.2, 0.7, 0.8];
         const fx = Math.min(1, (RIG.w / RIG.h) / (P.w / P.h)), fy = Math.min(1, (P.w / P.h) / (RIG.w / RIG.h));
-        const cxp = (b[0] + b[2]) / 2, cyp = b[1] + (b[3] - b[1]) * 0.3;
+        const cxp = g.pcx != null ? g.pcx : (b[0] + b[2]) / 2, cyp = b[1] + (b[3] - b[1]) * 0.3;
         const ox = fx < 1 ? clamp((cxp - fx / 2) / (1 - fx)) * 100 : 50, oy = fy < 1 ? clamp((cyp - fy / 2) / (1 - fy)) * 100 : 50;
         img.style.objectFit = "cover"; img.style.objectPosition = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
         g.maskPos = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
@@ -720,7 +724,7 @@
     const bg = el("div", "endbg", s.layer);
     const bar = el("div", "search", s.layer, `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="#111" stroke-width="2.6"/><path d="M15.5 15.5 L22 22" stroke="#111" stroke-width="2.8" stroke-linecap="round"/></svg><div class="q"></div>`);
     const q = bar.querySelector(".q");
-    const txt = "@seucanal";
+    const txt = "Senna Fanpage";
     const t0 = s.start + 0.55;
     [...txt].forEach((_, i) => ev(t0 + i * 0.09, "type"));
     const tc = t0 + txt.length * 0.09 + 0.35;
@@ -770,7 +774,7 @@
       if (emi >= 0) nb = c.length - emi > 2 ? 1 : c.length - emi;
       const l1 = el("div", "l1", box), l2 = el("div", "l2", box);
       const big = c.slice(c.length - nb).map(clean).join(" ").length;
-      l2.style.fontSize = Math.min(emi >= 0 ? 178 : 150, Math.round(1900 / Math.max(big, 4))) + "px";
+      l2.style.fontSize = Math.min(emi >= 0 ? 150 : 132, Math.round(1650 / Math.max(big, 4))) + "px";
       SUBS[k] = { t0: T(c[0]) - 0.04, t1, box, ws: c.map((i, j) => {
         const e = el("span", "sw" + (em.has(i) ? " em" : ""), j < c.length - nb ? l1 : l2);
         return { s: T(i), e, inn: el("span", "in", e, clean(i)) };
@@ -819,7 +823,7 @@
 
   let ready = false;
   window.renderAt = async (t) => {
-    if (!ready) { await Promise.all(['100px Anton', '500 100px InterV', '900 100px InterV'].map((f) => document.fonts.load(f))); await document.fonts.ready; ready = true; }
+    if (!ready) { await Promise.all(['100px Anton', '500 100px InterV', '900 100px InterV', '500 100px Poppins', '800 100px Poppins'].map((f) => document.fonts.load(f))); await document.fonts.ready; ready = true; }
     pending.length = 0;
     let bgx = 0;
     scenes.forEach((s) => {
