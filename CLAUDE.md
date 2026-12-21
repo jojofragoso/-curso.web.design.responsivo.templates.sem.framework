@@ -28,3 +28,13 @@
   tirando capacete, balaclava branca e protetores de ouvido (20–66 s). Encaixar conforme a narração.
 - Não usar as cenas de chuva / chão molhado.
 - Evitar trechos com legenda queimada na imagem (68–91 s da fonte) e logos/sobreposições da F1.
+
+## Estilo atual dos vídeos (versão 5 do Senna)
+- Editorial "pôster": recortes do piloto sem fundo sobre círculo vermelho, palavras gigantes atrás do piloto,
+  depois corte para filmagem em tela cheia. Cor permitida (não precisa ser preto e branco). Sem placar.
+- Piloto (rosto) ou carro sempre no centro da tela (rastreamento YOLO em `frames.py`, modos p/c/a).
+- McLaren de costas (abertura): imagem nítida no meio com bordas desfocadas (modo `w`), nunca faixas pretas.
+- Legenda dinâmica estilo CapCut (referência do usuário): 1–3 palavras, finas em cima, principal enorme e grossa
+  embaixo, cada palavra sobe no instante em que é falada; nunca palavra fraca sozinha embaixo; fonte reta.
+- Música: a parte final da faixa que o usuário mandou (`assets/musica.wav`, a partir de 277,75 s), abaixo da voz.
+- Banco de efeitos inclui o vídeo aura.fx (riser, glass shine, camera flash/charge, glitch, thunder).

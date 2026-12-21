@@ -21,7 +21,7 @@ window.SCENES = [
 
   { w: 33, video: { src: 9.4, speed: 0.8, track: "w", ww: 1750, z0: 1.12, z1: 1.0 },
     em: [39, 40],
-    fx: [{ type: "counter", at: 38, end: 42, to: 50, prefix: "+", suffix: "s", label: "DE VANTAGEM", x: 540, y: 1250 }] },
+    fx: [{ type: "counter", at: 38, end: 42, to: 50, prefix: "+", suffix: "s", label: "DE VANTAGEM", x: 540, y: 1420 }] },
 
   { w: 43, poster: { photo: "senna_prost_carro", meta: "AYRTON SENNA · ALAIN PROST\nEQUIPE McLAREN-HONDA\nCOMPANHEIROS DE EQUIPE", r: 400, cy: 1000, h: 1450 },
     em: [44, 45, 51, 52],
@@ -48,7 +48,7 @@ window.SCENES = [
 
   { w: 125, video: { src: 172.3, speed: 0.8, track: "c", cx: 0.5, cuts: [{ at: 129, src: 174.3, speed: 0.6, track: "c", cx: 0.55 }] },
     em: [127, 128, 132],
-    fx: [{ type: "ring", at: 126, end: 128, dots: 78, lit: 67, count: true, number: "67", sub: "DE 78 VOLTAS", label: "VOLTA", x: 540, y: 1200, r: 230 }] },
+    fx: [{ type: "ring", at: 126, end: 128, dots: 78, lit: 67, count: true, number: "67", sub: "DE 78 VOLTAS", label: "VOLTA", x: 540, y: 1400, r: 230 }] },
 
   { w: 135, video: { file: "batida", src: 8.0, speed: 0.6, track: "w", ww: 2100, z0: 1.0, z1: 1.1, freeze: 141,
       cuts: [{ at: 140, src: 21.2, speed: 0.8, track: "p", cx: 0.6 }] },

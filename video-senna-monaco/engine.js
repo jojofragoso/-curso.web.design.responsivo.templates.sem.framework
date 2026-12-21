@@ -738,6 +738,7 @@
   // ------------------------------------------------------------- legenda (fixa, fora da câmera)
   const subsBox = el("div", "subs", stage);
   const SUBS = [];
+  const STOPW = new Set("a o e é as os um uma de da do das dos em no na nos nas que com por para pra se ao à mais muito não seu sua ele ela eu já tão como mas".split(" "));
   {
     const em = new Set(); SCENES.forEach((d) => (d.em || (d.speaker && d.speaker.em) || []).forEach((i) => em.add(i)));
     const starts = new Set(SCENES.map((d) => d.w));
@@ -748,7 +749,9 @@
       if (starts.has(i)) flush();
       cur.push(i);
       const w = words[i].w, n = cur.map((j) => words[j].w).join(" ").length;
-      if (/[.:;!?”]$/.test(w) || (/,$/.test(w) && n > 14) || n > 26) flush();
+      // estilo "legenda dinâmica": 1 a 3 palavras por vez
+      const stop = STOPW.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
+      if (/[.:;!?”,]$/.test(w) || ((cur.length >= 3 || n > 15) && !(stop && n < 22))) flush();
     }
     flush();
     const quoteW = new Set(); SCENES.forEach((d, k) => { if (d.speaker) { const e = SCENES[k + 1] ? SCENES[k + 1].w : words.length; for (let i = d.w; i < e; i++) quoteW.add(i); } });
@@ -757,12 +760,21 @@
       const next = SUBS[k + 1];
       const t1 = next && T(next[0]) - TE(c[c.length - 1]) < 0.6 ? T(next[0]) - 0.05 : TE(c[c.length - 1]) + 0.35;
       // estilo editorial: começo pequeno em cima, final grande embaixo
-      const clean = (i) => words[i].w.replace(/[“”"]/g, "");
-      let nb = c.length <= 1 ? c.length : (clean(c[c.length - 1]).length >= 7 || c.length <= 2 ? 1 : 2);
+      const clean = (i) => words[i].w.replace(/[“”"—–]/g, "").replace(/^-+$/, "");
+      // palavras finas em cima, a principal grande e grossa embaixo ("como que / eu faço")
+      const L = (i) => clean(i).length;
+      const isStop = (i) => STOPW.has(clean(i).toLowerCase().replace(/[^\p{L}]/gu, ""));
+      let nb = c.length === 1 ? 1 : (c.length === 3 && L(c[1]) + L(c[2]) <= 8 && !isStop(c[2]) ? 2 : 1);
+      if (c.length > 1 && isStop(c[c.length - 1])) nb = c.length;   // nunca uma palavra fraca sozinha embaixo
       const emi = c.findIndex((i) => em.has(i));
-      if (emi > 0 && c.length - emi <= 3) nb = c.length - emi;
+      if (emi >= 0) nb = c.length - emi > 2 ? 1 : c.length - emi;
       const l1 = el("div", "l1", box), l2 = el("div", "l2", box);
-      SUBS[k] = { t0: T(c[0]) - 0.08, t1, box, ws: c.map((i, j) => ({ s: T(i), e: el("span", "sw" + (em.has(i) ? " em" : ""), j < c.length - nb ? l1 : l2, clean(i)) })) };
+      const big = c.slice(c.length - nb).map(clean).join(" ").length;
+      l2.style.fontSize = Math.min(emi >= 0 ? 178 : 150, Math.round(1900 / Math.max(big, 4))) + "px";
+      SUBS[k] = { t0: T(c[0]) - 0.04, t1, box, ws: c.map((i, j) => {
+        const e = el("span", "sw" + (em.has(i) ? " em" : ""), j < c.length - nb ? l1 : l2);
+        return { s: T(i), e, inn: el("span", "in", e, clean(i)) };
+      }) };
     });
   }
   function renderSubs(t) {
@@ -770,15 +782,12 @@
       const on = t >= c.t0 && t < c.t1;
       if (on !== c.on) { c.box.style.display = on ? "block" : "none"; c.on = on; }
       if (!on) return;
-      const r = clamp((t - c.t0) / 0.16);
-      c.box.style.transform = `translateY(${((1 - eo(r)) * 18).toFixed(1)}px)`;
-      c.box.style.opacity = r.toFixed(3);
       c.ws.forEach((w) => {
-        const q = clamp((t - w.s + 0.04) / 0.2);
+        // cada palavra sobe de trás de uma linha invisível no instante em que é falada
+        const q = clamp((t - w.s + 0.03) / 0.13);
         if (q === w.q) return; w.q = q;
-        w.e.style.opacity = q.toFixed(3);
-        w.e.style.filter = q < 1 ? `blur(${((1 - eo(q)) * 12).toFixed(1)}px)` : "none";
-        w.e.style.transform = q < 1 ? `translateY(${((1 - eo(q)) * 14).toFixed(1)}px)` : "none";
+        const k = eo(q);
+        w.inn.style.transform = q < 1 ? `translateY(${((1 - k) * 105).toFixed(1)}%) scale(${(0.92 + 0.08 * k).toFixed(3)})` : "none";
       });
     });
   }
