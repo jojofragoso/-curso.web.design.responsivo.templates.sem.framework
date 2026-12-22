@@ -61,6 +61,9 @@ Referências: Thomas Edison ("a genius wasn't at first"), "Progress is quiet", "
   lá dentro, crescendo até a tela cheia.
 - **Máscara do recorte**: a próxima filmagem aparece dentro da silhueta do piloto (máscara YOLO) e depois se expande.
 - **Moldura que cresce**: cartão com a próxima imagem entra pequeno e vira a tela cheia (como no estilo 5).
+- **Reflexo no retrovisor** (o usuário adorou): zoom no retrovisor, no visor do capacete ou na lataria e a próxima
+  imagem aparece refletida ali dentro (espelhada, com brilho), depois cresce e vira a tela cheia. Também vale reflexo
+  em poça d'água, vidro e troféu dourado.
 - **Fusão com escala**: as duas imagens se sobrepõem por 8–12 quadros, a de baixo crescendo e a de cima sumindo; casar
   formas parecidas (carro → carro, rosto → rosto) para parecer que uma completa a outra.
 - Som: whoosh ou riser na entrada e impacto quando a nova imagem ocupa a tela; o motor da cena nova já entra junto.

@@ -38,7 +38,8 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
   **O recorte tem de ficar perfeito, sem borda** (o usuário reparou em bordas estranhas): use modelo de recorte fino
   (BiRefNet/IS-Net via `rembg`), não a máscara do YOLO; ajuste a borda (erodir 1–2 px, suavizar 1 px, tirar a cor do fundo
   que vaza na borda) e **confira cada recorte ampliado 2x sobre fundo vermelho e sobre fundo branco** antes de usar.
-  Cabelo, boné e troféu são os pontos que mais falham. Se não ficar limpo, use a foto com fundo.
+  Cabelo, boné e troféu são os pontos que mais falham. Se não ficar limpo, use a foto com fundo. Script: `tools/recorte.py` (uma foto por vez: o modelo usa muita memória).
+  Apague à mão pedaços de outras pessoas que o modelo deixar grudados (ombro de outro piloto, mão no troféu).
 - **Vários estilos por vídeo:** escolha um estilo-base e 2–3 de apoio conforme o tema (`estilos-aprendidos.md`,
   "Como escolher o estilo").
 - **Palavras gigantes atrás do sujeito** também nas cenas de filmagem (camada recortada com a máscara YOLO por cima).
@@ -50,8 +51,8 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 - **McLaren de costas (abertura):** imagem nítida no centro com **bordas desfocadas** (cópia borrada atrás), **nunca faixas
   pretas** em cima e embaixo. A imagem nítida acompanha o carro (`wx_` nos tracks).
 - **HUD discreto** de arquivo: "MONACO GRAND PRIX / data" no topo, contador de cena, código de barras, timecode.
-- **Transições de fusão** (pedido do usuário): uma imagem entra dentro da outra (zoom pelo visor/troféu, máscara do
-  piloto, moldura que cresce, fusão com escala). Detalhes em `estilos-aprendidos.md` (estilos 5 e 6). Use várias por vídeo.
+- **Transições de fusão** (pedido do usuário): uma imagem entra dentro da outra (reflexo no retrovisor/visor/troféu, zoom
+  pelo detalhe, máscara do piloto, moldura que cresce, fusão com escala). Detalhes em `estilos-aprendidos.md` (estilos 5 e 6). Use várias por vídeo.
 - Contadores (ex.: "+50s DE VANTAGEM"), anel de voltas ("VOLTA 67 / DE 78"), mapa do circuito com a curva marcada,
   carimbo "ABANDONO", congelamento com contorno branco na batida.
 - **Falas de pilotos** (citações): vídeo ou foto do piloto em tela cheia, escurecido e levemente desfocado, nome e
