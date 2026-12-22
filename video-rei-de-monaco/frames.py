@@ -23,6 +23,7 @@ def geom(n):
     return 0, SH, round(SH * 9 / 16 / 2) * 2
 CW = geom(10**9)[2]
 OW, OH = 1216, 2160
+STEP = 3                                  # detecção YOLO a cada 3 quadros (suavizado depois)
 TRK = HERE / "build/tracks.json"
 tracks = json.loads(TRK.read_text()) if TRK.exists() else {}
 
@@ -71,7 +72,8 @@ for rest, allns in need.items():
                   if det is None:
                       from det import Det; det = Det()
                   cx, ref = [], 0.5
-                  for f in frames:
+                  for fi, f in enumerate(frames):
+                      if fi % STEP and fi != len(frames) - 1: cx.append(ref); continue      # detecção a cada STEP quadros
                       cs = [d for d in det(f, 0.12) if d["cls"] == "car"]
                       if cs:
                           b_ = max(cs, key=lambda d: d["score"] * np.sqrt((d["box"][2] - d["box"][0]) * (d["box"][3] - d["box"][1]))
@@ -99,11 +101,15 @@ for rest, allns in need.items():
           want = {"p": {"person"}, "c": {"car"}, "a": {"person", "car"}}[mode]
           # 1) detecção + escolha do objeto, com continuidade e reinício a cada corte de plano
           cxs, picks, shot, sid, prev_g, ref = [], [], [], 0, None, hint
-          for f in frames:
+          last = None
+          for fi, f in enumerate(frames):
               g = cv2.resize(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), (64, 36)).astype(np.float32)
               if prev_g is not None and np.abs(g - prev_g).mean() > 28: sid += 1; ref = hint
               prev_g = g
-              cand = [d for d in det(f, 0.15) if d["cls"] in want]
+              newshot = len(shot) and sid != shot[-1]
+              if fi % STEP and fi != len(frames) - 1 and not newshot and last is not None:
+                  cxs.append(cxs[-1]); picks.append(picks[-1]); shot.append(sid); continue
+              cand = [d for d in det(f, 0.15) if d["cls"] in want]; last = fi
               best, bs = None, 0
               for d in cand:
                   x0, y0, x1, y1 = d["box"]; area = (x1 - x0) * (y1 - y0) / (SW * SH)

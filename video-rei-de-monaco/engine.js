@@ -200,7 +200,7 @@
       cutImg = el("img", "", cutRig); cutImg.decoding = "sync";
     }
     const mkseg = (c, t, cut) => ({ t, src: c.src || 0, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, mode: c.photo ? "photo" : (c.track || "x"),
-      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut, flash: c.flash, gray: c.gray ?? v.gray });
+      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut, flash: c.flash, gray: c.gray ?? (c.photo && c !== v ? false : v.gray), wcx: c.wcx ?? (c.src != null || c.photo ? c.wcx : v.wcx) });
     const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, c.atT != null ? c.atT : T(c.at) - 0.04, true)));
     segs.forEach((g) => g.cut && ev(g.t, g.flash ? "flash" : "cut"));
     const tFz = v.freeze != null ? T(v.freeze) : null;
@@ -225,7 +225,8 @@
       if (wide) { setImg(wbg, src_); setImg(wfg, src_); wfg.style.width = g.ww + "px";
         // carro sempre no centro: desloca a imagem nítida conforme a posição do carro na fonte
         const wx = TRACKS && TRACKS["wx_" + key], lim = (g.ww - 1080) / 2 + 60;
-        const sh = wx != null ? Math.max(-lim, Math.min(lim, (0.5 - wx) * g.ww)) : 0;
+        const wc = g.wcx != null ? g.wcx : wx;
+        const sh = wc != null ? Math.max(-lim, Math.min(lim, (0.5 - wc) * g.ww)) : 0;
         wfg.style.marginLeft = (-g.ww / 2 + sh).toFixed(1) + "px"; }
       else setImg(img, src_);
       if (g.photo) {                                   // foto: centra o rosto/objeto
@@ -243,7 +244,8 @@
       const blur = (1 - eo(pull)) * 16 + (v.dim ? 5 : 0);
       const tr = `scale(${sc.toFixed(4)})`;
       rig.style.transform = tr;
-      wfg.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
+      wfg.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (g.gray ? "grayscale(1) contrast(1.15)" : "") || "none";
+      wbg.style.opacity = 1; if (g.gray) wbg.style.filter = "blur(34px) brightness(.55) grayscale(1)"; else wbg.style.filter = "";
       img.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (g.gray ? "grayscale(1) contrast(1.15) " : "") + (fz ? `grayscale(${fz.toFixed(2)}) brightness(${(1 - 0.45 * fz).toFixed(2)}) contrast(1.15)` : "");
       if (cutImg) {
         const hasMask = g.photo ? true : g.mode !== "x" && g.mode !== "w" && (DRY || TRACKS[key]);
@@ -278,7 +280,7 @@
     const list = s.d.titles || [];
     list.forEach((ti, j) => {
       const nxt = list[j + 1], t0 = ti.atT != null ? ti.atT : T(ti.at) - 0.05;
-      const t1 = ti.untilT != null ? ti.untilT : nxt ? (nxt.atT != null ? nxt.atT : T(nxt.at)) - 0.08 : s.end + WHIP;
+      const t1 = ti.untilT != null ? ti.untilT : ti.until != null ? T(ti.until) - 0.06 : nxt ? (nxt.atT != null ? nxt.atT : T(nxt.at)) - 0.08 : s.end + WHIP;
       const e = el("div", "title " + (ti.style || ""), s.layer);
       Object.assign(e.style, { top: (ti.y ?? 520) + "px", fontSize: (ti.size || 300) + "px" });
       const letters = [...ti.text].map((ch) => el("span", "", e, ch === " " ? "&nbsp;" : ch));
@@ -639,11 +641,11 @@
   function buildStamp(s, fx) {
     const st = el("div", "stamp", s.layer, fx.text);
     Object.assign(st.style, { left: fx.x + "px", top: fx.y + "px" });
-    const t0 = T(fx.at);
+    const t0 = T(fx.at), t1 = fx.until != null ? T(fx.until) - 0.05 : 1e9;
     ev(t0, "hit"); ev(t0, "slam"); ev(t0 + 0.05, "thunder");
     s.updaters.push((t) => {
       const q = (t - t0) / 0.18;
-      st.style.opacity = q <= 0 ? 0 : 1;
+      st.style.opacity = q <= 0 || t >= t1 ? 0 : 1;
       st.style.transform = `translate(-50%,-50%) rotate(-9deg) scale(${lerp(3, 1, eo(q)).toFixed(3)})`;
     });
   }
