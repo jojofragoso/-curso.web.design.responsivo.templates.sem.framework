@@ -27,6 +27,7 @@ if (args.includes("--needs")) {          // passo seco: lista os quadros da font
   await probe.waitForFunction(() => window.renderAt);
   const needs = await probe.evaluate(async (d) => { for (let f = 0; f < d * 30; f++) await window.renderAt(f / 30); return window.getNeeds(); }, dur);
   fs.writeFileSync("build/needs.json", JSON.stringify(needs));
+  fs.writeFileSync("build/bokeh.json", JSON.stringify(await probe.evaluate(() => window.getBokeh())));
   console.log(`quadros da fonte necessários: ${needs.length}`);
   await browser.close(); process.exit(0);
 }

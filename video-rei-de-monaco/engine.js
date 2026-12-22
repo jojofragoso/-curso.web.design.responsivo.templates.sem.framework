@@ -132,7 +132,7 @@
   }
 
   // ------------------------------------------------------------- filmagem
-  const NEED = new Set();               // quadros da fonte pedidos (para extrair só o necessário)
+  const NEED = new Set(), BOKEH = {};               // quadros da fonte pedidos (para extrair só o necessário)
   const DRY = /dry/.test(location.search);
   const TRACKS = window.TRACKS || {};
   const pending = [];
@@ -195,6 +195,7 @@
     const box = el("div", "full", s.layer);
     const rig = makeRig(box);
     const wbg = el("img", "wbg", rig), wfg = el("img", "wfg", rig);
+    const wsh = el("img", "wfg bk", rig); wsh.decoding = "sync";
     const img = el("img", "", rig); img.decoding = "sync"; wbg.decoding = wfg.decoding = "sync";
     el("div", "shade" + (v.dim ? " dim" : ""), box);
     const flash = el("div", "flash", box);
@@ -205,7 +206,7 @@
       cutImg = el("img", "", cutRig); cutImg.decoding = "sync";
     }
     const mkseg = (c, t, cut) => ({ t, src: c.src || 0, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, mode: c.photo ? "photo" : (c.track || "x"),
-      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut, flash: c.flash, gray: c.gray ?? (c.photo && c !== v ? false : v.gray), wcx: c.wcx ?? (c.src != null || c.photo ? c.wcx : v.wcx) });
+      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut, flash: c.flash, gray: c.gray ?? (c.photo && c !== v ? false : v.gray), bokeh: c.bokeh ?? (c === v ? v.bokeh : null), wcx: c.wcx ?? (c.src != null || c.photo ? c.wcx : v.wcx) });
     const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, c.atT != null ? c.atT : T(c.at) - 0.04, true)));
     segs.forEach((g) => g.cut && ev(g.t, g.flash ? "flash" : "cut"));
     const tFz = v.freeze != null ? T(v.freeze) : null;
@@ -232,7 +233,9 @@
         const wx = TRACKS && TRACKS["wx_" + key], lim = (g.ww - 1080) / 2 + 60;
         const wc = g.wcx != null ? g.wcx : wx;
         const sh = wc != null ? Math.max(-lim, Math.min(lim, (0.5 - wc) * g.ww)) : 0;
-        wfg.style.marginLeft = (-g.ww / 2 + sh).toFixed(1) + "px"; }
+        wfg.style.marginLeft = (-g.ww / 2 + sh).toFixed(1) + "px";
+        if (g.bokeh != null) { BOKEH[key] = g.bokeh; setImg(wsh, src_); wsh.style.width = wfg.style.width; wsh.style.marginLeft = wfg.style.marginLeft;
+          const mk = `url(assets/masks/b_${key}.png)`; if (wsh.dataset.mk !== mk) { wsh.dataset.mk = mk; wsh.style.webkitMaskImage = mk; wsh.style.webkitMaskSize = "100% 100%"; } } }
       else setImg(img, src_);
       if (g.photo) {                                   // foto: centra o rosto/objeto
         const P = PHOTOS[g.photo] || { w: 1, h: 1, box: null }, b = P.box || [0.3, 0.2, 0.7, 0.8];
@@ -249,8 +252,10 @@
       const blur = (1 - eo(pull)) * 8 + (v.dim ? 5 : 0);
       const tr = `scale(${sc.toFixed(4)})`;
       rig.style.transform = tr;
-      wfg.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (g.gray ? "grayscale(1) contrast(1.15)" : "") || "none";
-      wbg.style.opacity = 1; if (g.gray) wbg.style.filter = "blur(34px) brightness(.55) grayscale(1)"; else wbg.style.filter = "";
+      const bk = wide && g.bokeh != null; wsh.style.display = bk ? "block" : "none";
+      wfg.style.filter = ((blur > 0.05 || bk) ? `blur(${(blur + (bk ? 7 : 0)).toFixed(1)}px) ` : "") + (bk ? "brightness(.8) " : "") + (g.gray ? "grayscale(1) contrast(1.15)" : "") || "none";
+      if (bk) wsh.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (g.gray ? "grayscale(1) contrast(1.15)" : "") || "none";
+      wbg.style.opacity = 1; if (g.gray) wbg.style.filter = "blur(18px) brightness(.72) grayscale(1)"; else wbg.style.filter = "";
       img.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (g.gray ? "grayscale(1) contrast(1.15) " : "") + (fz ? `grayscale(${fz.toFixed(2)}) brightness(${(1 - 0.45 * fz).toFixed(2)}) contrast(1.15)` : "");
       if (cutImg) {
         const hasMask = g.photo ? true : g.mode !== "x" && g.mode !== "w" && (DRY || TRACKS[key]);
@@ -454,7 +459,8 @@
       hud.querySelector(".tl").innerHTML = `${hd[0]}<br><span>${hd[1]}</span>`; hud.querySelector(".br").innerHTML = `<span class="tc">00:00:00</span><br>${hd[2]}`; }
     const dark = !!(scenes[k] && (scenes[k].d.poster || (scenes[k].d.board && scenes[k].d.board.bg == null)));
     hud.classList.toggle("dark", dark); subsBox.classList.toggle("dark", dark);
-    subsBox.classList.toggle("low", !!(scenes[k] && scenes[k].d.board && t < scenes[k].end - 0.8));
+    subsBox.classList.toggle("low", !!(scenes[k] && ((scenes[k].d.board && t < scenes[k].end - 0.8) || scenes[k].d.subs === "low")));
+    subsBox.classList.toggle("high", !!(scenes[k] && scenes[k].d.poster));
     const f = Math.floor(t * 30) % 30, sec = Math.floor(t);
     hud.querySelector(".tc").textContent = `00:${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
   }
@@ -848,6 +854,29 @@
     });
   }
 
+  // quadrado de câmera seguindo o rosto (cantos vermelhos + moldura fina); keys: [{ atT|at, x, y }]
+  function buildFacebox(s, fx) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "hand"); svg.setAttribute("viewBox", "0 0 1080 1920"); s.layer.appendChild(svg);
+    const g = document.createElementNS(NS, "g"); svg.appendChild(g);
+    const w = fx.w || 230, h = fx.h || 270, c = Math.min(w, h) * 0.24, col = fx.color || "#ff2a1f";
+    const rect = document.createElementNS(NS, "rect"); Object.entries({ x: -w / 2, y: -h / 2, width: w, height: h, fill: "none", stroke: "rgba(255,255,255,.55)", "stroke-width": 2 }).forEach(([k, v]) => rect.setAttribute(k, v)); g.appendChild(rect);
+    const d = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${sx * w / 2} ${sy * h / 2 - sy * c} L${sx * w / 2} ${sy * h / 2} L${sx * w / 2 - sx * c} ${sy * h / 2}`).join(" ");
+    const cor = document.createElementNS(NS, "path"); Object.entries({ d, fill: "none", stroke: col, "stroke-width": 9, "stroke-linecap": "square" }).forEach(([k, v]) => cor.setAttribute(k, v)); g.appendChild(cor);
+    const keys = fx.keys.map((k) => ({ t: k.atT != null ? k.atT : T(k.at), x: k.x, y: k.y }));
+    const t0 = fx.atT != null ? fx.atT : T(fx.at), t1 = fx.untilT != null ? fx.untilT : fx.until != null ? T(fx.until) : s.end;
+    ev(t0, "draw");
+    s.updaters.push((t) => {
+      const on = t >= t0 && t < t1; svg.style.display = on ? "block" : "none"; if (!on) return;
+      let a = keys[0], b = keys[keys.length - 1];
+      for (let i = 0; i + 1 < keys.length; i++) if (t >= keys[i].t && t <= keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; }
+      const q = b.t > a.t ? eio(clamp((t - a.t) / (b.t - a.t))) : 0;
+      const x = lerp(a.x, b.x, q), y = lerp(a.y, b.y, q), e = eo(clamp((t - t0) / 0.35)), out = clamp((t1 - t) / 0.2);
+      g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lerp(1.35, 1, e).toFixed(3)})`);
+      svg.style.opacity = (e * out).toFixed(3);
+    });
+  }
+
   // recorte do piloto entrando sobre a filmagem (círculo vermelho, palavra gigante correndo atrás)
   function buildCutin(s, fx) {
     const P = PHOTOS[fx.photo] || { w: 1, h: 1, box: [0.3, 0.2, 0.7, 0.9] }, b = P.box || [0.3, 0.2, 0.7, 0.9];
@@ -1002,7 +1031,7 @@
       ups.forEach((u) => u(t));
     });
   }
-  const BUILD = { cutin: buildCutin, streaks: buildStreaks, cards: buildCards, split: buildSplit, hook: buildHook, circle: buildCircle, reticle: buildReticle, chip: buildChip, counter: buildCounter, year: buildYear, ring: buildRing, stamp: buildStamp,
+  const BUILD = { cutin: buildCutin, streaks: buildStreaks, cards: buildCards, split: buildSplit, hook: buildHook, circle: buildCircle, facebox: buildFacebox, reticle: buildReticle, chip: buildChip, counter: buildCounter, year: buildYear, ring: buildRing, stamp: buildStamp,
                   lower: buildLower, track: buildTrack, map: buildMap };
   scenes.forEach((s) => {
     const en = s.d.enter;
@@ -1089,6 +1118,7 @@
   };
   window.getEvents = () => events;
   window.getNeeds = () => [...NEED];
+  window.getBokeh = () => BOKEH;
   window.DURATION = DUR;
   window.ENGINE_ERRORS = errors;
   if (errors.length) console.error(errors.join("\n"));

@@ -151,26 +151,49 @@ MUSIC = {
     "jump": (23, 26.0),            # na palavra 23 (a corrida na chuva) a música pula para 26 s da faixa (entra a batida)
     "drop": [(113, 121)],          # "...quem tinham acabado de ignorar": a música some; volta com tudo em "Mônaco"
     "swell": [(197, 206), (282, 296)],   # "o domínio" e "o mundo inteiro nunca mais esquecer"
-    "gain": 0.55, "duck": 0.62,
+    "gain": 1.15, "duck": 0.45,
 }
 
 
-def music_bed(n, sp, mk):
+BEAT0, BEAT = 26.285, 60 / 107.95        # grade de batidas da faixa (medida na própria música)
+PUMP = {"cut", "whip", "whoosh", "open", "hit", "flash", "swish"}
+
+
+def music_bed(n, sp, mk, events):
+    """Trilha que conversa com os efeitos: as batidas caem nos cortes, a música 'respira' em cada whoosh/impacto,
+    some antes da virada e volta numa batida."""
     f = HERE / MUSIC["file"]
     if not f.exists(): return np.zeros(n)
     W = json.loads((HERE / "timing.json").read_text())["words"]
     Tw = lambda i: W[min(i, len(W) - 1)]["s"]
-    # tom 1 semitom abaixo (mesmo andamento) + ambiência: mais cinematográfico
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af",
-                          "asetrate=48000*0.9439,aresample=48000,atempo=1.0595,aecho=0.8:0.6:70|140:0.22|0.12",
+                          "asetrate=48000*0.9439,aresample=48000,atempo=1.0595,aecho=0.8:0.6:70|140:0.18|0.1",
                           "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     y = np.frombuffer(raw, np.float32).astype(np.float64)
     y = y / (np.sqrt((y[int(40 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.09
-    tj = Tw(MUSIC["jump"][0]) - 0.05; ij = int(tj * SR); src2 = int(MUSIC["jump"][1] * SR)
+    cuts = np.array(sorted(e["t"] for e in events if e["k"] in ("cut", "whip", "open", "flash")))
+
+    def best_src(t0, t1, lo):
+        """offset da faixa (a partir de 'lo', numa batida) que faz mais batidas caírem nos cortes de [t0, t1)"""
+        cs = cuts[(cuts >= t0) & (cuts < t1)]; best = (-1, lo)
+        for d in np.linspace(0, BEAT, 48, endpoint=False):
+            src = lo + d
+            ph = ((cs - t0 + src - BEAT0) / BEAT) % 1; dist = np.minimum(ph, 1 - ph) * BEAT
+            sc = np.exp(-(dist / 0.045) ** 2).sum() + 0.8 * (d < 0.02 or d > BEAT - 0.02)   # leve preferência: batida no próprio corte
+            if sc > best[0]: best = (sc, src)
+        return best[1]
+
+    tj = Tw(MUSIC["jump"][0]) - 0.05; tr = Tw(MUSIC["drop"][0][1]) - 0.05
     m = np.zeros(n)
-    a = y[:ij]; m[:len(a)] = a
-    b = y[src2:src2 + (n - ij)]; m[ij:ij + len(b)] = b
-    x = int(0.03 * SR); m[ij:ij + x] *= np.linspace(0, 1, x)           # emenda sem clique (o impacto cobre)
+    a = y[:int(tj * SR)]; m[:len(a)] = a
+    for (t0, t1, lo) in [(tj, tr, BEAT0), (tr, n / SR, BEAT0 + 16 * 4 * BEAT)]:
+        src = best_src(t0, t1, lo); i0, i1 = int(t0 * SR), min(n, int(t1 * SR) + int(0.05 * SR))
+        b = y[int(src * SR):int(src * SR) + (i1 - i0)]; seg = np.zeros(i1 - i0); seg[:len(b)] = b
+        x = int(0.03 * SR); seg[:x] *= np.linspace(0, 1, x)
+        if t0 == tj: m[i0:i0 + len(seg)] = m[i0:i0 + len(seg)] * 0 + seg
+        else:
+            xf = int(0.05 * SR); seg[:xf] *= np.linspace(0, 1, xf); m[i0:i0 + xf] *= np.linspace(1, 0, xf); m[i0:i1] = np.r_[m[i0:i0 + xf], np.zeros(i1 - i0 - xf)] + seg
+        print(f"música: trecho {t0:.1f}-{t1:.1f}s começa em {src:.2f}s da faixa")
     g = np.ones(n)
     for (w0, w1) in MUSIC["drop"]:
         i0, i1 = int((Tw(w0)) * SR), int((Tw(w1) - 0.2) * SR)
@@ -178,10 +201,16 @@ def music_bed(n, sp, mk):
     for (w0, w1) in MUSIC["swell"]:
         i0, i1 = int((Tw(w0) - 0.3) * SR), int(Tw(w1) * SR)
         g[i0:i1] *= 1 + 0.45 * np.sin(np.linspace(0, np.pi, i1 - i0)) ** 0.5
+    # respiração (sidechain): a música abaixa um pouco em cada whoosh/impacto e volta em 0,35 s — o efeito "entra" nela
+    pump = np.ones(n); rel = int(0.35 * SR); env = 1 - 0.38 * np.exp(-np.arange(rel) / (0.12 * SR))
+    for e in events:
+        if e["k"] in PUMP:
+            i = int((e["t"] + 0.02) * SR); j = min(n, i + rel)
+            if 0 <= i < n: pump[i:j] = np.minimum(pump[i:j], env[: j - i])
     lp = sosfilt(butter(4, 600, "lowpass", fs=SR, output="sos"), m) * 1.5
     m = m * (1 - mk) + lp * mk * 0.8
     fin = np.ones(n); k = int((n / SR - 3.5) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
-    return m * g * fin * MUSIC["gain"] * (1 - MUSIC["duck"] * sp)
+    return m * g * pump * fin * MUSIC["gain"] * (1 - MUSIC["duck"] * sp)
 
 
 def main():
@@ -214,7 +243,7 @@ def main():
     # fim: a filmagem some na tela escura
     fade = np.ones(n); k = int((dur - 3.2) * SR)
     if 0 < k < n: fade[k:] = np.linspace(1, 0.15, n - k)
-    mus = music_bed(n, sp, mk)
+    mus = music_bed(n, sp, mk, ev)
     mix = voice + bed_fx * fade * 0.75 + mus
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     out = HERE / "build/audio.wav"

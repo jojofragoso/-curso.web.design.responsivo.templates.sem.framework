@@ -75,6 +75,21 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
   Também: recorte entrando sobre a filmagem (`cutin`), linhas de velocidade (`streaks`), fotos voando em cartões,
   tela dividida antes × depois (`split`), faixa vermelha revelando a cena (`band`), palavras que deslizam devagar.
 - **Transição de retrovisor/reflexo: recusada** ("aquele retrovisor também não").
+- **Recusados também:** mural de papel branco com vídeo pequeno no lugar de cena que podia ser tela cheia (o pódio com
+  príncipe e princesa fica em tela cheia com o nome embaixo); linhas de velocidade (`streaks`, "película"); o círculo
+  vermelho rabiscado à mão. No lugar do círculo: **quadrado de câmera seguindo o rosto** (`facebox`, cantos vermelhos).
+- **Aprovados:** recorte do Senna de capacete sobre círculo vermelho com "AYRTON SENNA" embaixo; "elite / tentando a
+  sorte"; "invisível"; "1988 / +1,427s / uma eternidade"; legenda em cima da cabeça nos pôsteres (nunca no rosto).
+- **Desfoque das bordas:** tem de existir, mas leve (blur 18 px, brilho .72), não escuro demais.
+- **Modo cinema** (fundo desfocado, Senna nítido, como a câmera do iPhone) em alguns planos em que ele é o centro:
+  `bokeh: <x do Senna na fonte>` no vídeo; máscaras com `python3 tools/bokeh.py` depois de `render.mjs --needs`.
+  Confira o quadro: se o detector não achar a pessoa (plano tremido), tudo fica borrado; tire o `bokeh` desse plano.
+- **Música dá ritmo:** volume alto o bastante para ser ouvida o tempo todo (ducking ~45%), batidas alinhadas aos
+  cortes e a música "respira" em cada whoosh/impacto (sidechain) — os dois se ligam.
+- **Nitidez:** entregue em 4K (2160x3840, lanczos + unsharp leve + hqdn3d) e lembre o usuário de ligar
+  "upload em alta qualidade" no TikTok. Não prometa detalhe que a filmagem antiga não tem.
+- **Animar foto com IA (braço mexendo): não.** Use imagem real: quadro da filmagem congelado e recortado que volta a
+  ser vídeo.
 
 ### Proibido (o usuário recusou)
 

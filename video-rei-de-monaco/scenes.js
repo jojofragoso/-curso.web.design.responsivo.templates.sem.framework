@@ -9,21 +9,21 @@ window.SCENES = [
   { w: 0, open: true,
     video: W(12.6, { ww: 1500, wcx: 0.6, z0: 1.0, z1: 1.04, nopull: true }),
     fx: [{ type: "hook", lines: ["Eles ignoraram", "esse garoto"], y: 1190, until: 5 },
-         { type: "circle", atT: 0.2, untilT: 1.1, x: 720, y: 760, rx: 125, ry: 160, sw: 10 }] },
+         { type: "facebox", atT: 0.15, untilT: 1.6, w: 220, h: 260, keys: [{ atT: 0.1, x: 717, y: 705 }, { atT: 0.5, x: 714, y: 735 }, { atT: 0.9, x: 729, y: 722 }, { atT: 1.6, x: 735, y: 720 }] }] },
 
   // 1 — Mônaco, 1984
   { w: 5, muffle: true, video: W(8.4, { z0: 1.05, z1: 1.0 }),
     titles: [{ at: 6, text: "1984", size: 420, y: 1180, style: "red" }] },
 
   // 2 — o garoto de boné azul
-  { w: 7, muffle: true, video: W(10.4, { wcx: 0.62, z0: 1.05, z1: 1.0,
-      cuts: [W(43.2, { at: 15, wcx: 0.45 }), W(10.0, { at: 18 })] }), em: [16, 18] },
+  { w: 7, muffle: true, video: W(10.4, { wcx: 0.62, bokeh: 0.75, z0: 1.05, z1: 1.0,
+      cuts: [W(43.2, { at: 15, wcx: 0.45 }), W(10.0, { at: 18, bokeh: 0.75 })] }), em: [16, 18] },
 
   // 3 — a corrida na chuva (faixa vermelha revela; linhas de velocidade)
   { w: 23, open: true, enter: { type: "band" }, video: W(126.2, { z0: 1.05, z1: 1.0,
       cuts: [W(132.0, { at: 29, speed: 0.8 }), W(214.2, { at: 32 }), W(224.0, { at: 37 }), W(476.0, { at: 42, speed: 0.9 })] }),
     em: [26, 29, 39, 40],
-    fx: [{ type: "streaks", at: 24, until: 38 },
+    fx: [
          { type: "year", at: 39, end: 45, from: 13, to: 2, prefix: "P", label: "POSIÇÃO", x: 540, y: 1330 }],
     titles: [{ at: 26, text: "temporal", size: 260, y: 1180, style: "outline", until: 32 }] },
 
@@ -31,28 +31,29 @@ window.SCENES = [
   { w: 46, video: W(186.4, { z0: 1.05, z1: 1.0,
       cuts: [W(164.0, { at: 50 }), W(486.0, { at: 53 }), W(106.0, { at: 58, speed: 0.8 })] }),
     em: [48, 57],
-    fx: [{ type: "streaks", at: 46, until: 53, n: 12 },
+    fx: [
          { type: "lower", at: 48, until: 52, name: "Alain Prost", role: "McLaren · líder da corrida", y: 1180 }] },
 
-  // 5–6 — MURAL do pódio sobre a filmagem do pódio: o príncipe, a princesa, o estreante (recorte + nome); mergulha no troféu
-  { w: 63, muffle: true, board: {
+  // 5 — o príncipe sorria para o francês; a princesa (filmagem em tela cheia, nomes embaixo)
+  { w: 63, muffle: true, subs: "low", video: W(9.2, { wcx: 0.36, z0: 1.05, z1: 1.0,
+      cuts: [W(12.4, { at: 72, wcx: 0.47 })] }),
+    em: [66, 67, 73, 74],
+    fx: [{ type: "lower", at: 66, until: 72, name: "Príncipe Rainier III", role: "Soberano de Mônaco", y: 1180 },
+         { type: "lower", at: 73, until: 80, name: "Princesa Stéphanie", role: "Filha do príncipe", y: 1180 },
+         { type: "facebox", at: 75, w: 170, h: 210, keys: [{ at: 75, x: 625, y: 880 }] }] },
+
+  // 6 — o estreante: recorte do capacete de 1984 sobre círculo vermelho, nome embaixo; mergulha no troféu
+  { w: 80, muffle: true, board: {
     items: [
-      { id: "rai", type: "video", src: 9.2, x: 800, y: 900, w: 900, at: 63 },
-      { type: "label", text: "Príncipe Rainier III", x: 800, y: 1220, at: 66 },
-      { type: "text", text: "sorria para o francês", size: 90, x: 800, y: 1380, at: 69 },
-      { type: "line", from: [1280, 1000], to: [1750, 1580], bend: 160, at: 72 },
-      { id: "ste", type: "video", src: 12.4, x: 2150, y: 1750, w: 820, at: 72 },
-      { type: "label", text: "Princesa Stéphanie", x: 2150, y: 2050, at: 73 },
       { type: "cut", photo: "capacete_1984", x: 1250, y: 2950, r: 380, h: 1250, at: 80 },
       { type: "text", text: "AYRTON SENNA", size: 150, x: 1250, y: 3480, at: 82 },
       { type: "label", text: "Estreante · Toleman · 24 anos", x: 1250, y: 3620, at: 84 },
       { id: "tro", type: "video", src: 15.0, x: 1900, y: 4300, w: 900, at: 84 } ],
-    cam: [ { at: 63, x: 800, y: 950, z: 0.9 }, { at: 70, x: 1450, y: 1350, z: 0.75 }, { at: 73, x: 2150, y: 1800, z: 0.9 },
-           { at: 80, x: 1250, y: 2900, z: 0.8 }, { at: 85, item: "tro" } ] } },
+    cam: [ { at: 80, x: 1250, y: 2900, z: 0.8 }, { at: 85, item: "tro" } ] } },
 
   // 7 — o troféu, a cabeça baixa
-  { w: 86, muffle: true, video: W(15.0, { cont: true, z0: 1.0, z1: 1.05,
-      cuts: [W(16.8, { at: 94, speed: 0.8, gray: true }), W(18.4, { at: 98, speed: 0.7, wcx: 0.46, gray: true })] }), em: [93, 96],
+  { w: 86, muffle: true, video: W(15.0, { cont: true, bokeh: 0.6, z0: 1.0, z1: 1.05,
+      cuts: [W(16.8, { at: 94, speed: 0.8, gray: true }), W(18.4, { at: 98, speed: 0.7, wcx: 0.46, gray: true, bokeh: 0.55 })] }), em: [93, 96],
     fx: [{ type: "lower", at: 86, until: 93, name: "Ayrton Senna", role: "Estreante · Toleman · 24 anos", y: 1180 }],
     titles: [{ at: 93, text: "invisível", size: 260, y: 1180, style: "outline" }] },
 
@@ -73,7 +74,7 @@ window.SCENES = [
   { w: 133, video: W(328.0, { z0: 1.05, z1: 1.0, freeze: 147,
       cuts: [W(304.2, { at: 135 }), W(248.4, { at: 137 }), W(262.0, { at: 140 }), W(510.4, { at: 145, speed: 0.8 })] }),
     em: [137, 147],
-    fx: [{ type: "streaks", at: 133, until: 145 }] },
+    fx: [] },
 
   // 12 — coisas que ninguém conseguia explicar (tela cheia)
   { w: 148, video: W(272.0, { z0: 1.05, z1: 1.0, cuts: [W(276.0, { at: 155 })] }),
@@ -136,7 +137,7 @@ window.SCENES = [
     titles: [{ at: 250, text: "taça", size: 420, y: 1180, style: "red" }] },
 
   // 20 — pôster: impossível falar de Mônaco sem Senna
-  { w: 254, poster: { photo: "retrato_podio", r: 380, cy: 1000, h: 1550 },
+  { w: 254, poster: { photo: "retrato_podio", r: 360, cy: 1050, h: 1300 },
     em: [259, 263],
     titles: [{ at: 256, text: "impossível", size: 230, y: 1150 }, { at: 259, text: "mônaco", size: 330, y: 1120 }, { at: 263, text: "senna", size: 420, y: 1100, style: "red" }] },
 
@@ -144,11 +145,11 @@ window.SCENES = [
   { w: 265, enter: { type: "band" }, video: { file: "costas", src: 0.5, speed: 1, track: "w", ww: 1750, z0: 1.04, z1: 1.0,
       cuts: [W(322.0, { at: 267 }), W(330.0, { at: 269 }), { at: 273, file: "costas", src: 9.0, speed: 1, track: "w", ww: 1750 }] },
     em: [266, 268, 270, 275],
-    fx: [{ type: "streaks", at: 265, until: 277 }],
+    fx: [],
     titles: [{ at: 275, text: "o nome dele", size: 200, y: 1180, style: "red" }] },
 
   // 22 — eles o ignoraram uma vez (abafa de novo, flashback do pódio)
-  { w: 277, muffle: true, video: W(13.0, { speed: 0.7, z0: 1.0, z1: 1.05, gray: true }) },
+  { w: 277, muffle: true, video: W(13.0, { speed: 0.7, z0: 1.0, z1: 1.05, gray: true, bokeh: 0.78 }) },
 
   // 23 — ele fez o mundo inteiro nunca mais esquecer
   { w: 282, open: true, video: W(345.0, { z0: 1.05, z1: 1.0, cuts: [W(414.4, { at: 287, speed: 0.8, flash: true })] }),
@@ -156,7 +157,7 @@ window.SCENES = [
     titles: [{ at: 287, text: "nunca mais", size: 250, y: 1180, style: "red" }] },
 
   // 24 — pôster final: o Rei de Mônaco
-  { w: 290, poster: { photo: "trofeu_monaco_sorriso", r: 380, cy: 1000, h: 1600 },
+  { w: 290, poster: { photo: "trofeu_monaco_sorriso", r: 360, cy: 1050, h: 1350 },
     em: [290, 293],
     titles: [{ at: 290, text: "senna", size: 420, y: 1100 }, { at: 293, text: "rei", size: 560, y: 1050, style: "red" }] },
 
