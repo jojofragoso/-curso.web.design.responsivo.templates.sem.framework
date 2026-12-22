@@ -34,6 +34,13 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
   Alterne: **pôster editorial com recorte → corte seco para filmagem em tela cheia**, com gráficos por cima.
 - **Pôster editorial** (referência que o usuário mandou): fundo papel claro, **círculo vermelho**, piloto **recortado sem
   fundo** (com contorno branco fino), **palavras gigantes atrás do piloto**, micro-textos, anéis tracejados, linhas finas.
+- **Com e sem fundo:** use fotos inteiras (com fundo) e também o piloto **recortado sem fundo** nas transições e pôsteres.
+  **O recorte tem de ficar perfeito, sem borda** (o usuário reparou em bordas estranhas): use modelo de recorte fino
+  (BiRefNet/IS-Net via `rembg`), não a máscara do YOLO; ajuste a borda (erodir 1–2 px, suavizar 1 px, tirar a cor do fundo
+  que vaza na borda) e **confira cada recorte ampliado 2x sobre fundo vermelho e sobre fundo branco** antes de usar.
+  Cabelo, boné e troféu são os pontos que mais falham. Se não ficar limpo, use a foto com fundo.
+- **Vários estilos por vídeo:** escolha um estilo-base e 2–3 de apoio conforme o tema (`estilos-aprendidos.md`,
+  "Como escolher o estilo").
 - **Palavras gigantes atrás do sujeito** também nas cenas de filmagem (camada recortada com a máscara YOLO por cima).
 - **Cor permitida** (não precisa ser preto e branco): grade leve `contrast 1.07, saturation 0.92`. Vermelho `#e3261b` / `#ff2a1f`
   para destaques.

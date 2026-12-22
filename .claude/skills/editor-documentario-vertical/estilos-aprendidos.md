@@ -64,3 +64,38 @@ Referências: Thomas Edison ("a genius wasn't at first"), "Progress is quiet", "
 - **Fusão com escala**: as duas imagens se sobrepõem por 8–12 quadros, a de baixo crescendo e a de cima sumindo; casar
   formas parecidas (carro → carro, rosto → rosto) para parecer que uma completa a outra.
 - Som: whoosh ou riser na entrada e impacto quando a nova imagem ocupa a tela; o motor da cena nova já entra junto.
+
+## 7. Objeto em estúdio com planta técnica (Bohdan Dubovyi, "this is the iPhone")
+- Fundo **grafite escuro com vinheta**, objeto real recortado no centro visto de cima, sombra suave embaixo.
+- **Linhas de planta técnica**: réguas, cotas, mira circular, marcas de medida que se desenham em volta do objeto.
+- **Terminal digitando** texto monoespaçado com cursor piscando (">> long enough to become it"), com som de teclado.
+- Palavras empilhadas ao lado do objeto, uma por linha; o objeto **troca de versão** no mesmo lugar (evolução).
+- No Senna: evolução dos carros e capacetes (Toleman 84 → Lotus 87 → McLaren 88/93) com cotas e ano em cada um.
+
+## 8. Tipografia com objetos reais (Aslan.mov, "You're making 1 million dollar")
+- Fundo **cinza claro** liso, **objetos reais com sombra** entrando pelos cantos (notas, lanterna), **sombra de folhas**
+  projetada, linhas finas diagonais de construção cruzando a tela.
+- Texto sans-serif cinza escuro: linha fina pequena + palavra/número grande ("1 MILLION") que conta ou cresce.
+- No Senna: troféus, capacete e pneus como objetos, com "6 VITÓRIAS" crescendo; luz e sombra suaves.
+
+## 9. Gravura retrô em vinho (EarnEdits, "They didn't invent aging")
+- Fundo **vinho/bordô escuro**, retratos em **gravura P&B de alto contraste (halftone)**, granulado de papel.
+- **Rosto dividido**: metade da pessoa, metade outra imagem (caveira, versão mais velha); **faixa vermelha ondulada**
+  atravessa o rosto e mostra outro rosto dentro dela (imagem dentro da imagem).
+- Linhas pontilhadas vermelhas desenhando sobre o rosto; serifada **reta** grande espalhada ("DECADES 1941", "AND").
+  Pode serifa, mas **nunca itálica**.
+- No Senna: Senna de 84 (estreante) dividido com o Senna de 93 (rei); faixa vermelha revelando o pódio.
+
+## 10. Talking head com texto neon (Hermes, editor de vídeos)
+- Texto **verde neon com brilho**, pesos misturados ("só **existe** porque as pessoas **precisam** de"), números em
+  **fonte de relógio digital** ("às 02:00"), objeto recortado brilhando na frente da pessoa.
+- Rosto em **halftone P&B** dentro de cartão, com a cabeça "abrindo" e ícones saindo (ideia, educação).
+- Cor de destaque única por vídeo (verde, vermelho ou amarelo) aplicada no texto e num overlay leve.
+
+## Como escolher o estilo
+Não use um só estilo por vídeo. Monte cada vídeo com **um estilo-base** e 2–3 estilos de apoio, conforme o tema:
+- história de superação / injustiça → gravura retrô (9) + pôster (1) + fusões (6);
+- técnica, carro, recorde, números → objeto com planta técnica (7) + tipografia com objetos (8);
+- frase, lição, motivação → motion do Pinterest (5) + tipografia com objetos (8);
+- fala de alguém → falas em tela cheia escurecida (SKILL.md) ou talking head neon (10).
+Troque de estilo nas viradas da narração; a mudança de visual ajuda a segurar quem está assistindo.
