@@ -79,7 +79,11 @@ Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na 
   riser, low rise, inertia ramp, glass shine, camera flash, camera charge, glitch, thunder).
 - Mapa: whoosh/whip nos cortes, catraca nos contadores, riser antes do pôster, glass shine quando o recorte entra,
   camera charge + flash no congelamento, thunder baixo no carimbo, digitação no texto da tela final.
-- Efeitos **bem abaixo da voz** (ducking ~45% onde há voz). Poucos e onde a imagem mostra a ação.
+- **Muitos efeitos, vídeo dinâmico e impactante** (pedido do usuário no vídeo "Rei de Mônaco"): efeito em todo corte,
+  transições sonoras (whoosh, riser → impacto), sempre abaixo da voz (ducking ~45% onde há voz) e casando com a imagem.
+- **Abuse do áudio original da filmagem** (motor passando, troca de marcha, público): é o diferencial. Corte o som junto
+  com a imagem, faça o motor "puxar" a transição (sobe antes do corte, corta seco na cena nova) e deixe o motor
+  aparecer forte nas pausas da narração.
 - **O vídeo não pode ficar mudo por baixo da voz.** Use o **som original do material** que o usuário mandar
   (motor do carro passando, público, box), **sincronizado com a imagem**: só enquanto aquela filmagem está na tela,
   baixo sob a voz, subindo um pouco nas pausas e nos cortes, com fade curto entre cenas. Não é um ronco fixo em loop
