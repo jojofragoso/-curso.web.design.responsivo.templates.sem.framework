@@ -1,0 +1,16 @@
+build/
+assets/frames/
+footage.js
+__pycache__/
+assets/filmagem.mp4
+assets/narracao.mp3
+assets/sfx/
+*.mp4
+*.mov
+assets/fotos/
+assets/masks/
+tracks.js
+*.wav
+*.mp4
+photos.js
+capa_*.jpg
