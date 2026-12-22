@@ -22,11 +22,45 @@ Cada vez que o usuário mandar um vídeo de estilo ("gostei desse estilo, usa no
 - A referência usava destaque em itálico com serifa: **não usar** (o usuário proibiu itálico).
 - No motor: `renderSubs` em `engine.js`, CSS `.subs` v5/v6 em `index.html`.
 
-## 3. Vídeos de "sound effects breakdown" (6 vídeos + aura.fx)
+## 3. Vídeos de "sound effects breakdown" (10 vídeos, banco de 126 sons)
 - Sons reais gravados em vez de sintetizados; um som para cada ação visível (whoosh no corte, catraca no contador,
   shutter/flash no congelamento, riser antes da revelação, thunder no impacto).
 - No motor: `sfx_banco.py` (CORTES) → `assets/sfx/`, mapa `MAPA` em `sfx.py`, eventos `ev(t, "nome")` no `engine.js`.
+- Vídeos-fonte (o usuário reenvia quando a máquina é trocada; identifique pelo visual e passe nesta ordem ao `sfx_banco.py`):
+  1 "SOUND EFFECTS BREAKDOWN" fundo azul (click, ratchet, shutter, whoosh) · 2 "Sound effects" grade preta com faixas
+  vermelhas (gear, iphone typing, cinematic whoosh, digital counting) · 3 "sfx edit" fundo creme (phone tap, soft/harsh
+  whoosh, keyboard) · 4 "SOUND EFFECTS" fundo branco com faixa verde (short/hollow/attack/low/quick/blast whoosh) ·
+  5 aura.fx, ondas cinzas em fundo escuro (glass shine, inertia ramp, camera flash, glitch, camera charge, riser, low
+  rise, thunder) · 6 "Efeitos Sonoros Parte-11" cidade ao pôr do sol (paper, digits, film, lens capture, camera shutter,
+  whoosh low/fast, metallic riser, paper crumble) · 7 "SOUND EFFECTS PART-3" (riser, shutter, game menu, good idea,
+  keyboard press, punch, windows error, whoosh, wrong answer, swoosh, fast forward) · 8 "FREE SFX VOL 1" (riser metallic,
+  button scrolling, camera charging, mechanical keyboard, mouse click, latex glove, flash whoosh, lens adjust, digital
+  counting, iphone notification) · 9 "SOUND EFFECTS PART-02" (bloop, message, censor, cash ting, click, rake whoosh,
+  sudden suspense, short whoosh, counting, riser 1/2, heavy object hit, bottle cork, shot light energy, pop) ·
+  10 papel/celular cinza de @edittomm (papel_1..9: UI, zoom, página, destaque).
+- Os WAVs **não vão para o Git** (repositório público e som de terceiros). Guarde em `jojofragoso/videos-materiais`
+  (privado) quando o acesso for liberado; até lá, peça os vídeos de novo e rode `sfx_banco.py`.
 
 ## 4. Primeira referência de motion (estilo "documentário de arquivo" do plugin edit-labs-ai)
 - Câmera sempre se movendo (zoom lento, deriva), whip pan entre cenas, contadores de número, mapa animado.
 - Janela de sistema com cursor clicando: **recusada** pelo usuário.
+
+## 5. Motion graphics do Pinterest (gravação de tela "motion graphics", dez/2026)
+Referências: Thomas Edison ("a genius wasn't at first"), "Progress is quiet", "Great founders don't just build".
+- Fundo de **papel cinza texturizado**, foto **recortada em P&B** no meio, muito espaço vazio em volta.
+- Palavras **grandes entrando uma a uma**, com pesos misturados (fina pequena + grossa enorme), **atrás e na frente** do
+  recorte. O usuário não quer itálico nem cursiva: use só os pesos retos da Poppins/Anton.
+- **Anotações desenhadas à mão**: seta curva e círculo que "se desenham" (traço animado) apontando para a palavra ou rosto.
+- **Foto dentro de foto**: uma moldura pequena com outra imagem aparece dentro da cena e cresce até virar a tela cheia.
+- Objetos reais recortados entrando na cena (ampulheta, papel preso no varal com número 1, 2, 3 contando etapas).
+- Câmera sempre andando devagar (zoom/deriva) e cortes no ritmo da fala.
+
+## 6. Transições de fusão (pedido do usuário, dez/2026)
+"Uma imagem entra dentro da outra, se fundindo, completando a outra."
+- **Zoom através de um detalhe**: dá zoom no visor do capacete, no troféu ou numa janela da foto e a próxima cena já está
+  lá dentro, crescendo até a tela cheia.
+- **Máscara do recorte**: a próxima filmagem aparece dentro da silhueta do piloto (máscara YOLO) e depois se expande.
+- **Moldura que cresce**: cartão com a próxima imagem entra pequeno e vira a tela cheia (como no estilo 5).
+- **Fusão com escala**: as duas imagens se sobrepõem por 8–12 quadros, a de baixo crescendo e a de cima sumindo; casar
+  formas parecidas (carro → carro, rosto → rosto) para parecer que uma completa a outra.
+- Som: whoosh ou riser na entrada e impacto quando a nova imagem ocupa a tela; o motor da cena nova já entra junto.

@@ -43,6 +43,8 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 - **McLaren de costas (abertura):** imagem nítida no centro com **bordas desfocadas** (cópia borrada atrás), **nunca faixas
   pretas** em cima e embaixo. A imagem nítida acompanha o carro (`wx_` nos tracks).
 - **HUD discreto** de arquivo: "MONACO GRAND PRIX / data" no topo, contador de cena, código de barras, timecode.
+- **Transições de fusão** (pedido do usuário): uma imagem entra dentro da outra (zoom pelo visor/troféu, máscara do
+  piloto, moldura que cresce, fusão com escala). Detalhes em `estilos-aprendidos.md` (estilos 5 e 6). Use várias por vídeo.
 - Contadores (ex.: "+50s DE VANTAGEM"), anel de voltas ("VOLTA 67 / DE 78"), mapa do circuito com a curva marcada,
   carimbo "ABANDONO", congelamento com contorno branco na batida.
 - **Falas de pilotos** (citações): vídeo ou foto do piloto em tela cheia, escurecido e levemente desfocado, nome e
