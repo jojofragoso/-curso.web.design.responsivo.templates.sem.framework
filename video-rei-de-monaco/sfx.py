@@ -144,6 +144,46 @@ def muffle_mask(events, n):
     return np.where(mk > 0, np.clip(sm, 0, 1), 0)
 
 
+# ------------------------------------------------------------------ trilha (música que o usuário mandou)
+# Plano por índice de palavra (timing.json): onde a música pula para a parte cheia, onde some (tensão) e onde cresce.
+MUSIC = {
+    "file": "assets/musica/musica.wav",
+    "jump": (23, 26.0),            # na palavra 23 (a corrida na chuva) a música pula para 26 s da faixa (entra a batida)
+    "drop": [(113, 121)],          # "...quem tinham acabado de ignorar": a música some; volta com tudo em "Mônaco"
+    "swell": [(197, 206), (282, 296)],   # "o domínio" e "o mundo inteiro nunca mais esquecer"
+    "gain": 0.55, "duck": 0.62,
+}
+
+
+def music_bed(n, sp, mk):
+    f = HERE / MUSIC["file"]
+    if not f.exists(): return np.zeros(n)
+    W = json.loads((HERE / "timing.json").read_text())["words"]
+    Tw = lambda i: W[min(i, len(W) - 1)]["s"]
+    # tom 1 semitom abaixo (mesmo andamento) + ambiência: mais cinematográfico
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af",
+                          "asetrate=48000*0.9439,aresample=48000,atempo=1.0595,aecho=0.8:0.6:70|140:0.22|0.12",
+                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    y = np.frombuffer(raw, np.float32).astype(np.float64)
+    y = y / (np.sqrt((y[int(40 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.09
+    tj = Tw(MUSIC["jump"][0]) - 0.05; ij = int(tj * SR); src2 = int(MUSIC["jump"][1] * SR)
+    m = np.zeros(n)
+    a = y[:ij]; m[:len(a)] = a
+    b = y[src2:src2 + (n - ij)]; m[ij:ij + len(b)] = b
+    x = int(0.03 * SR); m[ij:ij + x] *= np.linspace(0, 1, x)           # emenda sem clique (o impacto cobre)
+    g = np.ones(n)
+    for (w0, w1) in MUSIC["drop"]:
+        i0, i1 = int((Tw(w0)) * SR), int((Tw(w1) - 0.2) * SR)
+        g[i0:i1] = np.linspace(1, 0.04, i1 - i0) ** 1.5; g[i1:int(Tw(w1) * SR)] = 0.02
+    for (w0, w1) in MUSIC["swell"]:
+        i0, i1 = int((Tw(w0) - 0.3) * SR), int(Tw(w1) * SR)
+        g[i0:i1] *= 1 + 0.45 * np.sin(np.linspace(0, np.pi, i1 - i0)) ** 0.5
+    lp = sosfilt(butter(4, 600, "lowpass", fs=SR, output="sos"), m) * 1.5
+    m = m * (1 - mk) + lp * mk * 0.8
+    fin = np.ones(n); k = int((n / SR - 3.5) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
+    return m * g * fin * MUSIC["gain"] * (1 - MUSIC["duck"] * sp)
+
+
 def main():
     data = json.loads((HERE / "build/events.json").read_text())
     dur = data["duration"]; n = int(SR * dur); ev = data["events"]
@@ -174,7 +214,8 @@ def main():
     # fim: a filmagem some na tela escura
     fade = np.ones(n); k = int((dur - 3.2) * SR)
     if 0 < k < n: fade[k:] = np.linspace(1, 0.15, n - k)
-    mix = voice + bed_fx * fade
+    mus = music_bed(n, sp, mk)
+    mix = voice + bed_fx * fade * 0.75 + mus
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     out = HERE / "build/audio.wav"
     with wave.open(str(out), "wb") as w:

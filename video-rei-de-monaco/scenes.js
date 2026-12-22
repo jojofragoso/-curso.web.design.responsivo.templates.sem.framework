@@ -34,7 +34,7 @@ window.SCENES = [
     fx: [{ type: "streaks", at: 46, until: 53, n: 12 },
          { type: "lower", at: 48, until: 52, name: "Alain Prost", role: "McLaren · líder da corrida", y: 1180 }] },
 
-  // 5–8 — MURAL do pódio: câmera contínua passando pelo príncipe, a princesa, o estreante e a cabeça baixa
+  // 5–6 — MURAL do pódio sobre a filmagem do pódio: o príncipe, a princesa, o estreante (recorte + nome); mergulha no troféu
   { w: 63, muffle: true, board: {
     items: [
       { id: "rai", type: "video", src: 9.2, x: 800, y: 900, w: 900, at: 63 },
@@ -46,19 +46,22 @@ window.SCENES = [
       { type: "cut", photo: "capacete_1984", x: 1250, y: 2950, r: 380, h: 1250, at: 80 },
       { type: "text", text: "AYRTON SENNA", size: 150, x: 1250, y: 3480, at: 82 },
       { type: "label", text: "Estreante · Toleman · 24 anos", x: 1250, y: 3620, at: 84 },
-      { id: "tro", type: "video", src: 15.0, x: 2450, y: 3050, w: 780, at: 86 },
-      { type: "text", text: "invisível", style: "red", size: 150, x: 2450, y: 3420, at: 93 },
-      { type: "line", from: [2300, 3560], to: [1500, 3950], bend: -200, dash: true, at: 94 },
-      { id: "bai", type: "video", src: 16.8, speed: 0.8, gray: true, x: 1100, y: 4250, w: 900, at: 94 },
-      { type: "text", text: "elite", style: "outline", size: 260, x: 2300, y: 4150, at: 101 },
-      { type: "text", text: "sul-americano", style: "red", size: 140, x: 2300, y: 4450, at: 107 },
-      { id: "vis", type: "video", src: 99.2, x: 1700, y: 5100, w: 900, at: 104 } ],
+      { id: "tro", type: "video", src: 15.0, x: 1900, y: 4300, w: 900, at: 84 } ],
     cam: [ { at: 63, x: 800, y: 950, z: 0.9 }, { at: 70, x: 1450, y: 1350, z: 0.75 }, { at: 73, x: 2150, y: 1800, z: 0.9 },
-           { at: 80, x: 1250, y: 2900, z: 0.8 }, { at: 86, x: 2450, y: 3150, z: 0.9 }, { at: 94, x: 1100, y: 4250, z: 0.85 },
-           { at: 101, x: 2300, y: 4250, z: 0.85 }, { at: 110, item: "vis" } ] } },
+           { at: 80, x: 1250, y: 2900, z: 0.8 }, { at: 85, item: "tro" } ] } },
 
-  // 9 — eles não faziam ideia: a câmera mergulhou no vídeo do mural, que vira tela cheia (zoom no visor → portal)
-  { w: 111, muffle: true, video: W(99.2, { cont: true, z0: 1.0, z1: 1.06 }), em: [116, 120] },
+  // 7 — o troféu, a cabeça baixa
+  { w: 86, muffle: true, video: W(15.0, { cont: true, z0: 1.0, z1: 1.05,
+      cuts: [W(16.8, { at: 94, speed: 0.8, gray: true }), W(18.4, { at: 98, speed: 0.7, wcx: 0.46, gray: true })] }), em: [93, 96],
+    fx: [{ type: "lower", at: 86, until: 93, name: "Ayrton Senna", role: "Estreante · Toleman · 24 anos", y: 1180 }],
+    titles: [{ at: 93, text: "invisível", size: 260, y: 1180, style: "outline" }] },
+
+  // 8 — a elite
+  { w: 99, muffle: true, video: W(0.4, { z0: 1.05, z1: 1.0, gray: true }),
+    titles: [{ at: 101, text: "elite", size: 380, y: 1180, style: "outline", until: 105 }, { at: 107, text: "sul-americano", size: 165, y: 1200, style: "red" }] },
+
+  // 9 — eles não faziam ideia (zoom no visor; a próxima cena abre de dentro dele)
+  { w: 111, muffle: true, video: W(99.2, { z0: 1.0, z1: 1.06 }), em: [116, 120] },
 
   // 10 — Mônaco, a pista (portal a partir do visor)
   { w: 121, open: true, enter: { type: "portal", x: 540, y: 960 }, video: W(254.2, { z0: 1.05, z1: 1.0 }),
@@ -72,12 +75,14 @@ window.SCENES = [
     em: [137, 147],
     fx: [{ type: "streaks", at: 133, until: 145 }] },
 
-  // 12–13 — MURAL de 1988: inexplicável, a volta perfeita, o mesmo carro, +1,427 s
-  { w: 148, board: {
+  // 12 — coisas que ninguém conseguia explicar (tela cheia)
+  { w: 148, video: W(272.0, { z0: 1.05, z1: 1.0, cuts: [W(276.0, { at: 155 })] }),
+    em: [153, 159],
+    titles: [{ at: 151, text: "ali", size: 460, y: 1180, until: 155 }, { at: 157, text: "inexplicável", size: 190, y: 1180, style: "red" }] },
+
+  // 13 — MURAL de 1988 sobre a filmagem da MP4/4: a volta perfeita, o mesmo carro, +1,427 s; mergulha nos olhos
+  { w: 160, board: { bg: 249.0, bgSpeed: 0.8,
     items: [
-      { type: "photo", photo: "mp44_monaco88", x: 900, y: 900, w: 1000, h: 640, at: 148 },
-      { type: "text", text: "ninguém conseguia", size: 100, x: 900, y: 1330, at: 153 },
-      { type: "text", text: "explicar", style: "red", size: 200, x: 900, y: 1500, at: 158 },
       { type: "text", text: "1988", style: "outline", size: 420, x: 2330, y: 1100, at: 160 },
       { id: "onb", type: "video", src: 254.6, x: 2300, y: 1950, w: 900, at: 164 },
       { type: "label", text: "Volta de classificação", x: 2300, y: 2260, at: 166 },
@@ -87,19 +92,20 @@ window.SCENES = [
       { type: "text", text: "+1,427s", style: "red", size: 230, x: 2250, y: 3150, at: 175 },
       { type: "label", text: "na frente do Prost", x: 2250, y: 3330, at: 177 },
       { type: "text", text: "uma eternidade", size: 100, x: 2250, y: 3500, at: 181 },
-      { id: "olh", type: "video", src: 436.2, speed: 0.8, x: 1600, y: 4300, w: 900, at: 178 } ],
-    cam: [ { at: 148, x: 900, y: 950, z: 0.9 }, { at: 160, x: 2330, y: 1450, z: 0.8 }, { at: 164, x: 2300, y: 1800, z: 0.85 },
+      { id: "olh", type: "video", src: 428.0, speed: 0.6, x: 1600, y: 4300, w: 900, at: 178 } ],
+    cam: [ { at: 160, x: 2330, y: 1450, z: 0.8 }, { at: 164, x: 2300, y: 1800, z: 0.85 },
            { at: 169, x: 1000, y: 3000, z: 0.9 }, { at: 175, x: 2250, y: 3200, z: 0.9 }, { at: 181, item: "olh" } ] } },
 
   // 14 — outra dimensão: recorte do Senna pensativo entra sobre os olhos no balaclava
-  { w: 182, video: W(436.2, { cont: true, speed: 0.8, z0: 1.0, z1: 1.06, cuts: [W(240.2, { at: 190, speed: 0.7, wcx: 0.45 })] }),
-    fx: [{ type: "cutin", photo: "pensativo_capacete", at: 184, until: 194, side: "left", word: "instinto", r: 340, cy: 1040, h: 1300 }] },
+  { w: 182, video: W(428.0, { cont: true, speed: 0.6, wcx: 0.4, z0: 1.0, z1: 1.06, cuts: [W(240.2, { at: 190, speed: 0.7, wcx: 0.45 })] }),
+    fx: [{ type: "lower", at: 182, until: 184, name: "+1,427s", role: "na frente do Prost · mesmo carro", y: 1180 },
+         { type: "cutin", photo: "pensativo_capacete", at: 184, until: 194, side: "left", word: "instinto", r: 340, cy: 1040, h: 1300 }] },
 
   // 15 — o domínio (a cena nova aparece refletida no visor e cresce)
   { w: 197, video: W(310.4, { z0: 1.05, z1: 1.0 }), em: [201] },
 
   // 16–17 — MURAL das vitórias: as seis taças, cinco seguidas, nem Schumacher, nem Hamilton, ninguém
-  { w: 202, board: {
+  { w: 202, board: { bg: 346.0, bgSpeed: 0.6,
     items: [
       { type: "text", text: "6 vitórias em Mônaco", size: 130, x: 1500, y: 470, at: 202 },
       { type: "photo", photo: "podio1987_rainier", x: 900, y: 950, w: 520, h: 600, atT: 81.6 },
@@ -121,7 +127,7 @@ window.SCENES = [
 
   // 18 — o garoto de cabeça baixa voltou para tomar o principado (tela dividida 1984 x rei)
   { w: 219, video: W(412.4, { cont: true, speed: 0.8, z0: 1.0, z1: 1.04 }),
-    fx: [{ type: "split", at: 222, until: 234, a: { photo: "toleman_acenando84", label: "1984" }, b: { photo: "trofeu_monaco_sorriso", label: "REI" } }] },
+    fx: [{ type: "lower", at: 219, until: 222, name: "6 vitórias em Mônaco", role: "1987 · 1989 – 1993", y: 1180 }, { type: "split", at: 222, until: 234, a: { photo: "toleman_acenando84", label: "1984" }, b: { photo: "trofeu_monaco_sorriso", label: "REI" } }] },
 
   // 19 — o mesmo príncipe teve que entregar a taça
   { w: 234, video: W(9.6, { speed: 0.8, wcx: 0.33, z0: 1.0, z1: 1.05, gray: true,

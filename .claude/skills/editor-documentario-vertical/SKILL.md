@@ -83,7 +83,7 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 - Placar / tabela de classificação ("só não conta Prost").
 - Faixas pretas na filmagem; trechos com legenda queimada (68–91 s da fonte de Mônaco)
   e logos/sobreposições da F1; foto com marca d'água (Getty).
-- Música de fundo e ronco de motor **constante em loop** ("ficou estranho").
+- Ronco de motor **constante em loop** ("ficou estranho"). Música: só quando o usuário mandar a faixa (ver "Trilha").
 - Efeitos sonoros sintetizados ("muito iazão").
 - Imagens falsas realistas de pessoas reais geradas por IA.
 
@@ -124,6 +124,18 @@ Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na 
   da fonte no mesmo tempo (`ffmpeg -ss src -t dur`, `atempo` se `speed` ≠ 1, silêncio em câmera lenta forte) e mixe
   a ~-24 dB sob a voz.
 - Efeitos novos que o usuário mandar: recorte e guarde no banco; use só se couber ("se não precisar, deixa pro outro vídeo").
+
+## Trilha (quando o usuário manda a música)
+
+O usuário dá autonomia total para tratar a música: tom, volume, cortes. Receita usada em `sfx.py` (`MUSIC`):
+- Tom 1 semitom abaixo, mesmo andamento, com ambiência (eco curto): fica mais cinematográfico.
+- Começa na introdução calma, **abafada** (passa-baixa) junto com as cenas `muffle`; **pula para a parte cheia** da
+  faixa num impacto (`jump`), escondendo a emenda.
+- **Some antes da virada** (`drop`: a música cai até quase o silêncio, só a voz) e volta com tudo no corte seguinte.
+- **Cresce** nos momentos de glória (`swell`); fade no final.
+- Fica bem abaixo da voz (ducking ~60%); o som original da filmagem abaixa um pouco para dar espaço.
+- Batimento cardíaco: usar um gravado (biblioteca Epidemic Sound pelo conector Higgsfield) — precisa do site
+  `pdn.epidemicsound.com` liberado no ambiente. Nunca sintetizar.
 
 ## Final do vídeo
 

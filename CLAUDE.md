@@ -36,6 +36,15 @@
 - McLaren de costas (abertura): imagem nítida no meio com bordas desfocadas (modo `w`), nunca faixas pretas.
 - Legenda dinâmica estilo CapCut (referência do usuário): 1–3 palavras, finas em cima, principal enorme e grossa
   embaixo, cada palavra sobe no instante em que é falada; nunca palavra fraca sozinha embaixo; fonte reta.
-- Sem música e sem ronco de motor constante em loop (o usuário achou estranho). Mas o vídeo não pode ficar mudo: use o som original do material (motor passando etc.) sincronizado com a cena na tela, baixo sob a voz.
+- Sem ronco de motor constante em loop (o usuário achou estranho). Música só quando o usuário mandar a faixa (aí com tratamento cinematográfico: abafar, sumir antes da virada, crescer na glória). Mas o vídeo não pode ficar mudo: use o som original do material (motor passando etc.) sincronizado com a cena na tela, baixo sob a voz.
 - Legenda em Poppins (fonte escolhida pelo usuário no CapCut). Final: barra de busca com "Senna Fanpage" (nome da página).
 - Banco de efeitos inclui o vídeo aura.fx (riser, glass shine, camera flash/charge, glitch, thunder).
+
+## Retorno do vídeo "O garoto que Mônaco ignorou"
+- Vídeo limpo: nada nos cantos/bordas (sem moldura, código de barras, timecode, contador). Pouca informação por vez.
+- Sons suaves (nada de soco/pancada). Banco novo "Just Sfx" (`js_*`).
+- Câmera não pode cortar cabeça/carro: modo `w` (imagem inteira no meio, desfoque nas bordas), zoom leve.
+- Recorte sem fundo só de foto com o sujeito inteiro (nada encostando na borda da foto).
+- Motion graphics: mural com câmera contínua que mergulha num vídeo e vira tela cheia (sem corte seco, a informação
+  continua na tela cheia). Tela cheia é a maior parte do vídeo; alguns trechos de papel branco com círculo vermelho.
+- Recusado: transição de retrovisor/reflexo; "relance" de foto que não combina com a frase.

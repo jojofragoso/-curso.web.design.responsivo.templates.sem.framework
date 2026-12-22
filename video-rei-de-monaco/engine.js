@@ -33,7 +33,8 @@
     s.end = k + 1 < scenes.length ? scenes[k + 1].start : DUR;
     const pv = scenes[k - 1];
     if (s.d.video && s.d.video.cont && pv && pv.d.board) { const it = pv.d.board.items.find((i) => i.id === pv.d.board.cam.find((c) => c.item).item);
-      s.d.video.src = it.src + (s.start - pv.start) * (it.speed || 1); s.d.enter = { type: "cont" }; s.d.video.nopull = true; s.d.video.wcx = 0.5; s.d.video.ww = 1750; }
+      const it0 = it.atT != null ? it.atT : T(it.at) - 0.08;
+      s.d.video.src = it.src + Math.max(0, s.start - it0) * (it.speed || 1); s.d.enter = { type: "cont" }; s.d.video.nopull = true; s.d.video.wcx = 0.5; s.d.video.ww = 1750; }
     s.layer.style.zIndex = 2 + k;
     if (k > 0 && !s.d.enter) ev(s.start - 0.1, "whip");
     if (s.d.enter && s.d.enter.type === "cont") ev(s.start - 0.7, "whoosh");
@@ -451,7 +452,7 @@
     let hd = null; scenes.forEach((s) => { if (t >= s.start && s.d.hud) hd = s.d.hud; });
     if (hd && hud.dataset.h !== hd.join("|")) { hud.dataset.h = hd.join("|");
       hud.querySelector(".tl").innerHTML = `${hd[0]}<br><span>${hd[1]}</span>`; hud.querySelector(".br").innerHTML = `<span class="tc">00:00:00</span><br>${hd[2]}`; }
-    const dark = !!(scenes[k] && (scenes[k].d.poster || scenes[k].d.board));
+    const dark = !!(scenes[k] && (scenes[k].d.poster || (scenes[k].d.board && scenes[k].d.board.bg == null)));
     hud.classList.toggle("dark", dark); subsBox.classList.toggle("dark", dark);
     subsBox.classList.toggle("low", !!(scenes[k] && scenes[k].d.board && t < scenes[k].end - 0.8));
     const f = Math.floor(t * 30) % 30, sec = Math.floor(t);
@@ -931,7 +932,9 @@
   // ------------------------------------------------------------- mural: câmera contínua passeando por fotos, vídeos e textos
   // d.board = { items: [{ id, type: photo|video|cut|text|label|line, at|atT, x, y, w, ... }], cam: [{ at|atT, x, y, z } | { at|atT, item, fill }] }
   function buildBoard(s) {
-    const B = s.d.board, root = el("div", "bwrap", s.layer), bd = el("div", "bd", root);
+    const B = s.d.board, root = el("div", "bwrap" + (B.bg != null ? " dark" : ""), s.layer);
+    let bgi = null; if (B.bg != null) { bgi = el("img", "bbg", root); bgi.decoding = "sync"; }
+    const bd = el("div", "bd", root);
     const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "blines"); svg.setAttribute("viewBox", "0 0 4000 6000"); bd.appendChild(svg);
     const TT = (o, d = s.start) => o.atT != null ? o.atT : o.at != null ? T(o.at) - 0.08 : d;
@@ -974,7 +977,7 @@
         e.style.opacity = clamp(q * 1.8).toFixed(3);
         e.style.transform = `translate(-50%, -50%) translateY(${((1 - q) * 70).toFixed(1)}px) rotate(${(rot * (it.type === "video" && B.exit === it.id ? 1 - clamp((t - (s.end - 0.8)) / 0.6) : 1)).toFixed(2)}deg) scale(${lerp(0.9, 1, q).toFixed(3)})`;
         if (it._circ) it._circ.style.transform = `scale(${lerp(0.1, 1, back(clamp((t - t0) / 0.55))).toFixed(3)})`;
-        if (vimg) { const key = fkey(it.src + Math.max(0, t - s.start) * (it.speed || 1), { mode: "w", cx: 0.5 }); NEED.add(key); setImg(vimg, `assets/frames/f_${key}.jpg`); }
+        if (vimg) { const key = fkey(it.src + Math.max(0, t - t0) * (it.speed || 1), { mode: "w", cx: 0.5 }); NEED.add(key); setImg(vimg, `assets/frames/f_${key}.jpg`); }
       });
     });
     // câmera: vai de um ponto a outro (0,7 s, suave) e anda devagar entre eles
@@ -993,6 +996,8 @@
     };
     s.updaters.push((t) => {
       const c = s.boardCam(t);
+      if (bgi) { const key = fkey(B.bg + Math.max(0, t - s.start) * (B.bgSpeed || 0.7), { mode: "w", cx: 0.5 }); NEED.add(key); setImg(bgi, `assets/frames/f_${key}.jpg`);
+        bgi.style.transform = `translate(${(-(c.x - 2000) * 0.05).toFixed(1)}px, ${(-(c.y - 3000) * 0.02).toFixed(1)}px) scale(${(1.25 + 0.04 * c.z).toFixed(4)})`; }
       bd.style.transform = `translate(${(540 - c.x * c.z).toFixed(2)}px, ${(c.fy - c.y * c.z).toFixed(2)}px) scale(${c.z.toFixed(5)})`;
       ups.forEach((u) => u(t));
     });
