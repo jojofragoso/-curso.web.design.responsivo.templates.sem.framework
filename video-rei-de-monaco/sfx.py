@@ -18,32 +18,32 @@ HERE = Path(__file__).parent
 
 # tipo de evento -> (sons, ganho, alinhamento: "peak" põe o pico no instante; "end" termina no instante)
 MAPA = {
-    "whip":        (["quick_whoosh", "whoosh_fast", "short_whoosh", "whoosh_c", "short_whoosh_b", "swoosh", "whoosh_a", "rake_whoosh"], 0.42, "peak"),
-    "cut":         (["short_whoosh2", "flash_whoosh", "quick_whoosh", "whoosh_low", "low_whoosh", "short_whoosh_b"], 0.34, "peak"),
-    "whoosh":      (["soft_whoosh", "low_slow_whoosh", "hollow_whoosh", "whoosh_b"], 0.30, "peak"),
-    "swish":       (["soft_whoosh", "short_whoosh", "hollow_whoosh"], 0.12, "peak"),
-    "impact":      (["punch", "shutter_click", "heavy_hit", "camera_shutter_d"], 0.26, "start"),
-    "impact_soft": (["shutter_2", "shutter_1", "camera_shutter_b"], 0.18, "start"),
-    "hit":         (["heavy_hit", "blast_whoosh", "attack_whoosh", "punch"], 0.40, "peak"),
-    "heavy":       (["heavy_hit", "energy_shot", "heavy_hit", "energy_shot2"], 0.62, "start"),
-    "open":        (["blast_whoosh", "cinematic_whoosh"], 0.42, "peak"),
-    "slam":        (["heavy_hit"], 0.45, "start"),
-    "crash":       (["cinematic_whoosh"], 0.62, "peak"),
+    "whip": (["js_short_whoosh", "quick_whoosh", "short_whoosh", "whoosh_c", "short_whoosh_b", "js_smooth_whoosh"], 0.24, "peak"),
+    "cut": (["js_short_whoosh", "short_whoosh2", "whoosh_low", "low_whoosh"], 0.20, "peak"),
+    "whoosh": (["soft_whoosh", "low_slow_whoosh", "hollow_whoosh", "whoosh_b"], 0.26, "peak"),
+    "swish": (["js_smooth_whoosh", "soft_whoosh", "hollow_whoosh"], 0.16, "peak"),
+    "impact": (["js_click1", "js_click2"], 0.12, "start"),
+    "impact_soft": (["js_click1", "js_click2"], 0.10, "start"),
+    "hit": (["low_slow_whoosh", "hollow_whoosh"], 0.20, "peak"),
+    "heavy": (["low_rise"], 0.0, "end"),
+    "open": (["cinematic_whoosh", "low_slow_whoosh"], 0.30, "peak"),
+    "slam": (["soft_whoosh"], 0.0, "start"),
+    "crash": (["cinematic_whoosh"], 0.40, "peak"),
     "ratchet":     ([f"tooth_{i:02d}" for i in range(12)], 0.30, "start"),
     "tick":        ([f"click5_{i}" for i in range(1, 6)], 0.22, "start"),
     "beep":        (["digital_counting", "digital_counting2", "counting_sound"], 0.26, "start"),
     "click":       (["click_1", "click_2", "mouse_click"], 0.55, "start"),
-    "pop":         (["pop", "bloop"], 0.36, "start"),
+    "pop": (["bloop"], 0.0, "start"),
     "lock":        (["lens_adjust", "gear"], 0.30, "start"),
-    "freeze":      (["camera_shutter_c"], 0.45, "start"),
+    "freeze": (["camera_shutter_c"], 0.30, "start"),
     "rise":        (["riser", "riser_metallic", "low_rise", "inertia_ramp"], 0.24, "end"),
     "rise_short":  (["riser_1", "riser_2", "riser_sound", "metallic_riser"], 0.30, "end"),
-    "shine":       (["glass_shine"], 0.30, "start"),
-    "thunder":     (["thunder"], 0.32, "start"),
+    "shine": (["glass_shine", "js_scifi1"], 0.26, "start"),
+    "thunder": (["thunder"], 0.0, "start"),
     "charge":      (["camera_charge", "camera_charging"], 0.26, "start"),
-    "flash":       (["camera_flash", "lens_capture"], 0.42, "start"),
+    "flash": (["camera_flash", "lens_capture"], 0.26, "start"),
     "glitch":      (["glitch"], 0.25, "start"),
-    "draw":        (["papel_2", "papel_5", "paper"], 0.30, "start"),
+    "draw": (["js_pop1", "js_pop2", "papel_2"], 0.22, "start"),
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.24, "start"),
 }
 MIN_GAP = {"rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
@@ -71,7 +71,7 @@ def place_fx(events, n):
     fx = np.zeros(n)
     for e in events:
         k, t = e["k"], e["t"]
-        if k not in MAPA: continue
+        if k not in MAPA or MAPA[k][1] <= 0: continue
         if t - last.get(k, -9) < MIN_GAP.get(k, 0): continue
         if k in PRIORIDADE_BAIXA and any(abs(t - s0) < 0.16 for s0 in starts[-6:]): continue
         names, gain, align = MAPA[k]

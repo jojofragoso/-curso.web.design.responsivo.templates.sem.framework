@@ -80,8 +80,8 @@ for rest, allns in need.items():
                                    * np.exp(-((((d["box"][0] + d["box"][2]) / 2 / SW) - ref) / 0.3) ** 2))["box"]
                           ref = (b_[0] + b_[2]) / 2 / SW
                       cx.append(ref)
-                  k = np.exp(-0.5 * (np.arange(-15, 16) / 6.0) ** 2); k /= k.sum()
-                  sm = np.convolve(np.pad(np.array(cx), 15, mode="edge"), k, mode="same")[15:-15]
+                  k = np.exp(-0.5 * (np.arange(-36, 37) / 14.0) ** 2); k /= k.sum()     # câmera suave
+                  sm = np.convolve(np.pad(np.array(cx), 36, mode="edge"), k, mode="same")[36:-36]
                   for i in range(len(frames)): tracks[f"wx_{a + i}_{rest}"] = round(float(sm[i]), 4)
               for i, f in enumerate(frames):
                   y0, y1 = EXTRA[fileid] if fileid else geom(a + i)[:2]

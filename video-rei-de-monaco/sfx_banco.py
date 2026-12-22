@@ -1,7 +1,8 @@
 """Recorta os efeitos sonoros dos vídeos de referência (sound effects breakdown) num banco de WAVs.
 
 Uso: python3 sfx_banco.py v1 ... v10, na ordem: breakdown azul, framebyframe (gear), sfx/edit (creme), whooshes (verde),
-     aura.fx, Efeitos Sonoros parte 11, Sound effects part 3, Free SFX vol 1, Sound effects part 02, papel/celular
+     aura.fx, Efeitos Sonoros parte 11, Sound effects part 3, Free SFX vol 1, Sound effects part 02, papel/celular,
+     Just Sfx (creme, sons suaves de interface; @ieditverse)
 Saída: assets/sfx/<nome>.wav (48 kHz, mono, com fade curto, silêncio aparado, pico normalizado)
 """
 import subprocess, sys, wave
@@ -13,6 +14,11 @@ OUT = Path(__file__).parent / "assets/sfx"
 
 # nome: (vídeo, início, fim)  — tempos medidos no áudio e conferidos pelo rótulo na tela
 CORTES = {
+    # v11 "Just Sfx": sons suaves (o usuário quer o vídeo mais limpo)
+    "js_tick": (10, 0.18, 0.54), "js_tick2": (10, 1.08, 1.42), "js_typing": (10, 1.49, 2.90), "js_short_whoosh": (10, 5.92, 6.39),
+    "js_smooth_whoosh": (10, 7.82, 8.79), "js_pop1": (10, 9.77, 10.44), "js_pop2": (10, 10.55, 10.89), "js_scifi1": (10, 12.73, 13.43),
+    "js_scifi2": (10, 14.60, 15.02), "js_click1": (10, 15.40, 15.60), "js_click2": (10, 15.60, 15.80), "js_scifi3": (10, 16.55, 16.97),
+    "js_granular": (10, 19.74, 20.30),
     "click_1": (0, 1.07, 1.16), "click_2": (0, 1.27, 1.36),
     "click_3": (0, 4.45, 4.55), "click_4": (0, 4.78, 4.88),
     "click5_1": (0, 8.11, 8.18), "click5_2": (0, 8.20, 8.27), "click5_3": (0, 8.27, 8.35),

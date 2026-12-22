@@ -58,6 +58,24 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 - **Falas de pilotos** (citações): vídeo ou foto do piloto em tela cheia, escurecido e levemente desfocado, nome e
   função embaixo (lower third) e aspas vermelhas grandes; a fala vai na legenda.
 
+### Retorno do vídeo "O garoto que Mônaco ignorou" (v1 → v2)
+
+- **Vídeo limpo e suave:** nada de moldura, código de barras, timecode, contador de cena ou microtexto nos cantos e
+  bordas (o HUD saiu). Poucas informações ao mesmo tempo na tela; legenda + no máximo um gráfico.
+- **Sons suaves:** nada de soco/pancada (punch, heavy hit, energy shot, blast, thunder). Use whooshes suaves, pops de
+  interface e o banco "Just Sfx" (`js_*`). Impacto, quando houver, é um whoosh grave.
+- **Câmera que não corta o sujeito:** filmagem no modo `w` (imagem inteira nítida no meio, cópia desfocada atrás),
+  zoom no máximo 6%, rastreamento suavizado; nada de recorte 9:16 apertado que corta cabeça ou carro.
+- **Recorte (sem fundo) só de foto em que o sujeito está inteiro** (cabeça, carro, troféu não podem encostar na borda
+  da foto). Se encostar, a "cabeça cortada" aparece como linha reta: use outra foto ou a foto inteira num cartão.
+- **Imagem tem de combinar com a frase**: nada de "relance" de outra época sem relação com o que está sendo dito.
+- **Motion graphics "de verdade"** (o que ele mais pediu): **mural com câmera contínua** — fotos, vídeos e textos
+  espalhados num papel grande; a câmera desliza de um para o outro conforme a narração, uma informação por cima da
+  outra, e no fim **mergulha num vídeo do mural, que vira a tela cheia** (cena `board` + `cont: true` na seguinte).
+  Também: recorte entrando sobre a filmagem (`cutin`), linhas de velocidade (`streaks`), fotos voando em cartões,
+  tela dividida antes × depois (`split`), faixa vermelha revelando a cena (`band`), palavras que deslizam devagar.
+- **Transição de retrovisor/reflexo: recusada** ("aquele retrovisor também não").
+
 ### Proibido (o usuário recusou)
 
 - Janela de notificação com cursor clicando ("Erro na curva Portier").

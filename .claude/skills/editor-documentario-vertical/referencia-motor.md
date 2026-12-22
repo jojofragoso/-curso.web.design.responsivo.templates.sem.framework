@@ -73,6 +73,13 @@ python3 tools/center_check.py final.mp4
 { w: 121, enter: { type: "portal", x: 540, y: 820 }, ... },                       // a cena abre num círculo a partir de um ponto
 { w: 197, enter: { type: "reflex", x: 540, y: 760, w: 760, h: 300, r: 150 }, ... }, // aparece espelhada no visor/retrovisor e cresce
 ```
+- **Mural com câmera contínua** (`board`): `{ w, board: { items: [...], cam: [...] } }`. Itens no papel de 4000x6000:
+  `video` (src, w, gray, speed), `photo` (photo, w, h), `cut` (recorte sobre círculo vermelho), `text` (size, style
+  red/outline), `label`, `line` (from, to, bend, dash). Cada item entra na palavra `at`. `cam`: `{ at, x, y, z }`
+  (a câmera vai até lá em 0,85 s) e por último `{ at, item: "id" }`, que mergulha no vídeo até ele ter 1750 px de
+  largura; a cena seguinte com `video: { cont: true }` continua do mesmo quadro, sem corte. Conteúdo do mural fica na
+  faixa de cima (a legenda desce para 1500 px nessas cenas): com zoom z, cabem 960/z px de largura.
+- `fx` `cutin`, `streaks`, `split`, `cards`; `enter: { type: "band" }`.
 - `gray: true` no vídeo ou num corte: flashback em preto e branco. `hud: [topo, data, rodapé]` troca a moldura por cena.
 - `counter` aceita `dec: 3` (ex.: `to: 1427, dec: 3` → "+1,427s"); `year` aceita `prefix` e `label` (ex.: P13 → P2, "POSIÇÃO").
 - Títulos aceitam `atT` / `untilT` (segundos).
