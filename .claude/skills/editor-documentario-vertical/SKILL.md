@@ -84,6 +84,10 @@ Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na 
 - **Abuse do áudio original da filmagem** (motor passando, troca de marcha, público): é o diferencial. Corte o som junto
   com a imagem, faça o motor "puxar" a transição (sobe antes do corte, corta seco na cena nova) e deixe o motor
   aparecer forte nas pausas da narração.
+- **Som abafado → abre** (pedido do usuário): em momentos de tensão o áudio da cena fica abafado (filtro passa-baixa,
+  ~400–800 Hz, como ouvido de dentro do capacete) e, no corte ou na revelação, abre de uma vez para o som cheio, junto
+  com um impacto. Use também na abertura e antes das viradas da história. Implementação: em `sfx.py`, filtro
+  passa-baixa variável no tempo (scipy `sosfilt` por blocos, ou dois trechos com crossfade de 60 ms).
 - **O vídeo não pode ficar mudo por baixo da voz.** Use o **som original do material** que o usuário mandar
   (motor do carro passando, público, box), **sincronizado com a imagem**: só enquanto aquela filmagem está na tela,
   baixo sob a voz, subindo um pouco nas pausas e nos cortes, com fade curto entre cenas. Não é um ronco fixo em loop
