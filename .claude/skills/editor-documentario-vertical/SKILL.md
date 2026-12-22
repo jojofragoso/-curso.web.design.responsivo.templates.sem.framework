@@ -118,6 +118,13 @@ Tela escura com barra de busca digitando **"Senna Fanpage"** (com som de digita�
 - **Comece pelo fato mais forte** (ex.: "50 segundos na frente do Prost, com o mesmo carro"), não por "até hoje eu
   não consigo entender...". Sugira isso ao usuário ao ver o roteiro.
 - Algo muda na tela a cada 2–3 s nos primeiros 10 s (corte, número, recorte).
+- **Receita da abertura (0–3 s)**, aprovada pelo usuário para o vídeo "O garoto que Mônaco ignorou":
+  quadro 0 já com a cena mais forte, nítida, em tela cheia, com **pergunta ou frase de choque escrita grande** antes da
+  voz; **círculo vermelho se desenhando** em volta do sujeito; som cheio no quadro 0 (impacto + motor ou público, nunca
+  silêncio); em 1–1,5 s um **relance do final** (0,4 s do momento de glória, com flash) e volta para a história; primeiro
+  corte até 1,5 s; câmera já andando desde o quadro 0 (zoom lento). Nada de tela preta, desfoque, logo ou título lento.
+- **Voz:** o usuário achou que a voz de IA pode ter feito o público pular (vídeo 2 teve 1,6 mil views). Prefira a voz
+  dele, natural, contando como para um amigo; na abertura, falar já forte na primeira sílaba.
 - Público real da página: Brasil (84%), homens (80%), 18–44 anos. Curtidas e salvamentos bons: o conteúdo agrada,
   o problema é segurar no começo.
 
