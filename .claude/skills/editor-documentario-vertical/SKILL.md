@@ -143,7 +143,8 @@ Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na 
 ## Trilha (quando o usuário manda a música)
 
 O usuário dá autonomia total para tratar a música: tom, volume, cortes. Receita usada em `sfx.py` (`MUSIC`):
-- Tom 1 semitom abaixo, mesmo andamento, com ambiência (eco curto): fica mais cinematográfico.
+- **Música em estéreo, no tom original, sem eco e sem saturação** (mudar tom, eco, mono e soft-clip deixaram a
+  música "baixa e rouca" — recusado). Volume alto o bastante para dar ritmo; "respiração" nos whooshes bem leve (15%).
 - Começa na introdução calma, **abafada** (passa-baixa) junto com as cenas `muffle`; **pula para a parte cheia** da
   faixa num impacto (`jump`), escondendo a emenda.
 - **Some antes da virada** (`drop`: a música cai até quase o silêncio, só a voz) e volta com tudo no corte seguinte.

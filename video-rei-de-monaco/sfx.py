@@ -151,7 +151,7 @@ MUSIC = {
     "jump": (23, 26.0),            # na palavra 23 (a corrida na chuva) a música pula para 26 s da faixa (entra a batida)
     "drop": [(113, 121)],          # "...quem tinham acabado de ignorar": a música some; volta com tudo em "Mônaco"
     "swell": [(197, 206), (282, 296)],   # "o domínio" e "o mundo inteiro nunca mais esquecer"
-    "gain": 1.15, "duck": 0.45,
+    "gain": 1.5, "duck": 0.35,
 }
 
 
@@ -163,14 +163,20 @@ def music_bed(n, sp, mk, events):
     """Trilha que conversa com os efeitos: as batidas caem nos cortes, a música 'respira' em cada whoosh/impacto,
     some antes da virada e volta numa batida."""
     f = HERE / MUSIC["file"]
-    if not f.exists(): return np.zeros(n)
+    if not f.exists(): return np.zeros((n, 2))
     W = json.loads((HERE / "timing.json").read_text())["words"]
     Tw = lambda i: W[min(i, len(W) - 1)]["s"]
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af",
-                          "asetrate=48000*0.9439,aresample=48000,atempo=1.0595,aecho=0.8:0.6:70|140:0.18|0.1",
-                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    y = np.frombuffer(raw, np.float32).astype(np.float64)
-    y = y / (np.sqrt((y[int(40 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.09
+    # estéreo, tom original, sem eco (o usuário achou a versão tratada baixa e "rouca")
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "aresample=48000:resampler=soxr",
+                          "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    Y = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2)
+    Y = Y / (np.sqrt((Y[int(40 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.09
+    return np.stack([music_chan(Y[:, c], n, sp, mk, events, Tw) for c in (0, 1)], 1)
+
+
+_SRC = {}
+_PRINTED = set()
+def music_chan(y, n, sp, mk, events, Tw):
     cuts = np.array(sorted(e["t"] for e in events if e["k"] in ("cut", "whip", "open", "flash")))
 
     def best_src(t0, t1, lo):
@@ -187,13 +193,13 @@ def music_bed(n, sp, mk, events):
     m = np.zeros(n)
     a = y[:int(tj * SR)]; m[:len(a)] = a
     for (t0, t1, lo) in [(tj, tr, BEAT0), (tr, n / SR, BEAT0 + 16 * 4 * BEAT)]:
-        src = best_src(t0, t1, lo); i0, i1 = int(t0 * SR), min(n, int(t1 * SR) + int(0.05 * SR))
+        src = _SRC.setdefault(t0, best_src(t0, t1, lo)); i0, i1 = int(t0 * SR), min(n, int(t1 * SR) + int(0.05 * SR))
         b = y[int(src * SR):int(src * SR) + (i1 - i0)]; seg = np.zeros(i1 - i0); seg[:len(b)] = b
         x = int(0.03 * SR); seg[:x] *= np.linspace(0, 1, x)
         if t0 == tj: m[i0:i0 + len(seg)] = m[i0:i0 + len(seg)] * 0 + seg
         else:
             xf = int(0.05 * SR); seg[:xf] *= np.linspace(0, 1, xf); m[i0:i0 + xf] *= np.linspace(1, 0, xf); m[i0:i1] = np.r_[m[i0:i0 + xf], np.zeros(i1 - i0 - xf)] + seg
-        print(f"música: trecho {t0:.1f}-{t1:.1f}s começa em {src:.2f}s da faixa")
+        if len(_SRC) and y is not None and t0 not in _PRINTED: _PRINTED.add(t0); print(f"música: trecho {t0:.1f}-{t1:.1f}s começa em {src:.2f}s da faixa")
     g = np.ones(n)
     for (w0, w1) in MUSIC["drop"]:
         i0, i1 = int((Tw(w0)) * SR), int((Tw(w1) - 0.2) * SR)
@@ -202,7 +208,7 @@ def music_bed(n, sp, mk, events):
         i0, i1 = int((Tw(w0) - 0.3) * SR), int(Tw(w1) * SR)
         g[i0:i1] *= 1 + 0.45 * np.sin(np.linspace(0, np.pi, i1 - i0)) ** 0.5
     # respiração (sidechain): a música abaixa um pouco em cada whoosh/impacto e volta em 0,35 s — o efeito "entra" nela
-    pump = np.ones(n); rel = int(0.35 * SR); env = 1 - 0.38 * np.exp(-np.arange(rel) / (0.12 * SR))
+    pump = np.ones(n); rel = int(0.35 * SR); env = 1 - 0.15 * np.exp(-np.arange(rel) / (0.12 * SR))
     for e in events:
         if e["k"] in PUMP:
             i = int((e["t"] + 0.02) * SR); j = min(n, i + rel)
@@ -244,12 +250,13 @@ def main():
     fade = np.ones(n); k = int((dur - 3.2) * SR)
     if 0 < k < n: fade[k:] = np.linspace(1, 0.15, n - k)
     mus = music_bed(n, sp, mk, ev)
-    mix = voice + bed_fx * fade * 0.75 + mus
-    mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+    mix = (voice + bed_fx * fade * 0.75)[:, None] + mus
+    pk = np.abs(mix).max()
+    if pk > 0.97: mix = mix * (0.97 / pk)      # sem saturação (o loudnorm final acerta o volume)
     out = HERE / "build/audio.wav"
     with wave.open(str(out), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
-        w.writeframes((np.clip(np.stack([mix, mix], 1), -1, 1) * 32767).astype("<i2").tobytes())
+        w.writeframes((np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes())
     print(f"audio: {out} ({dur:.1f}s, {len(ev)} eventos, {sum(e['k'] == 'src' for e in ev)} trechos de som original)")
     if len(sys.argv) >= 3:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", sys.argv[1], "-i", str(out), "-c:v", "copy", "-c:a", "aac",
