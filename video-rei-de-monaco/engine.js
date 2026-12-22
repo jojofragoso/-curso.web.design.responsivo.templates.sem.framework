@@ -32,7 +32,10 @@
   scenes.forEach((s, k) => {
     s.end = k + 1 < scenes.length ? scenes[k + 1].start : DUR;
     s.layer.style.zIndex = 2 + k;
-    if (k > 0) ev(s.start - 0.1, "whip");
+    if (k > 0 && !s.d.enter) ev(s.start - 0.1, "whip");
+    if (s.d.enter) { ev(s.start - (s.d.enter.type === "reflex" ? 0.55 : 0.12), "rise_short"); ev(s.start, "shine"); ev(s.start + 0.02, "cut"); }
+    if (s.d.muffle) ev(s.start, "muffle", s.end - s.start);
+    if (s.d.open) { ev(s.start, "open"); ev(s.start, "heavy"); }
   });
 
   // ------------------------------------------------------------- texto
@@ -197,12 +200,13 @@
       cutImg = el("img", "", cutRig); cutImg.decoding = "sync";
     }
     const mkseg = (c, t, cut) => ({ t, src: c.src || 0, speed: c.speed || v.speed || 1, cx: c.cx ?? 0.5, mode: c.photo ? "photo" : (c.track || "x"),
-      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut });
-    const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, T(c.at) - 0.04, true)));
-    segs.forEach((g) => g.cut && ev(g.t, "cut"));
+      ramp: c.ramp, file: c.file, photo: c.photo, pcx: c.pcx ?? v.pcx, ww: c.ww || v.ww || 1600, cut, flash: c.flash, gray: c.gray ?? v.gray });
+    const segs = [mkseg(v, s.start, false)].concat((v.cuts || []).map((c) => mkseg(c, c.atT != null ? c.atT : T(c.at) - 0.04, true)));
+    segs.forEach((g) => g.cut && ev(g.t, g.flash ? "flash" : "cut"));
     const tFz = v.freeze != null ? T(v.freeze) : null;
     if (tFz) { ev(tFz - 0.4, "charge"); ev(tFz, "flash"); ev(tFz + 0.02, "hit"); }
-    ev(s.start, "eng", s.end - s.start);
+    segs.forEach((g, i) => { if (g.photo) return; const e = i + 1 < segs.length ? segs[i + 1].t : s.end;
+      const fz = tFz && tFz < e ? tFz : e; ev(g.t, "src", { dur: Math.max(0, fz - g.t), src: g.src, speed: g.speed, file: g.file || null, track: g.mode, scene: s.k }); });
     s.rig = { rig, cutRig, segs, key: null };
     s.updaters.push((t) => {
       let g = segs[0]; segs.forEach((x) => { if (t >= x.t) g = x; });
@@ -234,13 +238,13 @@
       } else { img.style.objectFit = "fill"; }
       const fz = tFz && t > tFz ? eo((t - tFz) / 0.3) : 0;
       const zoom = lerp(v.z0 || 1.12, v.z1 || 1.0, eio(p)) * (1 + 0.08 * fz);
-      const pull = clamp((t - s.start) / 0.5), cp = g.cut ? clamp(lt / 0.3) : 1;
+      const pull = v.nopull ? 1 : clamp((t - s.start) / 0.5), cp = g.cut ? clamp(lt / 0.3) : 1;
       const sc = zoom * lerp(1.2, 1, eo(pull)) * lerp(1.08, 1, eo(cp));
       const blur = (1 - eo(pull)) * 16 + (v.dim ? 5 : 0);
       const tr = `scale(${sc.toFixed(4)})`;
       rig.style.transform = tr;
       wfg.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
-      img.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (fz ? `grayscale(${fz.toFixed(2)}) brightness(${(1 - 0.45 * fz).toFixed(2)}) contrast(1.15)` : "");
+      img.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (g.gray ? "grayscale(1) contrast(1.15) " : "") + (fz ? `grayscale(${fz.toFixed(2)}) brightness(${(1 - 0.45 * fz).toFixed(2)}) contrast(1.15)` : "");
       if (cutImg) {
         const hasMask = g.photo ? true : g.mode !== "x" && g.mode !== "w" && (DRY || TRACKS[key]);
         const on = hasMask && (v.behind || fz > 0);
@@ -255,7 +259,7 @@
           cutImg.style.filter = (blur > 0.05 ? `blur(${blur.toFixed(1)}px) ` : "") + (fz ? `drop-shadow(0 0 ${(10 * fz).toFixed(1)}px #fff) drop-shadow(0 0 2px #fff)` : "");
         }
       }
-      const fl = Math.max(s.k > 0 ? 0.55 * (1 - clamp((t - s.start) / 0.22)) : 0, g.cut ? 0.4 * (1 - clamp(lt / 0.16)) : 0, fz ? 0.8 * (1 - clamp((t - tFz) / 0.12)) : 0);
+      const fl = Math.max(s.k > 0 ? 0.55 * (1 - clamp((t - s.start) / 0.22)) : 0, g.cut ? (g.flash ? 0.95 : 0.4) * (1 - clamp(lt / (g.flash ? 0.25 : 0.16))) : 0, fz ? 0.8 * (1 - clamp((t - tFz) / 0.12)) : 0);
       flash.style.opacity = fl.toFixed(3);
     });
   }
@@ -273,7 +277,8 @@
   function buildTitles(s) {
     const list = s.d.titles || [];
     list.forEach((ti, j) => {
-      const t0 = T(ti.at) - 0.05, t1 = j + 1 < list.length ? T(list[j + 1].at) - 0.08 : s.end + WHIP;
+      const nxt = list[j + 1], t0 = ti.atT != null ? ti.atT : T(ti.at) - 0.05;
+      const t1 = ti.untilT != null ? ti.untilT : nxt ? (nxt.atT != null ? nxt.atT : T(nxt.at)) - 0.08 : s.end + WHIP;
       const e = el("div", "title " + (ti.style || ""), s.layer);
       Object.assign(e.style, { top: (ti.y ?? 520) + "px", fontSize: (ti.size || 300) + "px" });
       const letters = [...ti.text].map((ch) => el("span", "", e, ch === " " ? "&nbsp;" : ch));
@@ -431,16 +436,19 @@
       <div class="br"><span class="tc">00:00:00</span><br>A. SENNA — McLAREN MP4/4</div>
       <div class="frame"></div>`;
   }
-  const hudCnt = hud.querySelector(".cnt"), hudTc = hud.querySelector(".tc");
+  const hudCnt = hud.querySelector(".cnt");
   function renderHud(t) {
     let k = 0; scenes.forEach((s) => { if (t >= s.start && !s.d.end) k = s.k; });
     const end = scenes[scenes.length - 1]; const off = t > end.start ? clamp((t - end.start) / 0.3) : 0;
     hud.style.opacity = (Math.min(clamp(t / 0.6), 1 - off)).toFixed(3);
     hudCnt.textContent = String(k + 1).padStart(2, "0");
+    let hd = null; scenes.forEach((s) => { if (t >= s.start && s.d.hud) hd = s.d.hud; });
+    if (hd && hud.dataset.h !== hd.join("|")) { hud.dataset.h = hd.join("|");
+      hud.querySelector(".tl").innerHTML = `${hd[0]}<br><span>${hd[1]}</span>`; hud.querySelector(".br").innerHTML = `<span class="tc">00:00:00</span><br>${hd[2]}`; }
     const dark = !!(scenes[k] && scenes[k].d.poster);
     hud.classList.toggle("dark", dark); subsBox.classList.toggle("dark", dark);
     const f = Math.floor(t * 30) % 30, sec = Math.floor(t);
-    hudTc.textContent = `00:${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+    hud.querySelector(".tc").textContent = `00:${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
   }
 
   // ------------------------------------------------------------- aspas de fala
@@ -501,7 +509,8 @@
       const q = (t - t0 + 0.25) / 0.35;
       c.style.opacity = clamp(q);
       c.style.transform = `translate(-50%, -50%) scale(${lerp(0.6, 1, back(q)).toFixed(3)})`;
-      num.textContent = fx.prefix + fmt(Math.max(0, val(t)), fx.thousands) + fx.suffix;
+      const v_ = Math.max(0, val(t));
+      num.textContent = (fx.prefix || "") + (fx.dec ? (v_ / 10 ** fx.dec).toFixed(fx.dec).replace(".", ",") : fmt(v_, fx.thousands)) + (fx.suffix || "");
       const pk = clamp((t - t1) / 0.25);
       num.style.transform = `scale(${(1 + 0.08 * Math.sin(pk * Math.PI)).toFixed(3)})`;
     });
@@ -518,8 +527,8 @@
       const q = (t - t0 + 0.2) / 0.3;
       c.style.opacity = clamp(q);
       c.style.transform = `translate(-50%, -50%) scale(${lerp(0.7, 1, back(q)).toFixed(3)})`;
-      const v = String(val(t));
-      c.innerHTML = t >= t1 ? `<span>${v}</span>` : v;
+      const v = (fx.prefix || "") + String(val(t));
+      c.innerHTML = (t >= t1 ? `<span>${v}</span>` : v) + (fx.label ? `<em>${fx.label}</em>` : "");
     });
   }
 
@@ -797,9 +806,46 @@
   }
 
   // ------------------------------------------------------------- montagem
-  const BUILD = { reticle: buildReticle, chip: buildChip, counter: buildCounter, year: buildYear, ring: buildRing, stamp: buildStamp,
+  // gancho escrito: já visível no quadro 0 (antes da voz)
+  function buildHook(s, fx) {
+    const h = el("div", "hook", s.layer, fx.lines.map((l) => `<div>${l}</div>`).join(""));
+    Object.assign(h.style, { top: (fx.y ?? 230) + "px" });
+    const t1 = fx.until != null ? T(fx.until) : s.end;
+    s.updaters.push((t) => {
+      const out = clamp((t - t1) / 0.2);
+      h.style.display = out >= 1 ? "none" : "block";
+      h.style.opacity = (1 - out).toFixed(3);
+      h.style.transform = `translateX(-50%) scale(${(1 + 0.012 * t).toFixed(4)})`;
+    });
+  }
+  // círculo vermelho desenhado à mão em volta do sujeito
+  function buildCircle(s, fx) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "hand"); svg.setAttribute("viewBox", "0 0 1080 1920"); s.layer.appendChild(svg);
+    const pts = []; for (let i = 0; i <= 64; i++) { const a = -2.2 + i / 64 * Math.PI * 2.15; const k = 1 + 0.06 * Math.sin(i * 0.9);
+      pts.push([fx.x + Math.cos(a) * fx.rx * k, fx.y + Math.sin(a) * fx.ry * k]); }
+    const path = document.createElementNS(NS, "path"); path.setAttribute("d", "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L"));
+    path.setAttribute("fill", "none"); path.setAttribute("stroke", fx.color || "#ff2a1f"); path.setAttribute("stroke-width", fx.sw || 12);
+    path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round"); svg.appendChild(path);
+    let lab = null; if (fx.label) { lab = el("div", "handlab", s.layer, fx.label); Object.assign(lab.style, { left: fx.lx + "px", top: fx.ly + "px" }); }
+    const len = 2 * Math.PI * Math.max(fx.rx, fx.ry) * 1.15;
+    path.setAttribute("stroke-dasharray", len.toFixed(0));
+    const t0 = fx.atT != null ? fx.atT : T(fx.at), t1 = fx.untilT != null ? fx.untilT : fx.until != null ? T(fx.until) : s.end;
+    ev(t0, "draw");
+    s.updaters.push((t) => {
+      const q = eio((t - t0) / 0.45), on = t >= t0 && t < t1;
+      svg.style.display = on ? "block" : "none"; if (lab) lab.style.display = on ? "block" : "none";
+      path.setAttribute("stroke-dashoffset", (len * (1 - q)).toFixed(1));
+      if (lab) { lab.style.opacity = clamp((t - t0 - 0.3) / 0.2).toFixed(2); }
+    });
+  }
+  const BUILD = { hook: buildHook, circle: buildCircle, reticle: buildReticle, chip: buildChip, counter: buildCounter, year: buildYear, ring: buildRing, stamp: buildStamp,
                   lower: buildLower, track: buildTrack, map: buildMap };
   scenes.forEach((s) => {
+    const en = s.d.enter;
+    if (en && en.type === "portal") s.ring = el("div", "pring", s.layer);
+    if (en && en.type === "reflex") { s.gloss = el("div", "gloss", s.layer);
+      Object.assign(s.gloss.style, { left: en.x - en.w / 2 + "px", top: en.y - en.h / 2 + "px", width: en.w + "px", height: en.h + "px", borderRadius: (en.r || 60) + "px" }); }
     if (s.d.end) return buildEnd(s);
     if (s.d.video) { s.layer.classList.add("vid"); buildFull(s); }
     if (s.d.poster) { s.layer.classList.add("poster"); buildPoster(s); }
@@ -816,8 +862,11 @@
     let sc = 1 + 0.07 * p, blur = 0, rot = Math.sin(s.k + t * 0.25) * 0.6;
     s.punch.forEach((tp) => { if (t > tp) sc += 0.045 * Math.exp(-(t - tp) / 0.22) * clamp((t - tp) / 0.05); });
     const dir = s.k % 2 ? 1 : -1;
-    if (t > s.end - WHIP) { const q = eio((t - (s.end - WHIP)) / (2 * WHIP)); x += -dir * 1400 * q; blur = 40 * q; }
-    if (t < s.start + WHIP && s.k > 0) { const q = eio(((s.start + WHIP) - t) / (2 * WHIP)); x += dir * 1400 * q; blur = 40 * q; }
+    const nx = scenes[s.k + 1];
+    if (nx && nx.d.enter) { const en = nx.d.enter, pre = en.type === "reflex" ? 0.6 : 0.15;
+      const a = eio((t - (nx.start - pre)) / (pre + 0.4)); sc *= 1 + (en.type === "reflex" ? 0.9 : 1.6) * a * a; }
+    else if (t > s.end - WHIP) { const q = eio((t - (s.end - WHIP)) / (2 * WHIP)); x += -dir * 1400 * q; blur = 40 * q; }
+    if (t < s.start + WHIP && s.k > 0 && !s.d.enter) { const q = eio(((s.start + WHIP) - t) / (2 * WHIP)); x += dir * 1400 * q; blur = 40 * q; }
     return { x, y, sc, blur, rot };
   }
 
@@ -827,12 +876,39 @@
     pending.length = 0;
     let bgx = 0;
     scenes.forEach((s) => {
-      const vis = t >= s.start - WHIP && t < s.end + WHIP && (s.k === 0 || t >= s.start - WHIP);
+      const pre = s.d.enter ? (s.d.enter.type === "reflex" ? 0.62 : 0.16) : WHIP;
+      const post = s.next && s.next.enter ? 0.5 : WHIP;
+      const vis = t >= s.start - pre && t < s.end + post;
       if (!vis) { if (s.shown) { s.layer.style.display = "none"; s.shown = false; } return; }
       if (!s.shown) { s.layer.style.display = "block"; s.shown = true; }
       const c = camera(s, t);
       if (t >= s.start && t < s.end) bgx = c.x * 0.35;
-      s.layer.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) scale(${c.sc.toFixed(4)}) rotate(${c.rot.toFixed(3)}deg)`;
+      const nx = scenes[s.k + 1];
+
+      let mirror = "";
+      const en = s.d.enter;
+      if (en) {
+        if (en.type === "portal") {
+          const q = eio((t - (s.start - 0.12)) / 0.55), r = q * 2300;
+          s.layer.style.clipPath = q >= 1 ? "none" : `circle(${r.toFixed(1)}px at ${en.x}px ${en.y}px)`;
+          if (s.ring) { s.ring.style.opacity = q > 0 && q < 1 ? (1 - q).toFixed(3) : 0; Object.assign(s.ring.style, { left: en.x - r + "px", top: en.y - r + "px", width: 2 * r + "px", height: 2 * r + "px" }); }
+        } else {
+          const w = en.w, h = en.h, bx = en.x - w / 2, by = en.y - h / 2;
+          if (t < s.start) {             // fase 1: a cena nova aparece refletida (espelhada) dentro do retrovisor/visor
+            const a = eo((t - (s.start - 0.6)) / 0.25);
+            s.layer.style.clipPath = `inset(${by}px ${1080 - bx - w}px ${1920 - by - h}px ${bx}px round ${en.r || 60}px)`;
+            s.layer.style.opacity = a.toFixed(3); mirror = " scaleX(-1)";
+            if (s.gloss) { s.gloss.style.opacity = 1; s.gloss.style.backgroundPosition = `${(-120 + 260 * clamp((t - s.start + 0.6) / 0.6)).toFixed(1)}% 0`; }
+          } else {                       // fase 2: o reflexo cresce até a tela cheia
+            const q = eio((t - s.start) / 0.38);
+            const L = lerp(bx, 0, q), T_ = lerp(by, 0, q), R = lerp(1080 - bx - w, 0, q), B = lerp(1920 - by - h, 0, q);
+            s.layer.style.clipPath = q >= 1 ? "none" : `inset(${T_.toFixed(1)}px ${R.toFixed(1)}px ${B.toFixed(1)}px ${L.toFixed(1)}px round ${((en.r || 60) * (1 - q)).toFixed(1)}px)`;
+            s.layer.style.opacity = 1; if (s.gloss) s.gloss.style.opacity = (1 - q).toFixed(3);
+          }
+        }
+      }
+      s.layer.style.transformOrigin = nx && nx.d.enter && t > nx.start - 0.7 ? `${nx.d.enter.x}px ${nx.d.enter.y}px` : en ? `${en.x}px ${en.y}px` : "540px 960px";
+      s.layer.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) scale(${c.sc.toFixed(4)}) rotate(${c.rot.toFixed(3)}deg)${mirror}`;
       s.layer.style.filter = c.blur > 0.3 ? `blur(${c.blur.toFixed(1)}px)` : "none";
       s.updaters.forEach((u) => u(t));
     });

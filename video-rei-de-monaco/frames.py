@@ -15,7 +15,7 @@ OUT = HERE / "assets/frames"; MASK = HERE / "assets/masks"
 OUT.mkdir(parents=True, exist_ok=True); MASK.mkdir(parents=True, exist_ok=True)
 SW, SH = map(int, subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                                    "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip().split(","))
-LETTERBOX = [(0.0, 16.5, 74, 1006)]       # trechos da fonte com faixas pretas: (de s, até s, y0, y1)
+LETTERBOX = []       # trechos da fonte com faixas pretas: (de s, até s, y0, y1)
 def geom(n):
     t = n / 30
     for a, b, y0, y1 in LETTERBOX:
@@ -46,7 +46,7 @@ def finish(img, x, n):
     return cv2.addWeighted(c, 1.45, bl, -0.45, 0)
 
 # outras fontes: chave "<arquivo>-<n>_<modo><cx>" (assets/<arquivo>.mp4) com a faixa útil (y0, y1)
-EXTRA = {"batida": (372, 652)}
+EXTRA = {"costas": (0, 524)}
 need = {}
 for k in json.load(open(HERE / "build/needs.json")):
     n, rest = k.split("_"); need.setdefault(rest, set()).add(n)

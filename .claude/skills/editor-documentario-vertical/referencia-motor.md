@@ -1,4 +1,4 @@
-# Referência do motor (`video-senna-monaco/`)
+# Referência do motor (`video-senna-monaco/`, versão mais nova em `video-rei-de-monaco/`)
 
 ## Preparar a máquina (ela é temporária)
 
@@ -59,6 +59,30 @@ python3 tools/center_check.py final.mp4
   fx: [{ type: "stamp", at: 141, text: "ABANDONO" }] },
 { w: 303, end: true },                                                              // tela final "Senna Fanpage"
 ```
+
+### Recursos novos (vídeo "O garoto que Mônaco ignorou", em `video-rei-de-monaco/`)
+
+```js
+{ w: 0, open: true, hud: ["MONACO GRAND PRIX", "MONTE CARLO · 03.06.1984", "A. SENNA — TOLEMAN TG184"],
+  video: { src: 12.6, track: "w", ww: 1500, nopull: true,                 // nopull: quadro 0 nítido (sem foco de entrada)
+    cuts: [{ atT: 1.12, photo: "trofeu_monaco_sorriso", flash: true }] }, // atT: corte em segundos (relance do final)
+  fx: [{ type: "hook", lines: ["Eles ignoraram", "esse garoto"], y: 1190, until: 5 },   // gancho escrito no quadro 0
+       { type: "circle", atT: 0.2, untilT: 1.1, x: 870, y: 760, rx: 125, ry: 160 }] }, // círculo vermelho desenhado
+{ w: 5, muffle: true, ... },                        // som abafado (passa-baixa em filmagem + efeitos; voz limpa)
+{ w: 23, open: true, ... },                         // o som abre de uma vez: heavy hit + energy shot + motor
+{ w: 121, enter: { type: "portal", x: 540, y: 820 }, ... },                       // a cena abre num círculo a partir de um ponto
+{ w: 197, enter: { type: "reflex", x: 540, y: 760, w: 760, h: 300, r: 150 }, ... }, // aparece espelhada no visor/retrovisor e cresce
+```
+- `gray: true` no vídeo ou num corte: flashback em preto e branco. `hud: [topo, data, rodapé]` troca a moldura por cena.
+- `counter` aceita `dec: 3` (ex.: `to: 1427, dec: 3` → "+1,427s"); `year` aceita `prefix` e `label` (ex.: P13 → P2, "POSIÇÃO").
+- Títulos aceitam `atT` / `untilT` (segundos).
+- Som original: o motor grava um evento `src` por trecho de filmagem; `sfx.py` toca o áudio da fonte no mesmo tempo da
+  imagem. Trechos com narrador de TV ou entrevista (detecção de voz Silero do faster-whisper) não entram como estão:
+  em cena de carro entra o motor limpo de `assets/costas.mp4`; com pessoas, vira murmúrio grave de público.
+- Recorte limpo para pôster: `python3 tools/mascara_limpa.py nome` (uma foto por vez; BiRefNet usa muita memória e o
+  kernel mata o processo se rodar duas juntas). Confira `scratchpad/recorte/<nome>_check.jpg` (vermelho e branco).
+- O id de arquivo extra não pode ter "_" (a chave do quadro usa "_" como separador): `costas.mp4`, não `mclaren_costas88.mp4`.
+- Fonte nova: zere `LETTERBOX` e ajuste `EXTRA` em `frames.py`.
 
 - `track`: `p` pessoa, `c` carro, `a` qualquer um (rastreados, com máscara para texto atrás), `x` recorte fixo em `cx`,
   `w` quadro inteiro com cópia desfocada nas bordas e carro centralizado.
