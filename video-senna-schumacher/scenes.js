@@ -15,11 +15,9 @@ window.FILES = {
 
 window.SCENES = [
   // ---------------------------------------------------------------- gancho: Senna enfrentando Schumacher (Magny-Cours 92)
-  { w: 0, full: { f: "doc", src: 175.2, fx: 0.6, fy: 0.3, z0: 1.18, z1: 1.04 },
-    cuts: [{ at: 6, f: "doc", src: 199.4, fx: 0.55, fy: 0.3, z0: 1.12, z1: 1.0, flash: true }],
-    fx: [{ t: "stack", x: 70, y: 147, until: 8, lines: [{ w0: 0, w1: 1, size: 96, up: true }, { w0: 2, w1: 2, size: 150, up: true, red: true },
-           { w0: 3, w1: 5, size: 76, up: true, mt: 8 }, { w0: 6, w1: 7, size: 128, up: true }] },
-         { t: "shake", at: 2 }, { t: "shake", at: 6 }] },
+  { w: 0, full: { f: "doc", src: 175.2, fx: 0.6, fy: 0.3, z0: 1.04, z1: 1.0 },
+    cuts: [{ at: 6, f: "doc", src: 199.4, fx: 0.55, fy: 0.3, z0: 1.04, z1: 1.0, flash: true }],
+    fx: [{ t: "shake", at: 2 }, { t: "shake", at: 6 }] },
   { w: 8, tr: "zoom", em: [10], full: { photo: "mao_peito", fx: 0.5, fy: 0.35, fx1: 0.6, z0: 1.0, z1: 1.14 },
     cuts: [{ at: 10, photo: "dupla_93", fx: 0.5, fy: 0.25, z0: 1.16, z1: 1.0, flash: true }],
     fx: [{ t: "big", text: "3", center: true, y: 260, size: 520, at: 10, cls: "red" }] },
@@ -28,7 +26,7 @@ window.SCENES = [
   // ---------------------------------------------------------------- 1991: o alemão
   { w: 19, tr: "zoom", full: { f: "doc", src: 55.3, fx: 0.45, fx1: 0.52, fy: 0.3, z0: 1.15, z1: 1.0 },
     fx: [{ t: "big", text: "1991", center: true, y: 150, size: 300, at: 20 }] },
-  { w: 27, tr: "zoom", em: [30, 32], full: { photo: "schumi_aponta", fx: 0.5, fy: 0.3, z0: 1.0, z1: 1.18 } },
+  { w: 27, tr: "zoom", em: [30, 32], full: { photo: "schumi_aponta", fx: 1.0, fy: 0.3, z0: 1.95, z1: 1.75 } },
   { w: 33, full: { f: "doc", src: 79.3, fx: 0.5, fy: 0.45, z0: 1.0, z1: 1.18 },
     fx: [{ t: "name", text: "Michael Schumacher", sub: "Alemanha · 22 anos", at: 33 }] },
   { w: 35, full: { f: "doc", src: 64.2, fx: 0.47, fy: 0.3, z0: 1.12, z1: 1.0 },

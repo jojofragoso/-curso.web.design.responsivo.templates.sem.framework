@@ -47,7 +47,7 @@ MAPA = {
     "sub":         (["js_tick", "js_tick2", "js_pop1", "js_pop2", "click5_1", "click5_3"], 0.16, "start"),
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.24, "start"),
 }
-MIN_GAP = {"sub": 0.3, "pop": 0.6, "tick": 0.05, "rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
+MIN_GAP = {"sub": 0.22, "pop": 0.6, "tick": 0.05, "rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
            "beep": 1.0, "type": 0.07, "hit": 0.9, "whoosh": 0.35, "heavy": 2.0, "open": 2.0, "flash": 0.3, "draw": 0.8}
 PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick", "swish"}
 # "open" chega junto do "rise_short" da transição: o riser termina no instante da abertura
@@ -219,7 +219,7 @@ def main():
     sp = np.clip(lvl / (lvl.max() * 0.3 + 1e-9), 0, 1)
     sp = np.convolve(sp, np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")     # não respira a cada sílaba
     duck_bed = 1 - 0.6 * sp
-    duck_fx = 1 - 0.22 * sp
+    duck_fx = 1 - 0.15 * sp
     voice = voice / (np.abs(voice).max() + 1e-9) * 0.9
 
     # abafado: passa-baixa em filmagem + efeitos (a voz continua limpa)
@@ -239,7 +239,7 @@ def main():
                 a, i0, i1 = int((p["t"] - 1.5) * SR), int(p["t"] * SR), int((p["t"] + p["dur"]) * SR)
                 bed_fx[a:i0] *= np.linspace(1, 0, i0 - a); bed_fx[i0:i1] = 0
     mus = music_bed(n, sp, mk, ev)
-    mix = (voice + bed_fx * fade * 1.9)[:, None] + mus
+    mix = (voice + bed_fx * fade * 2.5)[:, None] + mus
     pk = np.abs(mix).max()
     if pk > 0.97: mix = mix * (0.97 / pk)      # sem saturação (o loudnorm final acerta o volume)
     out = HERE / "build/audio.wav"
