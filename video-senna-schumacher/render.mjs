@@ -1,4 +1,4 @@
-// Renderiza o vídeo quadro a quadro (1080x1440, 30 fps) em paralelo e junta os pedaços.
+// Renderiza o vídeo quadro a quadro (1080x1920, 30 fps) em paralelo e junta os pedaços.
 // Uso: node render.mjs [saida.mp4] [--from s] [--to s] [--workers n]
 import { createRequire } from "module";
 import { spawn, execFileSync } from "child_process";
@@ -16,7 +16,7 @@ const workers = +opt("--workers", 3);
 fs.mkdirSync("build", { recursive: true });
 
 const browser = await chromium.launch({ args: ["--allow-file-access-from-files", "--disable-web-security"] });
-const probe = await browser.newPage({ viewport: { width: 1080, height: 1440 } });
+const probe = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 await probe.goto("file://" + path.resolve("index.html") + "?render");
 await probe.waitForFunction(() => window.renderAt);
 const { dur, events, errs } = await probe.evaluate(() => ({ dur: window.DURATION, events: window.getEvents(), errs: window.ENGINE_ERRORS }));
@@ -44,12 +44,12 @@ async function work(k) {
   const seg = `build/seg_${k}.mp4`;
   const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-",
     "-vf", GRADE, "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", seg], { stdio: ["pipe", "inherit", "inherit"] });
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1440 } });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto("file://" + path.resolve("index.html") + "?render");
   await page.waitForFunction(() => window.renderAt);
   for (let f = a; f < b; f++) {
     await page.evaluate((t) => window.renderAt(t), f / FPS);
-    const buf = await page.screenshot({ type: "jpeg", quality: 97, clip: { x: 0, y: 0, width: 1080, height: 1440 } });
+    const buf = await page.screenshot({ type: "jpeg", quality: 97, clip: { x: 0, y: 0, width: 1080, height: 1920 } });
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
     if (++done % 150 === 0) {
       const el = (Date.now() - t0) / 1000;

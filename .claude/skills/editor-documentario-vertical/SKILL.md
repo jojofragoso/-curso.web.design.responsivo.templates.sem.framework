@@ -118,6 +118,14 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   cortar o corpo com uma linha reta.
 - Se não der recorte perfeito, troque de imagem ou use a foto **inteira com fundo** (cartão com borda branca no pôster).
 
+## Decisão final do usuário (dez/2026)
+- **Formato 9:16 (1080x1920)**, padrão TikTok retrato. (3:4 e 16:9 foram testes descartados.)
+- **Estilo da colagem verde do Bolt foi recusado** ("não gostei, queria como você fez antes"): volte ao estilo papel
+  claro + círculo vermelho + recorte + palavras gigantes + cartões com borda branca, com filmagem em tela cheia na maior
+  parte. Do Bolt ficam só o **efeito profundidade** (desfoque nas trocas, foco no item novo) e a **troca de foco**.
+- **Som:** sem som de motor/fundo da filmagem ("zoada feia"). Só narração, música baixa e **muitos efeitos sonoros**
+  gravados: corte, cada bloco de legenda, cada palavra grande, cartão, bandeira, número, troca de foco.
+
 ## Retorno do Senna x Schumacher (v1 em 16:9, rejeitada: "vídeo podre")
 - Formato **3:4 (1080x1440)** para esse tipo de vídeo; nada de faixas desfocadas nas laterais.
 - **Narração contínua**: não parar a voz para a música "respirar" (ficou parado). Abafar a música continua valendo.

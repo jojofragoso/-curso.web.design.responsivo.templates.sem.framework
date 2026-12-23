@@ -3,7 +3,7 @@
 // base de corte verde com câmera contínua), split (em cima/embaixo) e end. Elementos por cima: stack (texto
 // empilhado palavra por palavra), big (palavra/número gigante), name, bracket (moldura de câmera), black.
 (() => {
-  const W = 1080, H = 1440;
+  const W = 1080, H = 1920;
   const words = TIMING.words, DUR = TIMING.duration;
   const T = (i) => words[Math.min(i, words.length - 1)].s;
   const TE = (i) => words[Math.min(i, words.length - 1)].e;
@@ -64,7 +64,7 @@
     s.up.push((t) => {
       let g = segs[0]; segs.forEach((x) => { if (t >= x.t0) g = x; });
       const p = eio((t - g.t0) / Math.max(0.6, g.t1 - g.t0 + 0.3));
-      const z0 = g.z0 ?? 1.08, z1 = g.z1 ?? 1.0;
+      const zz = (v) => 1 + (v - 1) * 0.5, z0 = zz(g.z0 ?? 1.06), z1 = zz(g.z1 ?? 1.0);   // 9:16: pouco zoom para não perder nitidez
       const kick = i0(g) ? 1 : lerp(1.07, 1, eo((t - g.t0) / 0.3));
       const z = lerp(z0, z1, p) * kick;
       const fx = g.fx1 != null ? lerp(g.fx ?? 0.5, g.fx1, p) : (g.fx ?? 0.5), fy = g.fy1 != null ? lerp(g.fy ?? 0.4, g.fy1, p) : (g.fy ?? 0.4);
@@ -94,7 +94,7 @@
     return `translate(${((1 - q) * dx).toFixed(1)}px, ${((1 - q) * dy).toFixed(1)}px) rotate(${(rot * (from === "drop" ? 1 : q)).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
   }
   function buildStack(parent, st, s, onMat) {
-    const box = el("div", "stack", parent);
+    const box = el("div", "stack" + (st.light ? " light" : ""), parent); box.style.zIndex = 30;
     Object.assign(box.style, { left: (st.x ?? 90) + "px", top: (st.y ?? 400) + "px", textAlign: st.align || "left" });
     if (st.align === "center") Object.assign(box.style, { left: "0", width: "1080px" });
     if (st.align === "right") Object.assign(box.style, { left: "auto", right: (st.right ?? 90) + "px" });
@@ -107,7 +107,7 @@
       ids.forEach((i) => {
         const w = el("span", "wd" + (L.red ? " red" : ""), ln, i == null ? L.text : clean(i));
         const t0 = i == null ? at(L, s.start) : T(i) - 0.04;
-        ws.push({ e: w, t0 }); if (L.size >= 120) ev(t0, "pop");
+        ws.push({ e: w, t0 }); ev(t0, L.size >= 120 ? "pop" : "sub");
       });
     });
     const t1 = until(st, s.end + 0.05);
@@ -164,7 +164,7 @@
   }
 
   function buildMat(s) {
-    const M = s.d.mat, cam = el("div", "cam", s.layer); el("div", "mat" + (M.dark ? " dark" : ""), cam); el("div", "vig", s.layer);
+    const M = s.d.mat, cam = el("div", "cam", s.layer); el("div", "mat" + (M.dark ? " dark" : " paper"), cam); if (!M.dark) s.layer.classList.add("onpaper"); el("div", "vig", s.layer);
     const items = (M.items || []).map((it, idx) => {
       const t0 = at(it, s.start + 0.05 + idx * 0.12);
       if (it.t === "print") {
@@ -180,6 +180,16 @@
         Object.assign(e.style, { left: (it.x - (it.h * (it.ar || 1)) / 2) + "px", top: (it.y - it.h / 2) + "px", height: it.h + "px", zIndex: it.z ?? 9 });
         ev(t0, "shine"); return { it, e, t0 };
       }
+      if (it.t === "circle") {
+        const e = el("div", "pcirc" + (it.ring ? " ring" : ""), cam); const r = it.r || 380;
+        Object.assign(e.style, { left: (it.x - r) + "px", top: (it.y - r) + "px", width: 2 * r + "px", height: 2 * r + "px", zIndex: it.z ?? 3 });
+        ev(t0, "pop"); return { it, e, t0 };
+      }
+      if (it.t === "cut") {
+        const e = el("img", "pcut", cam); e.decoding = "sync"; setImg(e, `assets/fotos/focus/${it.name}.png`);
+        Object.assign(e.style, { left: (it.x - (it.h * it.ar) / 2) + "px", top: (it.y - it.h / 2) + "px", height: it.h + "px", zIndex: it.z ?? 9 });
+        ev(t0, "shine"); return { it, e, t0 };
+      }
       if (it.t === "flag") {
         const e = el("div", "flag", cam, FLAGS[it.c]); const w = it.w || 200;
         Object.assign(e.style, { left: (it.x - w / 2) + "px", top: (it.y - w * 0.35) + "px", width: w + "px", zIndex: it.z ?? 8 });
@@ -192,7 +202,7 @@
       errors.push("item desconhecido: " + it.t); return null;
     }).filter(Boolean);
     // câmera: chaves {at, x, y, z} (centro da visão em coordenadas da colagem 1080x1440)
-    const keys = (M.cam || [{ x: 540, y: 720, z: 1 }]).map((k, i) => Object.assign({ tt: i === 0 ? s.start : at(k, s.start) }, k));
+    const keys = (M.cam || [{ x: 540, y: 960, z: 1 }]).map((k, i) => Object.assign({ tt: i === 0 ? s.start : at(k, s.start) }, k));
     let dive = null;
     if (M.dive) {
       const p = items.find((x) => x.it.t === "print" && x.it.id === M.dive.id) || items[M.dive.i ?? 0];
@@ -203,7 +213,7 @@
       let a = keys[0], c = keys[0]; keys.forEach((k, i) => { if (t >= k.tt) { a = k; c = keys[i + 1] || k; } });
       const nxt = c === a ? null : c;
       const p = nxt ? eio((t - a.tt) / Math.max(0.3, nxt.tt - a.tt)) : 0;
-      let cx = lerp(a.x ?? 540, (nxt || a).x ?? 540, p), cy = lerp(a.y ?? 720, (nxt || a).y ?? 720, p), z = lerp(a.z ?? 1, (nxt || a).z ?? 1, p);
+      let cx = lerp(a.x ?? 540, (nxt || a).x ?? 540, p), cy = lerp(a.y ?? 960, (nxt || a).y ?? 960, p), z = lerp(a.z ?? 1, (nxt || a).z ?? 1, p);
       if (!nxt) z *= 1 + 0.012 * (t - a.tt);        // nunca parada
       let blur = 0;
       if (dive && t > dive.t0) { const q = ei((t - dive.t0) / (s.end - dive.t0)); cx = lerp(cx, dive.x, eio(q * 1.4)); cy = lerp(cy, dive.y, eio(q * 1.4)); z = lerp(z, dive.z, q); blur = q * 3; }
@@ -217,6 +227,9 @@
         e.style.filter = (older > 0.01 || inb > 0.01) ? `blur(${(older * 6 + inb * 16).toFixed(1)}px) brightness(${(1 - older * 0.18).toFixed(3)})` : "";
         const q = back((t - t0) / (it.t === "flag" ? 0.4 : 0.5));
         if (t < t0) { e.style.opacity = "0"; return; }
+        if (it.t === "circle") { const cq = back((t - t0) / 0.55); e.style.opacity = t >= t0 ? 1 : 0; e.style.transform = `scale(${Math.max(0, cq).toFixed(4)})`; return; }
+        if (it.t === "cut") { const cq = eo((t - t0) / 0.6); e.style.opacity = clamp(cq * 2).toFixed(3);
+          e.style.transform = `translateY(${((1 - cq) * 160).toFixed(1)}px) scale(${lerp(1.08, 1, cq).toFixed(4)})`; return; }
         e.style.transform = enter(e, it.from || (it.t === "print" ? "drop" : "drop"), it.t === "print" && it.from && it.from !== "drop" ? eo((t - t0) / 0.5) : q, it.rot || 0)
           + (it.t === "sticker" ? ` rotate(${(Math.sin((t - t0) * 1.3) * 1.2).toFixed(2)}deg)` : "");
         if (img) { setImg(img, mediaAt(it, t0, t)); const zz = lerp(it.z0 ?? 1.0, it.z1 ?? 1.08, clamp((t - t0) / 5)); img.style.transform = `scale(${zz.toFixed(4)})`; }
@@ -228,7 +241,7 @@
   function buildSplit(s) {
     const S = s.d.split, tm = S.merge != null ? T(S.merge) - 0.05 : 1e9;
     const halves = ["top", "bot"].map((k, i) => {
-      const o = S[k], h = el("div", "half", s.layer); h.style.top = i * 720 + "px";
+      const o = S[k], h = el("div", "half", s.layer); h.style.top = i * 960 + "px";
       const img = el("img", "", h); img.decoding = "sync";
       img.style.objectPosition = `${((o.fx ?? 0.5) * 100).toFixed(1)}% ${((o.fy ?? 0.4) * 100).toFixed(1)}%`;
       srcEvent(o, s.start, s.end); return { o, h, img, i };
@@ -258,7 +271,7 @@
     const ts = F.swap != null ? T(F.swap) - 0.1 : 1e9, t0 = s.start, wt = F.wordAt != null ? T(F.wordAt) - 0.05 : t0;
     if (F.swap != null) ev(ts, "whoosh"); ev(wt, "impact_soft");
     // pose de frente e de trás para cada um: {x (centro), h, blur, dark}
-    const FRONT = { h: 960, blur: 0, br: 1 }, BACK = { h: 790, blur: 13, br: 0.8 };
+    const FRONT = { h: 1250, blur: 0, br: 1 }, BACK = { h: 1020, blur: 13, br: 0.8 };
     s.up.push((t) => {
       const lt = t - t0, q = eio((t - ts) / 0.7);
       cam.style.transform = `scale(${(1.04 + 0.03 * lt / 5).toFixed(4)})`; cam.style.transformOrigin = "50% 60%";
@@ -364,6 +377,7 @@
       const l1 = el("div", "l1", box), l2 = el("div", "l2", box);
       const big = c.slice(c.length - nb).map(cl).join(" ").length;
       l2.style.fontSize = Math.min(emi >= 0 ? 124 : 112, Math.round(1250 / Math.max(big, 5))) + "px";
+      ev(T(c[0]) - 0.04, "sub");
       SUBS[k] = { t0: T(c[0]) - 0.04, t1, box, ws: c.map((i, j) => {
         const e = el("span", "sw" + (em.has(i) ? " em" : ""), j < c.length - nb ? l1 : l2);
         return { s: T(i), e, inn: el("span", "in", e, cl(i)) };
