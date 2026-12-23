@@ -30,7 +30,7 @@ for name in sys.argv[1:]:
     a8 = (m * 255).astype(np.uint8)
     cv2.imwrite(str(HD / f"{name}_m.png"), np.dstack([np.full_like(a8, 255)] * 3 + [a8]))
     ys, xs = np.nonzero(a8 > 128); H, W = a8.shape
-    info[name]["box"] = [float(xs.min() / W), float(ys.min() / H), float(xs.max() / W), float(ys.max() / H)]
+    info.setdefault(name, {})["box"] = [float(xs.min() / W), float(ys.min() / H), float(xs.max() / W), float(ys.max() / H)]
     # conferência: recorte sobre vermelho e branco
     rgb = np.array(img).astype(np.float32); al = m[..., None]
     tiles = [(rgb * al + np.array(bg) * (1 - al)).astype(np.uint8) for bg in [(216, 38, 28), (241, 240, 236)]]

@@ -64,14 +64,15 @@
     s.up.push((t) => {
       let g = segs[0]; segs.forEach((x) => { if (t >= x.t0) g = x; });
       const p = eio((t - g.t0) / Math.max(0.6, g.t1 - g.t0 + 0.3));
-      const zz = (v) => 1 + (v - 1) * 0.5, z0 = zz(g.z0 ?? 1.06), z1 = zz(g.z1 ?? 1.0);   // 9:16: pouco zoom para não perder nitidez
+      const zz = (v) => 1 + (v - 1) * 0.85, z0 = zz(g.z0 ?? 1.06), z1 = zz(g.z1 ?? 1.0);   // 9:16: pouco zoom para não perder nitidez
       const kick = i0(g) ? 1 : lerp(1.07, 1, eo((t - g.t0) / 0.3));
       const z = lerp(z0, z1, p) * kick;
       const fx = g.fx1 != null ? lerp(g.fx ?? 0.5, g.fx1, p) : (g.fx ?? 0.5), fy = g.fy1 != null ? lerp(g.fy ?? 0.4, g.fy1, p) : (g.fy ?? 0.4);
       setImg(img, mediaAt(g, g.t0, t));
       img.style.objectPosition = `${(fx * 100).toFixed(2)}% ${(fy * 100).toFixed(2)}%`;
       img.style.transformOrigin = `50% ${(fy * 100).toFixed(1)}%`;
-      img.style.transform = `scale(${z.toFixed(4)})`;
+      const dx = 16 * Math.sin(t * 0.83 + s.k), dy = 10 * Math.sin(t * 0.61 + s.k * 1.7), rr = 0.5 * Math.sin(t * 0.47 + s.k);
+      img.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rr.toFixed(3)}deg) scale(${(z * 1.03).toFixed(4)})`;
       img.style.filter = filt(g.gray == null ? Object.assign({}, g, { gray: d.gray }) : g);
       flash.style.opacity = (g === segs[0] ? 0 : (g.flash ? 0.85 : 0.22) * (1 - clamp((t - g.t0) / (g.flash ? 0.22 : 0.12)))).toFixed(3);
     });
@@ -263,8 +264,8 @@
   // desfocado atrás; na palavra "swap" eles trocam de lugar e de foco (como foco de lente de cinema)
   function buildFocus(s) {
     const F = s.d.focus, bg = el("div", "fbg", s.layer), cam = el("div", "cam", s.layer);
-    const word = el("div", "fword", cam, F.word || ""); if (F.wordSize) word.style.fontSize = F.wordSize + "px";
-    const P = [F.a, F.b].map((o) => { const e = el("img", "fcut", cam); e.decoding = "sync"; setImg(e, `assets/fotos/focus/${o.name}.png`); return { o, e }; });
+    const word = el("div", "fword", cam, F.word || ""); if (F.wordSize) word.style.fontSize = F.wordSize + "px"; if (F.wordY != null) word.style.top = F.wordY + "px";
+    const P = [F.a, F.b].filter(Boolean).map((o) => { const e = el("img", "fcut", cam); e.decoding = "sync"; setImg(e, `assets/fotos/focus/${o.name}.png`); return { o, e }; });
     const IC = (F.icons || []).map((o) => { const e = el("div", "flag", cam, FLAGS[o.c]); e.style.width = (o.w || 170) + "px";
       e.firstChild.style.width = "100%"; e.firstChild.style.display = "block"; e.firstChild.style.outline = "7px solid #fff"; return { o, e }; });
     const LB = (F.labels || []).map((o) => { const e = el("div", "flabel", cam, o.text); return { o, e }; });
@@ -281,7 +282,7 @@
       word.style.transform = `translateX(-50%) scale(${lerp(1.25, 1, wq).toFixed(4)})`;
       word.style.filter = `blur(${lerp(20, F.wordBlur ?? 7, wq).toFixed(1)}px)`;
       P.forEach(({ o, e }, i) => {
-        const front0 = i === 0, f = front0 ? 1 - q : q;           // 1 = na frente
+        const front0 = i === 0, f = !F.b ? 1 : front0 ? 1 - q : q;           // 1 = na frente
         const A = f, x = lerp(o.xb, o.xf, A), h = lerp(BACK.h, FRONT.h, A) * (o.k || 1);
         const enter = eo((lt - (front0 ? 0 : 0.25)) / 0.6);
         e.style.height = h.toFixed(1) + "px";

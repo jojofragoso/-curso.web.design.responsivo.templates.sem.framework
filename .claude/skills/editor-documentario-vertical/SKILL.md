@@ -126,6 +126,14 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
 - **Som:** sem som de motor/fundo da filmagem ("zoada feia"). Só narração, música baixa e **muitos efeitos sonoros**
   gravados: corte, cada bloco de legenda, cada palavra grande, cartão, bandeira, número, troca de foco.
 
+### Atualização (mesmo dia)
+- Referência de qualidade: **"Rei de Mônaco" v3**. Câmera sempre se mexendo (zoom + deriva leve em toda filmagem).
+- **Fundo branco com fotos/cartões: proibido.** Fundo claro só nas cenas de recorte com troca de foco (piloto em foco,
+  outro desfocado, palavra gigante desfocada atrás) — essas o usuário quer várias vezes. Sem bandeiras.
+- Legenda no meio da tela (top 820), Poppins 62/132, como no Rei de Mônaco.
+- Fotos dele: Senna de óculos (comparações), Schumacher bravo recortado; **não usar a do Schumacher de camisa branca**.
+- Vídeos verticais de baixa resolução (576x1024 com faixa no meio): use em tela dividida, nunca esticados em tela cheia.
+
 ## Retorno do Senna x Schumacher (v1 em 16:9, rejeitada: "vídeo podre")
 - Formato **3:4 (1080x1440)** para esse tipo de vídeo; nada de faixas desfocadas nas laterais.
 - **Narração contínua**: não parar a voz para a música "respirar" (ficou parado). Abafar a música continua valendo.
