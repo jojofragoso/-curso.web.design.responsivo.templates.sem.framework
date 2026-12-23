@@ -4,7 +4,7 @@
 // FILES: JSON estrito (frames16.py lê este bloco). crop = parte útil [x0,y0,x1,y1]; h = altura dos quadros extraídos.
 window.FILES = {
   "doc":    { "path": "assets/drive/Rlr8ZMzI1BeffSk.mp4", "crop": [0.03, 0, 0.97, 0.8], "h": 1440 },
-  "docT":   { "path": "assets/drive/Rlr8ZMzI1BeffSk.mp4", "crop": [0, 0, 1, 0.8], "h": 1440 },
+  "docT":   { "path": "assets/drive/Rlr8ZMzI1BeffSk.mp4", "crop": [0.05, 0, 0.95, 0.75], "h": 1440 },
   "monaco": { "path": "assets/drive/copy_0E316660-5D0C-4809-9E2E-54655981FEFC.mov", "crop": [0.04, 0, 0.96, 0.82], "h": 1440 },
   "imola":  { "path": "assets/drive/imola94.mp4", "h": 760 },
   "esp91":  { "path": "assets/drive/8CAEA6C6-C8A5-4389-8CD5-C36A1DAE4E9E.mp4", "crop": [0, 0.28, 1, 0.72], "h": 760 },
