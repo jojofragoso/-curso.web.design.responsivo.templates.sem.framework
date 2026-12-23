@@ -131,6 +131,9 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
 - **Fundo branco com fotos/cartões: proibido.** Fundo claro só nas cenas de recorte com troca de foco (piloto em foco,
   outro desfocado, palavra gigante desfocada atrás) — essas o usuário quer várias vezes. Sem bandeiras.
 - Legenda no meio da tela (top 820), Poppins 62/132, como no Rei de Mônaco.
+- **O usuário ama a estética do fundo branco com troca de foco** (recorte nítido na frente, outro desfocado atrás,
+  palavra gigante desfocada no fundo; legenda escura logo acima da palavra). Use em **muitas** cenas de todo vídeo
+  (uma a cada 15–20 s, intercalando com a tela cheia), também na capa. Pode ser com um piloto só (palavra atrás).
 - Fotos dele: Senna de óculos (comparações), Schumacher bravo recortado; **não usar a do Schumacher de camisa branca**.
 - Vídeos verticais de baixa resolução (576x1024 com faixa no meio): use em tela dividida, nunca esticados em tela cheia.
 
