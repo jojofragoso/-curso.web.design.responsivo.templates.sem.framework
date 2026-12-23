@@ -93,6 +93,10 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 
 ### Proibido (o usuário recusou)
 
+- **Estética "cara de IA"**: rótulo de nome com linha vermelha embaixo, letras maiúsculas bem espaçadas e subtítulo
+  minúsculo em caixa alta. Nome de pessoa/lugar: Poppins 600 em caixa normal ("Ayrton Senna", "Brasil"), sem linha, só sombra.
+- Foto do Senna com a balaclava branca puxada no rosto.
+
 - Janela de notificação com cursor clicando ("Erro na curva Portier").
 - Cartões de citação, **letra cursiva, itálica ou com serifa deitada**: só fonte reta e profissional.
 - Placar / tabela de classificação ("só não conta Prost").

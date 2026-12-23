@@ -25,9 +25,9 @@ window.SCENES = [
   { w: 19, video: { f: "doc", src: 56.5, speed: 0.9, fy: 0.35 }, cuts: [{ at: 27, f: "doc", src: 59.5, fy: 0.35 }],
     fx: [{ t: "title", text: "1991", at: 20, until: 27, y: 250, size: 300 }] },
   { w: 33, video: { f: "doc", src: 79.2, z0: 1.0, z1: 1.12, fy: 0.5 },
-    fx: [{ t: "name", text: "MICHAEL SCHUMACHER", sub: "ALEMANHA · 22 ANOS", at: 33 }] },
+    fx: [{ t: "name", text: "Michael Schumacher", sub: "Alemanha · 22 anos", at: 33 }] },
   { w: 35, video: { f: "monaco", src: 147.5, speed: 0.9, fy: 0.35 },
-    fx: [{ t: "name", text: "AYRTON SENNA", sub: "BRASIL", at: 40 }] },
+    fx: [{ t: "name", text: "Ayrton Senna", sub: "Brasil", at: 40 }] },
   { w: 42, poster: { cuts: [{ photo: "senna_pensativo", x: 1250, h: 980, cx: 1250, cy: 560, r: 360 }],
     giant: [{ text: "3×", x: 560, y: 60, size: 780 }] }, subsY: 820 },
 
@@ -48,14 +48,14 @@ window.SCENES = [
   { w: 114, video: { f: "doc", src: 175.5, speed: 0.9, fy: 0.4 }, em: [131],
     cuts: [{ at: 122, f: "doc", src: 184, speed: 0.9, fy: 0.4 }, { at: 126, photo: "mao_peito", fit: "cover", fx: 0.45, fy: 0.55, z0: 1.04, z1: 1.18 }] },
   { w: 137, photo: { photo: "dedo_hockenheim", fit: "cover", fx: 0.7, fy: 0.3, z0: 1.0, z1: 1.16 },
-    fx: [{ t: "name", text: "HOCKENHEIM", sub: "ALEMANHA · 1992", at: 139, until: 145, y: 120 }] },
+    fx: [{ t: "name", text: "Hockenheim", sub: "Alemanha · 1992", at: 139, until: 145, y: 120 }] },
 
   // ele acelerou: roda a roda
   { w: 150, video: { f: "doc", src: 753, z0: 1.0, z1: 1.08 }, em: [154], cuts: [{ at: 153, f: "doc", src: 274, car: true }] },
   { w: 155, video: { f: "esp91", src: 3, car: true },
     cuts: [{ at: 160, f: "bra92", src: 6, car: true }, { at: 162, f: "silv93", src: 20, car: true }],
-    fx: [{ t: "name", text: "ESPANHA", sub: "1991", at: 156, until: 160, y: 120 }, { t: "name", text: "BRASIL", sub: "1992", at: 160, until: 162, y: 120 },
-         { t: "name", text: "SILVERSTONE", sub: "1993", at: 162, until: 164, y: 120 }] },
+    fx: [{ t: "name", text: "Espanha", sub: "1991", at: 156, until: 160, y: 120 }, { t: "name", text: "Brasil", sub: "1992", at: 160, until: 162, y: 120 },
+         { t: "name", text: "Silverstone", sub: "1993", at: 162, until: 164, y: 120 }] },
   { w: 164, video: { f: "lap1", src: 12, car: true }, cuts: [{ at: 172, photo: "dupla_93", fy: 0.3, z0: 1.0, z1: 1.06 }] },
 
   // 1994: o rei contra o herdeiro
@@ -66,7 +66,7 @@ window.SCENES = [
     labels: [{ text: "O REI", x: 560, y: 60, at: 188 }, { text: "O HERDEIRO", x: 1380, y: 60, at: 190 }] }, em: [191], subsY: 860 },
   { w: 192, video: { f: "doc", src: 308.5, fy: 0.35 }, em: [202],
     cuts: [{ at: 198, f: "docT", src: 286.5, fy: 0.5 }],
-    fx: [{ t: "name", text: "BRASIL E PACÍFICO", sub: "1994", at: 193, until: 198, y: 120 }, { t: "title", text: "0 PONTOS", at: 200, until: 203, y: 260, size: 240, cls: "red" }] },
+    fx: [{ t: "name", text: "Brasil e Pacífico", sub: "1994", at: 193, until: 198, y: 120 }, { t: "title", text: "0 PONTOS", at: 200, until: 203, y: 260, size: 240, cls: "red" }] },
   { w: 203, video: { f: "monaco", src: 162, speed: 0.8, z0: 1.0, z1: 1.14, fy: 0.4 } },
 
   // Ímola
@@ -81,7 +81,7 @@ window.SCENES = [
 
   // Monza 2000
   { w: 249, video: { f: "monza", src: 5, car: true }, cuts: [{ at: 254, f: "monza", src: 6.5, car: true }, { at: 257, f: "monza", src: 10 }],
-    fx: [{ t: "name", text: "MONZA", sub: "2000", at: 252, until: 254, y: 120 }, { t: "count", from: 0, to: 41, at: 257, until: 261, dur: 1.0, y: 250, size: 330, cls: "red" }] },
+    fx: [{ t: "name", text: "Monza", sub: "2000", at: 252, until: 254, y: 120 }, { t: "count", from: 0, to: 41, at: 257, until: 261, dur: 1.0, y: 250, size: 330, cls: "red" }] },
   { w: 261, muffle: true, video: { f: "monza", src: 16 }, em: [278],
     cuts: [{ at: 266, f: "monza", src: 18.5, speed: 0.9 }, { at: 273, f: "monza", src: 21, speed: 0.75, z0: 1.0, z1: 1.1 }] },
   { w: 279, photo: { photo: "schumi_sozinho", fit: "cover", z0: 1.12, z1: 1.0, fy: 0.5 }, em: [293],
