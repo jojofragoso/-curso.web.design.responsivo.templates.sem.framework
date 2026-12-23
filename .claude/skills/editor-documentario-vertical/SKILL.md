@@ -105,6 +105,15 @@ vídeos e atualize esta página com o que ele aprovar ou recusar. Faça commit d
 **Imagem tem de combinar com o roteiro.** Ex.: no vídeo de Mônaco 1988 a corrida foi no seco, então as cenas de chuva
 ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Donington 93, Mônaco 84...), use chuva à vontade.
 
+## Recortes sem fundo (regra rígida)
+
+- Só recorte foto em que o sujeito está **inteiro**: pode encostar **apenas na borda de baixo** (o recorte se apoia no
+  pé da tela). Cabeça, boné, ombro ou braço encostando na borda de cima ou dos lados = foto reprovada para recorte.
+- Confira automaticamente a máscara nas bordas (fração opaca nas 3 colunas/linhas da borda: tem de ser 0 em cima,
+  na esquerda e na direita) **e** olhe a folha de checagem. Nunca restrinja a região do recorte (`nome:x0-x1`) se isso
+  cortar o corpo com uma linha reta.
+- Se não der recorte perfeito, troque de imagem ou use a foto **inteira com fundo** (cartão com borda branca no pôster).
+
 ## Legenda (aprovada)
 
 Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na fonte **Poppins** (escolha dele):
