@@ -102,3 +102,17 @@ Não use um só estilo por vídeo. Monte cada vídeo com **um estilo-base** e 2�
 - frase, lição, motivação → motion do Pinterest (5) + tipografia com objetos (8);
 - fala de alguém → falas em tela cheia escurecida (SKILL.md) ou talking head neon (10).
 Troque de estilo nas viradas da narração; a mudança de visual ajuda a segurar quem está assistindo.
+
+## Narração "rivalidade" (2 vídeos de referência: Senna x Schumacher, dez/2026)
+
+Vídeos em espanhol, 576x1024, ~2 min, que o usuário mandou como inspiração de **narração** (tom, não texto):
+- Abre com a tese em uma frase curta e um paradoxo ("durou três corridas. Senna fez as três poles, Schumacher
+  ganhou as três. O que perdemos?").
+- Frase de efeito filosófica cedo ("às vezes o que mais dói numa história não é como acaba, é o que nunca começou").
+- Contraste de personagens: o rei consolidado x o jovem de olhar frio que pede espaço; gesto marcante (Senna pondo a
+  mão no peito do Schumacher em Magny-Cours 92) contado como "lição de mestre", não briga.
+- Ímola tratada com respeito e elipse (sem descrever o acidente); depois, o luto do rival (pódio sem champanhe,
+  dormia 3 horas por noite).
+- Clímax emocional: Monza 2000, Schumacher iguala as 41 vitórias e chora em público. O usuário tem essa filmagem.
+- Fecho em tríade curta ("Um duelo que não se viu. Uma última corrida que não se correu. Uma pergunta sem resposta.").
+- Fluxo combinado: o usuário manda os vídeos pelo Drive primeiro; a narração é escrita **depois**, a partir do material.
