@@ -189,6 +189,8 @@ def music_bed(n, sp, mk, events):
             g[a:i0] = np.linspace(1, 0.0, i0 - a) ** 1.6; g[i0:i1] = 0
         else:
             sp[i0:i1] = 0                                   # sem voz: nada de ducking (a virada aparece inteira)
+            r = int(0.12 * SR); boost = np.ones(i1 - i0) * 1.8; boost[:r] = np.linspace(1, 1.8, r); boost[-r:] = np.linspace(1.8, 1, r)
+            g[i0:i1] *= boost                               # a música toma conta na pausa
     # depois do silêncio de Ímola a música volta baixinha e cresce até o choro em Monza
     for p in P:
         if p["tipo"] == "silencio":
@@ -239,6 +241,11 @@ def main():
     # fim: a filmagem some na tela escura
     fade = np.ones(n); k = int((dur - 3.2) * SR)
     if 0 < k < n: fade[k:] = np.linspace(1, 0.15, n - k)
+    if pz.exists():                                            # silêncio de Ímola: o som da filmagem também some
+        for p in json.loads(pz.read_text()):
+            if p["tipo"] == "silencio":
+                a, i0, i1 = int((p["t"] - 1.5) * SR), int(p["t"] * SR), int((p["t"] + p["dur"]) * SR)
+                bed_fx[a:i0] *= np.linspace(1, 0, i0 - a); bed_fx[i0:i1] = 0
     mus = music_bed(n, sp, mk, ev)
     mix = (voice + bed_fx * fade * 0.75)[:, None] + mus
     pk = np.abs(mix).max()
