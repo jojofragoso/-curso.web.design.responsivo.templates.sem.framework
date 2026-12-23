@@ -130,6 +130,9 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   da tela): um **em foco na frente**, o outro **desfocado e menor atrás**; na palavra da virada eles **trocam de lugar e de
   foco** (como foco de lente). A palavra de fundo também troca (ex.: DIFERENTES → IGUAIS). Cena `focus` em `scenes.js`,
   recortes por `tools/focus_cut.py`.
+- **Efeito profundidade (referência do Bolt, o usuário ama):** a cena inteira perde o foco ao sair e entra desfocada
+  ficando nítida; na colagem, os impressos antigos perdem o foco quando chega um novo; palavras e legendas entram e
+  saem com desfoque; ícones e nomes acompanham o foco do piloto. Use em tudo: imagem, ícone, legenda, efeito.
 - **Nunca bordas borradas** em volta da filmagem (o usuário acha feio). Desfoque só no fundo, atrás do sujeito.
 
 ## Legenda (aprovada)

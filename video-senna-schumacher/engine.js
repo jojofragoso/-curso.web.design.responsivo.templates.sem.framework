@@ -114,6 +114,7 @@
     s.up.push((t) => {
       const out = clamp((t - t1) / 0.2);
       box.style.display = t > t1 + 0.25 ? "none" : "block"; box.style.opacity = (1 - out).toFixed(3);
+      box.style.filter = out > 0 ? `blur(${(out * 16).toFixed(1)}px)` : "none";
       ws.forEach(({ e, t0 }) => { const q = clamp((t - t0) / 0.2);
         e.style.opacity = q > 0 ? Math.min(1, q * 3).toFixed(3) : "0";
         e.style.transform = q < 1 ? `scale(${lerp(1.45, 1, back(q)).toFixed(4)})` : "none";
@@ -208,7 +209,12 @@
       if (dive && t > dive.t0) { const q = ei((t - dive.t0) / (s.end - dive.t0)); cx = lerp(cx, dive.x, eio(q * 1.4)); cy = lerp(cy, dive.y, eio(q * 1.4)); z = lerp(z, dive.z, q); blur = q * 3; }
       cam.style.transform = `translate(${(W / 2 - cx * z).toFixed(1)}px, ${(H / 2 - cy * z).toFixed(1)}px) scale(${z.toFixed(4)})`;
       cam.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
+      const focusT = items.filter((x) => x.it.t !== "flag" && t >= x.t0).map((x) => x.t0);
+      const newest = focusT.length ? Math.max(...focusT) : 0;
       items.forEach(({ it, e, img, t0 }) => {
+        const older = it.t !== "flag" && t0 < newest - 0.01 && !it.keep ? eio((t - newest) / 0.45) : 0;
+        const inb = clamp(1 - (t - t0) / 0.35);
+        e.style.filter = (older > 0.01 || inb > 0.01) ? `blur(${(older * 6 + inb * 16).toFixed(1)}px) brightness(${(1 - older * 0.18).toFixed(3)})` : "";
         const q = back((t - t0) / (it.t === "flag" ? 0.4 : 0.5));
         if (t < t0) { e.style.opacity = "0"; return; }
         e.style.transform = enter(e, it.from || (it.t === "print" ? "drop" : "drop"), it.t === "print" && it.from && it.from !== "drop" ? eo((t - t0) / 0.5) : q, it.rot || 0)
@@ -246,6 +252,9 @@
     const F = s.d.focus, bg = el("div", "fbg", s.layer), cam = el("div", "cam", s.layer);
     const word = el("div", "fword", cam, F.word || ""); if (F.wordSize) word.style.fontSize = F.wordSize + "px";
     const P = [F.a, F.b].map((o) => { const e = el("img", "fcut", cam); e.decoding = "sync"; setImg(e, `assets/fotos/focus/${o.name}.png`); return { o, e }; });
+    const IC = (F.icons || []).map((o) => { const e = el("div", "flag", cam, FLAGS[o.c]); e.style.width = (o.w || 170) + "px";
+      e.firstChild.style.width = "100%"; e.firstChild.style.display = "block"; e.firstChild.style.outline = "7px solid #fff"; return { o, e }; });
+    const LB = (F.labels || []).map((o) => { const e = el("div", "flabel", cam, o.text); return { o, e }; });
     const ts = F.swap != null ? T(F.swap) - 0.1 : 1e9, t0 = s.start, wt = F.wordAt != null ? T(F.wordAt) - 0.05 : t0;
     if (F.swap != null) ev(ts, "whoosh"); ev(wt, "impact_soft");
     // pose de frente e de trás para cada um: {x (centro), h, blur, dark}
@@ -268,6 +277,15 @@
         e.style.filter = `blur(${lerp(BACK.blur, FRONT.blur, A).toFixed(1)}px) brightness(${lerp(BACK.br, FRONT.br, A).toFixed(3)}) drop-shadow(0 30px 40px rgba(0,0,0,${(0.35 * A).toFixed(2)}))`;
         e.style.zIndex = A > 0.5 ? 6 : 4;
       });
+      const fA = (of) => (of === "a" ? 1 - q : q);
+      IC.forEach(({ o, e }) => { const A = fA(o.of), en = back((t - (o.at != null ? T(o.at) : t0 + 0.4)) / 0.45);
+        e.style.left = (o.x - (o.w || 170) / 2) + "px"; e.style.top = o.y + "px"; e.style.zIndex = A > 0.5 ? 7 : 3;
+        e.style.opacity = clamp(en * 3).toFixed(3);
+        e.style.transform = `rotate(${o.rot || 0}deg) scale(${(lerp(1.6, 1, en) * lerp(0.82, 1, A)).toFixed(4)})`;
+        e.style.filter = `blur(${lerp(10, 0, A).toFixed(1)}px)`; });
+      LB.forEach(({ o, e }) => { const A = fA(o.of), en = eo((t - (o.at != null ? T(o.at) : t0 + 0.3)) / 0.35);
+        Object.assign(e.style, { left: o.x + "px", top: o.y + "px", zIndex: A > 0.5 ? 8 : 3, opacity: (clamp(en * 2) * lerp(0.55, 1, A)).toFixed(3),
+          transform: `scale(${(lerp(1.3, 1, en) * lerp(0.85, 1, A)).toFixed(4)})`, filter: `blur(${(lerp(9, 0, A) + (1 - en) * 12).toFixed(1)}px)` }); });
     });
   }
 
@@ -359,7 +377,7 @@
       if (!on) return;
       c.ws.forEach((w) => {
         const q = clamp((t - w.s + 0.03) / 0.13); if (q === w.q) return; w.q = q;
-        const k = eo(q); w.inn.style.transform = q < 1 ? `translateY(${((1 - k) * 105).toFixed(1)}%) scale(${(0.92 + 0.08 * k).toFixed(3)})` : "none";
+        const k = eo(q); w.inn.style.transform = q < 1 ? `translateY(${((1 - k) * 105).toFixed(1)}%) scale(${(0.92 + 0.08 * k).toFixed(3)})` : "none"; w.inn.style.filter = q < 1 ? `blur(${((1 - k) * 8).toFixed(1)}px)` : "none";
       });
     });
   }
@@ -380,6 +398,9 @@
       if (s.tr === "whip" && lt < 0.22) { const q = eo(lt / 0.22); tr = `translateX(${((1 - q) * 160).toFixed(1)}px) scale(${lerp(1.1, 1, q).toFixed(4)})`; blur = (1 - q) * 22; }
       if (s.tr === "zoom" && lt < 0.45) { const q = eo(lt / 0.45); tr = `scale(${lerp(1.35, 1, q).toFixed(4)})`; blur = (1 - q) * 26; op = clamp(q * 2.5); }
       if (s.tr === "fade") op = eio(lt / 0.5);
+      if (s.tr === "cut" && s.k > 0 && lt < 0.3) blur = Math.max(blur, (1 - eo(lt / 0.3)) * 18);
+      const tl = s.end - t, nx = s.next && s.next.tr !== "dive" && s.next.tr !== "black";
+      if (nx && tl < 0.28) { const q = 1 - tl / 0.28; blur = Math.max(blur, eio(q) * 24); tr += ` scale(${(1 + 0.06 * eio(q)).toFixed(4)})`; }
       if (sh > 0) tr += ` translate(${(Math.sin(t * 91) * 14 * sh).toFixed(1)}px, ${(Math.cos(t * 77) * 10 * sh).toFixed(1)}px)`;
       s.layer.style.transform = tr || "none"; s.layer.style.opacity = op.toFixed(3);
       s.layer.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";

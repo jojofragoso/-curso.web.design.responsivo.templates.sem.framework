@@ -52,7 +52,8 @@ window.SCENES = [
 
   // ---------------------------------------------------------------- por fora diferentes, por dentro iguais
   { w: 47, tr: "zoom", subs: true, em: [54, 58], focus: { word: "DIFERENTES", wordSize: 168, word2: "IGUAIS", red2: true, wordAt: 47, swap: 55,
-      a: { name: "senna_pensativo", ar: 1.052, xf: 420, xb: 300 }, b: { name: "schumi_dekra", ar: 1.261, xf: 650, xb: 780, k: 0.92 } } },
+      a: { name: "senna_pensativo", ar: 1.052, xf: 420, xb: 300 }, b: { name: "schumi_dekra", ar: 1.261, xf: 650, xb: 780, k: 0.92 },
+      icons: [{ c: "br", of: "a", x: 150, y: 1120, w: 160, rot: -9, at: 48 }, { c: "de", of: "b", x: 940, y: 1120, w: 160, rot: 9, at: 50 }] } },
 
   // ---------------------------------------------------------------- fome, perder, agressivos, frios (cortes rápidos)
   { w: 59, em: [62, 66, 70, 71], full: { f: "doc", src: 75.4, fx: 0.5, fy: 0.45, z0: 1.25, z1: 1.05 },
@@ -120,16 +121,10 @@ window.SCENES = [
     cuts: [{ at: 179, f: "doc", src: 80.6, fx: 0.5, fy: 0.45, z0: 1.25, z1: 1.05 }] },
 
   // ---------------------------------------------------------------- 1994: o rei contra o herdeiro
-  { w: 183, tr: "zoom", mat: { cam: [{ x: 540, y: 700, z: 1.1 }, { at: 189, x: 540, y: 740, z: 1.0 }], items: [
-      { t: "big", text: "1994", center: true, y: 60, size: 340, at: 183 },
-      { t: "sticker", name: "senna_pensativo", ar: 0.883, x: 300, y: 790, h: 580, rot: -6, at: 187 },
-      { t: "flag", c: "br", x: 150, y: 470, w: 170, rot: -9, at: 188 },
-      { t: "big", text: "×", center: true, y: 1040, size: 170, at: 189, cls: "red" },
-      { t: "sticker", name: "schumi_dekra", ar: 0.807, x: 790, y: 800, h: 620, rot: 6, at: 190 },
-      { t: "flag", c: "de", x: 940, y: 470, w: 170, rot: 9, at: 191 },
-      { t: "stack", x: 90, y: 1160, lines: [{ text: "O rei", size: 104, at: 188 }] },
-      { t: "stack", x: 560, y: 1190, lines: [{ text: "O herdeiro", size: 84, at: 191, red: true }] },
-    ] } },
+  { w: 183, tr: "zoom", focus: { word: "1994", wordSize: 330, wordAt: 183, swap: 190,
+      a: { name: "senna_pensativo", ar: 1.052, xf: 420, xb: 300 }, b: { name: "schumi_dekra", ar: 1.261, xf: 650, xb: 780, k: 0.92 },
+      icons: [{ c: "br", of: "a", x: 150, y: 1120, w: 160, rot: -9, at: 187 }, { c: "de", of: "b", x: 940, y: 1120, w: 160, rot: 9, at: 190 }],
+      labels: [{ text: "O rei", of: "a", x: 80, y: 1260, at: 187 }, { text: "O herdeiro", of: "b", x: 500, y: 1260, at: 190 }] } },
   { w: 192, full: { f: "doc", src: 308.6, fx: 0.5, fy: 0.3, z0: 1.15, z1: 1.0 },
     fx: [{ t: "big", text: "2", x: 70, y: 110, size: 400, at: 195 }, { t: "stack", x: 330, y: 210, lines: [{ text: "vitórias", size: 92, at: 195 }, { text: "em 2 corridas", size: 76, at: 197 }] }] },
   { w: 198, full: { f: "docT", src: 286.6, fx: 0.5, fy: 0.35, z0: 1.0, z1: 1.1 },
@@ -179,12 +174,9 @@ window.SCENES = [
       { t: "big", text: "?", x: 760, y: 820, size: 520, at: 306, cls: "red" },
       { t: "stack", x: 70, y: 1110, lines: [{ w0: 305, w1: 306, size: 104 }, { w0: 307, w1: 311, size: 76 }] },
     ] } },
-  { w: 312, tr: "zoom", mat: { cam: [{ x: 540, y: 740, z: 1.08 }, { at: 314, x: 540, y: 760, z: 1.0 }], items: [
-      { t: "print", photo: "conversa_92", x: 540, y: 690, w: 600, h: 750, rot: -3, at: 312, fy: 0.3 },
-      { t: "sticker", name: "senna_pensativo", ar: 0.883, x: 210, y: 1130, h: 420, rot: -8, at: 312 },
-      { t: "sticker", name: "schumi_dekra", ar: 0.807, x: 880, y: 1140, h: 440, rot: 7, at: 314 },
-      { t: "stack", x: 0, y: 40, align: "center", lines: [{ w0: 312, w1: 312, size: 120 }, { w0: 313, w1: 314, size: 78 }] },
-    ] } },
+  { w: 312, tr: "zoom", focus: { word: "SENNA", wordSize: 148, word2: "SCHUMACHER", red2: true, wordAt: 312, swap: 314,
+      a: { name: "senna_pensativo", ar: 1.052, xf: 420, xb: 300 }, b: { name: "schumi_dekra", ar: 1.261, xf: 650, xb: 780, k: 0.92 },
+      icons: [{ c: "br", of: "a", x: 150, y: 1120, w: 160, rot: -9, at: 312 }, { c: "de", of: "b", x: 940, y: 1120, w: 160, rot: 9, at: 314 }] } },
   { w: 315, tr: "zoom", em: [315, 322], full: { photo: "dupla_93", fx: 0.5, fy: 0.3, z0: 1.0, z1: 1.12 },
     cuts: [{ at: 322, photo: "conversa_92", fx: 0.5, fy: 0.3, z0: 1.12, z1: 1.0, flash: true }] },
   { w: 327, end: true },
