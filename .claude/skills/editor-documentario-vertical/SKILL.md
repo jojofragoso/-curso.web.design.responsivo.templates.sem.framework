@@ -118,6 +118,20 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   cortar o corpo com uma linha reta.
 - Se não der recorte perfeito, troque de imagem ou use a foto **inteira com fundo** (cartão com borda branca no pôster).
 
+## Retorno do Senna x Schumacher (v1 em 16:9, rejeitada: "vídeo podre")
+- Formato **3:4 (1080x1440)** para esse tipo de vídeo; nada de faixas desfocadas nas laterais.
+- **Narração contínua**: não parar a voz para a música "respirar" (ficou parado). Abafar a música continua valendo.
+- **Música bem baixa sob a voz** (o usuário mal ouvia a narração).
+- Gancho no segundo 0 com conflito real (Senna enfrentando Schumacher), não imagens soltas.
+- Usar muito a filmagem de disputa que o usuário manda (roda a roda), motion graphics o tempo todo, edição rápida.
+
+## Troca de foco (pedido do usuário, "edição linda")
+- Fundo claro liso, **palavra gigante desfocada atrás**, dois pilotos recortados (sem borda branca, corte de baixo fora
+  da tela): um **em foco na frente**, o outro **desfocado e menor atrás**; na palavra da virada eles **trocam de lugar e de
+  foco** (como foco de lente). A palavra de fundo também troca (ex.: DIFERENTES → IGUAIS). Cena `focus` em `scenes.js`,
+  recortes por `tools/focus_cut.py`.
+- **Nunca bordas borradas** em volta da filmagem (o usuário acha feio). Desfoque só no fundo, atrás do sujeito.
+
 ## Legenda (aprovada)
 
 Estilo "legenda dinâmica" do CapCut que o usuário mandou como referência, na fonte **Poppins** (escolha dele):

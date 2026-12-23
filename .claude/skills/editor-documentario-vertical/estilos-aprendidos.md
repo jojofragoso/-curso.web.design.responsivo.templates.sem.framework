@@ -116,3 +116,16 @@ Vídeos em espanhol, 576x1024, ~2 min, que o usuário mandou como inspiração d
 - Clímax emocional: Monza 2000, Schumacher iguala as 41 vitórias e chora em público. O usuário tem essa filmagem.
 - Fecho em tríade curta ("Um duelo que não se viu. Uma última corrida que não se correu. Uma pergunta sem resposta.").
 - Fluxo combinado: o usuário manda os vídeos pelo Drive primeiro; a narração é escrita **depois**, a partir do material.
+
+## Colagem na base de corte verde (referência "Usain Bolt", aprovada como alvo do Senna x Schumacher)
+- Fundo: base de corte verde quadriculada (linhas brancas finas a cada 40 px, mais grossas a cada 200 px), grão leve
+  e vinheta escura. Versão escura (#1c1d1f) para trechos tristes (Ímola, Monza).
+- Impressos: foto ou vídeo dentro de um cartão com borda branca de papel, inclinado (-7° a 7°), sombra forte,
+  caindo na mesa (escala 1,5 → 1 com mola). Vídeo continua rodando dentro do cartão.
+- Adesivos: cabeça do piloto recortada com borda branca grossa e corte irregular no pescoço (`tools/sticker.py`),
+  balançando de leve. Só com recorte perfeito.
+- Bandeiras dos países como adesivos (Brasil, Alemanha, França, Itália, Espanha, Inglaterra).
+- Texto empilhado palavra por palavra, cada palavra entra com escala e desfoque no instante em que é falada,
+  tamanhos misturados (fina pequena em cima, palavra forte enorme). Números gigantes (1991, 3×, 41, 2º).
+- Câmera sempre andando pela mesa; no fim, mergulha num impresso, que vira a tela cheia (sem corte seco).
+- Ritmo: alterna colagem ↔ tela cheia a cada frase; cortes internos dão "soco" de zoom e flash.

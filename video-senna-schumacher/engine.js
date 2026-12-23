@@ -1,193 +1,276 @@
-// Motor 16:9 (1920x1080): renderAt(t) desenha o quadro do instante t; getEvents() lista os efeitos sonoros.
-// Cenas em scenes.js, por índice de palavra da narração (timing.js).
+// Motor 3:4 (1080x1440): renderAt(t) desenha o quadro do instante t; getEvents() lista os efeitos sonoros.
+// Cenas em scenes.js por índice de palavra (timing.js). Tipos: full (filmagem/foto em tela cheia), mat (colagem na
+// base de corte verde com câmera contínua), split (em cima/embaixo) e end. Elementos por cima: stack (texto
+// empilhado palavra por palavra), big (palavra/número gigante), name, bracket (moldura de câmera), black.
 (() => {
-  const W = 1920, H = 1080;
-  const words = TIMING.words;
+  const W = 1080, H = 1440;
+  const words = TIMING.words, DUR = TIMING.duration;
   const T = (i) => words[Math.min(i, words.length - 1)].s;
   const TE = (i) => words[Math.min(i, words.length - 1)].e;
-  const DUR = TIMING.duration;
   const stage = document.getElementById("stage");
   const FILES = window.FILES || {}, PHOTOS = window.PHOTOS || {};
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, p) => a + (b - a) * p;
   const eo = (p) => 1 - Math.pow(1 - clamp(p), 3);
+  const ei = (p) => Math.pow(clamp(p), 3);
   const eio = (p) => { p = clamp(p); return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
-  const back = (p) => { p = clamp(p); const c = 1.5; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+  const back = (p) => { p = clamp(p); const c = 1.6; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
   const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
-  const at = (o, d) => (o.atT != null ? o.atT : o.at != null ? T(o.at) - 0.05 : d);
+  const at = (o, d) => (o.atT != null ? o.atT : o.at != null ? T(o.at) - 0.06 : d);
   const until = (o, d) => (o.untilT != null ? o.untilT : o.until != null ? T(o.until) - 0.08 : d);
   const events = [], errors = [];
   const ev = (t, k, v) => events.push({ t: +Math.max(0, t).toFixed(3), k, v });
+  const clean = (i) => words[i].w.replace(/[“”"—–]/g, "").replace(/[.,;:!?]+$/, "").replace(/\.\.\.$/, "");
 
-  // ------------------------------------------------------------------ quadros da fonte e fotos
+  // ------------------------------------------------------------------ quadros e fotos
   const NEED = new Set(), DRY = /dry/.test(location.search), pending = [];
   function frameSrc(fid, srcT) {
     if (!FILES[fid]) { errors.push("arquivo desconhecido: " + fid); return ""; }
     const n = Math.max(0, Math.round(srcT * 30)); NEED.add(fid + "|" + n);
     return `assets/frames/${fid}/${String(n).padStart(6, "0")}.jpg`;
   }
-  function setImg(img, src) { if (!DRY && img.dataset.src !== src) { img.dataset.src = src; img.src = src; pending.push(img.decode().catch(() => {})); } }
-  const photoAR = (n) => { const p = PHOTOS[n]; if (!p) { errors.push("foto desconhecida: " + n); return 1.5; } return p.w / p.h; };
+  function setImg(img, src) { if (!DRY && src && img.dataset.src !== src) { img.dataset.src = src; img.src = src; pending.push(img.decode().catch(() => {})); } }
+  const photoSrc = (n) => { if (!PHOTOS[n]) errors.push("foto desconhecida: " + n); return `assets/fotos/hd/${n}.jpg`; };
 
-  function makeMedia(parent) {
-    const box = el("div", "media", parent);
-    const bg = el("img", "bg", box), fg = el("img", "fg", box), cover = el("img", "cover", box);
-    [bg, fg, cover].forEach((i) => (i.decoding = "sync"));
-    const shade = el("div", "shade", box), flash = el("div", "flash", box);
-    return { box, bg, fg, cover, shade, flash };
+  // uma "fonte" pode ser vídeo {f, src, speed, freeze} ou foto {photo}; t0 = quando começa
+  function mediaAt(m, t0, t) {
+    if (m.photo) return photoSrc(m.photo);
+    const fz = m.freeze != null ? T(m.freeze) - 0.03 : null, tt = fz != null && t > fz ? fz : t;
+    return frameSrc(m.f, m.src + Math.max(0, tt - t0) * (m.speed ?? 1));
   }
-  // ar >= 1.55: imagem cobre a tela; mais estreita: imagem inteira no meio, cópia desfocada atrás (nunca faixa preta)
-  function showMedia(m, src, ar, o) {
-    const wide = o.fit === "cover" || (o.fit !== "pillar" && ar >= 1.55), z = o.z || 1, fx = o.fx ?? 0.5, fy = o.fy ?? 0.45;
-    const filt = (o.gray ? "grayscale(1) contrast(1.12) " : "") + (o.blur > 0.05 ? `blur(${o.blur.toFixed(1)}px) ` : "") + (o.dark ? `brightness(${(1 - o.dark).toFixed(3)})` : "");
-    m.cover.style.display = wide ? "block" : "none"; m.bg.style.display = m.fg.style.display = wide ? "none" : "block";
-    if (wide) {
-      setImg(m.cover, src);
-      m.cover.style.objectPosition = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
-      m.cover.style.transformOrigin = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
-      m.cover.style.transform = `scale(${z.toFixed(4)})`; m.cover.style.filter = filt || "none";
-    } else {
-      setImg(m.bg, src); setImg(m.fg, src);
-      const w = H * ar; m.fg.style.width = w.toFixed(1) + "px"; m.fg.style.marginLeft = (-w / 2).toFixed(1) + "px";
-      m.fg.style.transformOrigin = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
-      m.fg.style.transform = `scale(${z.toFixed(4)})`; m.fg.style.filter = filt || "none";
-      m.bg.style.filter = `blur(34px) brightness(.5) saturate(.85)${o.gray ? " grayscale(1)" : ""}`;
-    }
+  function srcEvent(m, t0, t1) {
+    if (m.photo || m.mute) return;
+    const fz = m.freeze != null ? T(m.freeze) : t1;
+    ev(t0, "src", { dur: Math.max(0, Math.min(t1, fz) - t0), src: m.src, speed: m.speed ?? 1, file: FILES[m.f] && FILES[m.f].path, car: !!m.car, vol: m.vol ?? 1 });
   }
+  const filt = (m) => [m.gray ? "grayscale(1) contrast(1.15)" : "", m.dark ? `brightness(${1 - m.dark})` : ""].filter(Boolean).join(" ") || "none";
 
   // ------------------------------------------------------------------ cenas
-  const scenes = SCENES.map((d, k) => ({ d, k, start: k === 0 ? 0 : d.end ? TE(d.w - 1) + 0.3 : T(d.w) - 0.12, layer: el("div", "scene", stage), up: [] }));
+  const scenes = SCENES.map((d, k) => ({ d, k, start: k === 0 ? 0 : d.end ? TE(d.w - 1) + 0.3 : (d.atT ?? T(d.w) - 0.1), layer: el("div", "scene", stage), up: [] }));
   scenes.forEach((s, k) => {
     s.next = scenes[k + 1]; s.end = s.next ? s.next.start : DUR; s.layer.style.zIndex = 2 + k;
     s.tr = s.d.tr || (k === 0 ? "cut" : "whip");
-    if (k > 0) ev(s.start - 0.05, s.tr === "fade" || s.tr === "black" ? "whoosh" : "whip");
-    if (s.d.muffle) ev(s.start, "muffle", (s.d.muffleT || s.end) - s.start);
-    if (s.d.open) ev(s.start, "open");
+    if (k > 0 && s.tr !== "dive") ev(s.start - 0.06, s.tr === "zoom" ? "whoosh" : s.tr === "fade" || s.tr === "black" ? "whoosh" : "whip");
+    if (s.d.muffle) ev(s.start, "muffle", (s.d.muffleT != null ? T(s.d.muffleT) : s.end) - s.start);
   });
 
-  // filmagem/foto em tela cheia, com cortes internos
-  function buildMedia(s) {
-    const d = s.d, m = makeMedia(s.layer);
-    if (d.dim) m.shade.style.background = "rgba(0,0,0,.35)";
-    const base = d.video ? Object.assign({ kind: "v" }, d.video) : Object.assign({ kind: "p" }, d.photo);
-    const segs = [base].concat((d.cuts || []).map((c) => Object.assign({ kind: c.photo ? "p" : "v" }, c)));
+  // tela cheia com cortes internos (cada corte dá um "soco" de zoom)
+  function buildFull(s) {
+    const d = s.d, box = el("div", "full", s.layer), img = el("img", "", box); img.decoding = "sync";
+    el("div", "shade", box); const flash = el("div", "flash", box);
+    const segs = [Object.assign({}, d.full)].concat((d.cuts || []).map((c) => Object.assign({}, c)));
     segs.forEach((g, i) => { g.t0 = i === 0 ? s.start : at(g); if (i > 0) ev(g.t0, g.flash ? "flash" : "cut"); });
-    segs.forEach((g, i) => {
-      g.t1 = i + 1 < segs.length ? segs[i + 1].t0 : s.end;
-      if (g.kind === "v") {
-        g.f = g.f || base.f; g.speed = g.speed ?? 1;
-        const fz = g.freeze != null ? T(g.freeze) : g.t1;
-        ev(g.t0, "src", { dur: Math.max(0, Math.min(g.t1, fz) - g.t0), src: g.src, speed: g.speed, file: FILES[g.f] && FILES[g.f].path, car: !!g.car, vol: g.vol ?? 1 });
-      }
-      if (g.kind === "p") { g.name = g.photo || g.name; }
-    });
+    segs.forEach((g, i) => { g.t1 = i + 1 < segs.length ? segs[i + 1].t0 : s.end; srcEvent(g, g.t0, g.t1); });
     s.up.push((t) => {
       let g = segs[0]; segs.forEach((x) => { if (t >= x.t0) g = x; });
       const p = eio((t - g.t0) / Math.max(0.6, g.t1 - g.t0 + 0.3));
-      const z0 = g.z0 ?? (g.kind === "p" ? 1.0 : 1.06), z1 = g.z1 ?? (g.kind === "p" ? 1.09 : 1.0);
-      const cp = g === segs[0] ? 1 : clamp((t - g.t0) / 0.28);
-      const z = lerp(z0, z1, p) * lerp(1.035, 1, eo(cp));
-      let src, ar;
-      if (g.kind === "v") {
-        const fz = g.freeze != null ? T(g.freeze) : null, tt = fz && t > fz ? fz : t;
-        src = frameSrc(g.f, g.src + Math.max(0, tt - g.t0) * g.speed); ar = FILES[g.f].ar;
-      } else { src = `assets/fotos/hd/${g.name}.jpg`; ar = photoAR(g.name); }
-      const fx = g.fx1 != null ? lerp(g.fx ?? 0.5, g.fx1, p) : g.fx, fy = g.fy1 != null ? lerp(g.fy ?? 0.45, g.fy1, p) : g.fy;
-      showMedia(m, src, ar, { z, fx, fy, gray: g.gray ?? d.gray, dark: g.dark || 0, fit: g.fit });
-      const fl = g === segs[0] ? 0 : (g.flash ? 0.9 : 0.28) * (1 - clamp((t - g.t0) / (g.flash ? 0.25 : 0.14)));
-      m.flash.style.opacity = fl.toFixed(3);
+      const z0 = g.z0 ?? 1.08, z1 = g.z1 ?? 1.0;
+      const kick = i0(g) ? 1 : lerp(1.07, 1, eo((t - g.t0) / 0.3));
+      const z = lerp(z0, z1, p) * kick;
+      const fx = g.fx1 != null ? lerp(g.fx ?? 0.5, g.fx1, p) : (g.fx ?? 0.5), fy = g.fy1 != null ? lerp(g.fy ?? 0.4, g.fy1, p) : (g.fy ?? 0.4);
+      setImg(img, mediaAt(g, g.t0, t));
+      img.style.objectPosition = `${(fx * 100).toFixed(2)}% ${(fy * 100).toFixed(2)}%`;
+      img.style.transformOrigin = `50% ${(fy * 100).toFixed(1)}%`;
+      img.style.transform = `scale(${z.toFixed(4)})`;
+      img.style.filter = filt(g.gray == null ? Object.assign({}, g, { gray: d.gray }) : g);
+      flash.style.opacity = (g === segs[0] ? 0 : (g.flash ? 0.85 : 0.22) * (1 - clamp((t - g.t0) / (g.flash ? 0.22 : 0.12)))).toFixed(3);
     });
+    const i0 = (g) => g === segs[0] && !d.kick;
   }
 
-  // pôster: papel claro, círculo vermelho, recorte do piloto, palavra gigante atrás
-  function buildPoster(s) {
-    const P = s.d.poster, box = el("div", "poster", s.layer);
-    el("div", "grain", box);
-    const giants = (P.giant || []).map((g) => {
-      const e = el("div", "giant", box, g.text);
-      if (g.x != null) Object.assign(e.style, { left: (g.x - 1500) + "px", right: "auto", width: "3000px" });
-      Object.assign(e.style, { top: (g.y ?? 170) + "px", fontSize: (g.size || 520) + "px", color: g.color || "#141414", opacity: g.op ?? 1 });
-      const t0 = at(g, s.start + 0.1); ev(t0, "impact");
-      return { e, t0, g };
-    });
-    const cuts = (P.cuts || []).map((c, i) => {
-      const r = c.r || 330, cx = c.cx ?? c.x, cy = c.cy ?? 600;
-      const circ = el("div", "circ", box), ring = el("div", "ring", box);
-      Object.assign(circ.style, { width: 2 * r + "px", height: 2 * r + "px", left: cx - r + "px", top: cy - r + "px" });
-      Object.assign(ring.style, { width: 2 * r + 120 + "px", height: 2 * r + 120 + "px", left: cx - r - 60 + "px", top: cy - r - 60 + "px" });
-      const img = el("img", "cut", box); img.decoding = "sync";
-      const info = PHOTOS[c.photo] || {}, cw = info.cw || 1, ch = info.ch || 1, h = c.h || 900, w = h * cw / ch;
-      Object.assign(img.style, { height: h + "px", width: w.toFixed(1) + "px", left: (c.x - w / 2).toFixed(1) + "px" });
-      if (c.bottom != null) img.style.bottom = c.bottom + "px";
-      setImg(img, `assets/fotos/cut/${c.photo}.png`);
-      const t0 = at(c, s.start + 0.05 + i * 0.25); ev(t0 - 0.02, "shine");
-      return { circ, ring, img, t0, c };
-    });
-    const cards = (P.cards || []).map((c, i) => {
-      const e = el("div", "pcard", box), img = el("img", "", e); img.decoding = "sync";
-      const ar = photoAR(c.photo), w = c.w || 640, h = c.h || Math.round(w / Math.min(ar, 1.5));
-      Object.assign(e.style, { left: (c.x - w / 2) + "px", top: (c.y - h / 2) + "px", width: w + "px", height: h + "px" });
-      img.style.objectPosition = `${((c.fx ?? 0.5) * 100).toFixed(1)}% ${((c.fy ?? 0.4) * 100).toFixed(1)}%`;
-      setImg(img, `assets/fotos/hd/${c.photo}.jpg`);
-      const t0 = at(c, s.start + 0.2 + i * 0.25); ev(t0 - 0.02, "shine");
-      return { e, img, t0, c };
-    });
-    const labs = (P.labels || []).map((l) => {
-      const e = el("div", "lab", box, l.text + (l.sub ? `<small>${l.sub}</small>` : ""));
-      Object.assign(e.style, { left: (l.x - 400) + "px", width: "800px", top: (l.y ?? 900) + "px" });
-      const t0 = at(l, s.start + 0.4); ev(t0, "swish"); return { e, t0 };
-    });
-    ev(s.start - 0.3, "rise_short");
-    s.up.push((t) => {
-      const lt = t - s.start;
-      box.style.transform = `scale(${(1 + 0.012 * lt).toFixed(4)})`;
-      giants.forEach(({ e, t0, g }) => { const q = eo((t - t0) / 0.5);
-        e.style.opacity = ((g.op ?? 1) * clamp((t - t0) / 0.25)).toFixed(3);
-        e.style.transform = `translateX(${((g.drift ?? -1) * 14 * (t - t0)).toFixed(1)}px) scale(${lerp(1.18, 1, q).toFixed(4)})`;
-        e.style.filter = q < 1 ? `blur(${((1 - q) * 16).toFixed(1)}px)` : "none"; });
-      cuts.forEach(({ circ, ring, img, t0 }) => {
-        const qc = back((t - (t0 - 0.12)) / 0.5), q = eo((t - t0) / 0.55);
-        circ.style.transform = `scale(${Math.max(0, qc).toFixed(4)})`;
-        ring.style.transform = `rotate(${(lt * 10).toFixed(2)}deg) scale(${Math.max(0, qc).toFixed(4)})`;
-        img.style.opacity = clamp((t - t0) / 0.2).toFixed(3);
-        img.style.transform = `translateY(${((1 - q) * 90).toFixed(1)}px) scale(${(1 + 0.02 * Math.max(0, t - t0)).toFixed(4)})`;
-        img.style.transformOrigin = "50% 100%";
+  // colagem: base verde, câmera contínua; impressos, adesivos, bandeiras, textos; "dive" mergulha num impresso
+  const FLAGS = {
+    br: `<svg viewBox="0 0 140 98"><rect width="140" height="98" fill="#009b3a"/><path d="M70 9 131 49 70 89 9 49z" fill="#fedf00"/><circle cx="70" cy="49" r="22" fill="#002776"/><path d="M49 45q21-6 42 6" stroke="#fff" stroke-width="3.5" fill="none"/></svg>`,
+    de: `<svg viewBox="0 0 140 84"><rect width="140" height="28" fill="#000"/><rect y="28" width="140" height="28" fill="#dd0000"/><rect y="56" width="140" height="28" fill="#ffce00"/></svg>`,
+    fr: `<svg viewBox="0 0 140 94"><rect width="47" height="94" fill="#0055a4"/><rect x="47" width="46" height="94" fill="#fff"/><rect x="93" width="47" height="94" fill="#ef4135"/></svg>`,
+    it: `<svg viewBox="0 0 140 94"><rect width="47" height="94" fill="#009246"/><rect x="47" width="46" height="94" fill="#fff"/><rect x="93" width="47" height="94" fill="#ce2b37"/></svg>`,
+    es: `<svg viewBox="0 0 140 94"><rect width="140" height="94" fill="#aa151b"/><rect y="23.5" width="140" height="47" fill="#f1bf00"/></svg>`,
+    gb: `<svg viewBox="0 0 60 36"><clipPath id="c"><rect width="60" height="36"/></clipPath><g clip-path="url(#c)"><rect width="60" height="36" fill="#012169"/><path d="M0 0 60 36M60 0 0 36" stroke="#fff" stroke-width="7"/><path d="M0 0 60 36M60 0 0 36" stroke="#C8102E" stroke-width="3"/><path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="11"/><path d="M30 0v36M0 18h60" stroke="#C8102E" stroke-width="6"/></g></svg>`,
+  };
+  function enter(e, from, q, rot) {
+    const dx = { left: -1300, right: 1300 }[from] || 0, dy = { top: -1500, bottom: 1600, drop: 0 }[from] ?? 0;
+    const sc = from === "drop" ? lerp(1.5, 1, q) : 1;
+    e.style.opacity = from === "drop" ? clamp(q * 4).toFixed(3) : (q > 0 ? 1 : 0);
+    return `translate(${((1 - q) * dx).toFixed(1)}px, ${((1 - q) * dy).toFixed(1)}px) rotate(${(rot * (from === "drop" ? 1 : q)).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  }
+  function buildStack(parent, st, s, onMat) {
+    const box = el("div", "stack", parent);
+    Object.assign(box.style, { left: (st.x ?? 90) + "px", top: (st.y ?? 400) + "px", textAlign: st.align || "left" });
+    if (st.align === "center") Object.assign(box.style, { left: "0", width: "1080px" });
+    if (st.align === "right") Object.assign(box.style, { left: "auto", right: (st.right ?? 90) + "px" });
+    const ws = [];
+    st.lines.forEach((L) => {
+      const ln = el("span", "ln", box); ln.style.font = `${L.weight || (L.size >= 90 ? 800 : 600)} ${L.size}px/0.95 Poppins`;
+      ln.style.letterSpacing = L.size >= 120 ? "-.045em" : "-.02em";
+      if (L.mt) ln.style.marginTop = L.mt + "px"; if (L.up) ln.style.textTransform = "uppercase";
+      const ids = L.text ? [null] : Array.from({ length: L.w1 - L.w0 + 1 }, (_, j) => L.w0 + j);
+      ids.forEach((i) => {
+        const w = el("span", "wd" + (L.red ? " red" : ""), ln, i == null ? L.text : clean(i));
+        const t0 = i == null ? at(L, s.start) : T(i) - 0.04;
+        ws.push({ e: w, t0 }); if (L.size >= 120) ev(t0, "pop");
       });
-      cards.forEach(({ e, img, t0, c }) => { const q = back((t - t0) / 0.55);
-        e.style.opacity = clamp((t - t0) / 0.2).toFixed(3);
-        e.style.transform = `translateY(${((1 - q) * 120).toFixed(1)}px) rotate(${((c.rot ?? 2) * q).toFixed(2)}deg)`;
-        img.style.transform = `scale(${(1.02 + 0.02 * Math.max(0, t - t0)).toFixed(4)})`; });
-      labs.forEach(({ e, t0 }) => { const q = eo((t - t0) / 0.4); e.style.opacity = clamp((t - t0) / 0.25).toFixed(3); e.style.transform = `translateY(${((1 - q) * 30).toFixed(1)}px)`; });
+    });
+    const t1 = until(st, s.end + 0.05);
+    s.up.push((t) => {
+      const out = clamp((t - t1) / 0.2);
+      box.style.display = t > t1 + 0.25 ? "none" : "block"; box.style.opacity = (1 - out).toFixed(3);
+      ws.forEach(({ e, t0 }) => { const q = clamp((t - t0) / 0.2);
+        e.style.opacity = q > 0 ? Math.min(1, q * 3).toFixed(3) : "0";
+        e.style.transform = q < 1 ? `scale(${lerp(1.45, 1, back(q)).toFixed(4)})` : "none";
+        e.style.filter = q < 1 ? `blur(${((1 - eo(q)) * 10).toFixed(1)}px)` : "none"; });
+    });
+  }
+  function buildBig(parent, b, s) {
+    const e = el("div", "big " + (b.cls || ""), parent, b.text || "");
+    Object.assign(e.style, { left: (b.x ?? 80) + "px", top: (b.y ?? 300) + "px", fontSize: (b.size || 300) + "px" });
+    if (b.center) Object.assign(e.style, { left: "0", width: "1080px", textAlign: "center" });
+    const t0 = at(b, s.start), t1 = until(b, s.end + 0.05), cd = b.dur || 1.0;
+    ev(t0, "impact_soft");
+    if (b.to != null) { const n = Math.min(14, Math.abs(b.to - b.from)); for (let i = 1; i <= n; i++) ev(t0 + cd * Math.pow(i / n, 0.7), "tick"); }
+    s.up.push((t) => {
+      if (t < t0 - 0.01 || t > t1 + 0.3) { e.style.display = "none"; return; }
+      e.style.display = "block"; const q = clamp((t - t0) / 0.32), out = clamp((t - t1) / 0.22);
+      e.style.opacity = (clamp(q * 3) * (1 - out)).toFixed(3);
+      e.style.transform = `scale(${(lerp(1.35, 1, back(q)) * (1 + 0.012 * (t - t0))).toFixed(4)})`;
+      e.style.filter = q < 1 ? `blur(${((1 - eo(q)) * 14).toFixed(1)}px)` : "none";
+      if (b.to != null) e.innerHTML = Math.round(lerp(b.from, b.to, eo((t - t0) / cd))) + (b.suffix || "");
+    });
+  }
+  function buildBracket(parent, b, s) {
+    const e = el("div", "bracket " + (b.cls || ""), parent, "<i></i><i></i><i></i><i></i>" + (b.label ? `<b>${b.label}</b>` : ""));
+    const keys = (b.keys || [b]).map((k) => Object.assign({ tt: at(k, at(b, s.start)) }, k));
+    const t0 = at(b, s.start), t1 = until(b, s.end + 0.05); ev(t0, "lock");
+    s.up.push((t) => {
+      if (t < t0 || t > t1 + 0.2) { e.style.display = "none"; return; }
+      e.style.display = "block";
+      let a = keys[0], c = keys[0]; keys.forEach((k, i) => { if (t >= k.tt) { a = k; c = keys[i + 1] || k; } });
+      const p = c === a ? 0 : clamp((t - a.tt) / Math.max(0.2, c.tt - a.tt));
+      const x = lerp(a.x, c.x, p), y = lerp(a.y, c.y, p), w = lerp(a.w ?? b.w, c.w ?? b.w, p), h = lerp(a.h ?? b.h, c.h ?? b.h, p);
+      const q = eo((t - t0) / 0.28), sc = lerp(1.4, 1, q), out = clamp((t - t1) / 0.2);
+      Object.assign(e.style, { left: (x - w / 2).toFixed(1) + "px", top: (y - h / 2).toFixed(1) + "px", width: w.toFixed(1) + "px", height: h.toFixed(1) + "px",
+        opacity: (clamp((t - t0) / 0.12) * (1 - out)).toFixed(3), transform: `scale(${sc.toFixed(4)})` });
+    });
+  }
+  function buildName(parent, fx, s) {
+    const e = el("div", "name", parent, `<b>${fx.text}</b>${fx.sub ? `<i>${fx.sub}</i>` : ""}`);
+    if (fx.y != null) e.style.top = fx.y + "px";
+    const t0 = at(fx, s.start), t1 = until(fx, s.end + 0.05); ev(t0, "swish");
+    s.up.push((t) => {
+      if (t < t0 || t > t1 + 0.3) { e.style.display = "none"; return; }
+      e.style.display = "block"; const q = eo((t - t0) / 0.4), out = clamp((t - t1) / 0.25);
+      e.style.opacity = (clamp((t - t0) / 0.25) * (1 - out)).toFixed(3); e.style.transform = `translateX(${((1 - q) * -40).toFixed(1)}px)`;
     });
   }
 
-  // tela dividida: Senna de um lado, Schumacher do outro; no "iguais" a divisão some
+  function buildMat(s) {
+    const M = s.d.mat, cam = el("div", "cam", s.layer); el("div", "mat" + (M.dark ? " dark" : ""), cam); el("div", "vig", s.layer);
+    const items = (M.items || []).map((it, idx) => {
+      const t0 = at(it, s.start + 0.05 + idx * 0.12);
+      if (it.t === "print") {
+        const e = el("div", "print" + (it.bare ? " bare" : ""), cam), ph = el("div", "ph", e), img = el("img", "", ph); img.decoding = "sync";
+        Object.assign(e.style, { left: (it.x - it.w / 2) + "px", top: (it.y - it.h / 2) + "px", width: it.w + "px", height: it.h + "px", zIndex: it.z ?? 5 + idx });
+        img.style.objectPosition = `${((it.fx ?? 0.5) * 100).toFixed(1)}% ${((it.fy ?? 0.45) * 100).toFixed(1)}%`;
+        img.style.filter = filt(it);
+        ev(t0, "swish"); srcEvent(it, t0, s.end);
+        return { it, e, img, t0 };
+      }
+      if (it.t === "sticker") {
+        const e = el("img", "sticker", cam); e.decoding = "sync"; setImg(e, `assets/fotos/sticker/${it.name}.png`);
+        Object.assign(e.style, { left: (it.x - (it.h * (it.ar || 1)) / 2) + "px", top: (it.y - it.h / 2) + "px", height: it.h + "px", zIndex: it.z ?? 9 });
+        ev(t0, "shine"); return { it, e, t0 };
+      }
+      if (it.t === "flag") {
+        const e = el("div", "flag", cam, FLAGS[it.c]); const w = it.w || 200;
+        Object.assign(e.style, { left: (it.x - w / 2) + "px", top: (it.y - w * 0.35) + "px", width: w + "px", zIndex: it.z ?? 8 });
+        e.firstChild.style.width = "100%"; e.firstChild.style.display = "block"; e.firstChild.style.outline = "8px solid #fff";
+        ev(t0, "pop"); return { it, e, t0 };
+      }
+      if (it.t === "stack") { buildStack(cam, it, s, true); return null; }
+      if (it.t === "big") { buildBig(cam, it, s); return null; }
+      if (it.t === "bracket") { buildBracket(cam, it, s); return null; }
+      errors.push("item desconhecido: " + it.t); return null;
+    }).filter(Boolean);
+    // câmera: chaves {at, x, y, z} (centro da visão em coordenadas da colagem 1080x1440)
+    const keys = (M.cam || [{ x: 540, y: 720, z: 1 }]).map((k, i) => Object.assign({ tt: i === 0 ? s.start : at(k, s.start) }, k));
+    let dive = null;
+    if (M.dive) {
+      const p = items.find((x) => x.it.t === "print" && x.it.id === M.dive.id) || items[M.dive.i ?? 0];
+      const z = Math.max(W / p.it.w, H / p.it.h) * 1.02;
+      dive = { t0: s.end - (M.dive.dur || 0.55), z, x: p.it.x, y: p.it.y };
+    }
+    s.up.push((t) => {
+      let a = keys[0], c = keys[0]; keys.forEach((k, i) => { if (t >= k.tt) { a = k; c = keys[i + 1] || k; } });
+      const nxt = c === a ? null : c;
+      const p = nxt ? eio((t - a.tt) / Math.max(0.3, nxt.tt - a.tt)) : 0;
+      let cx = lerp(a.x ?? 540, (nxt || a).x ?? 540, p), cy = lerp(a.y ?? 720, (nxt || a).y ?? 720, p), z = lerp(a.z ?? 1, (nxt || a).z ?? 1, p);
+      if (!nxt) z *= 1 + 0.012 * (t - a.tt);        // nunca parada
+      let blur = 0;
+      if (dive && t > dive.t0) { const q = ei((t - dive.t0) / (s.end - dive.t0)); cx = lerp(cx, dive.x, eio(q * 1.4)); cy = lerp(cy, dive.y, eio(q * 1.4)); z = lerp(z, dive.z, q); blur = q * 3; }
+      cam.style.transform = `translate(${(W / 2 - cx * z).toFixed(1)}px, ${(H / 2 - cy * z).toFixed(1)}px) scale(${z.toFixed(4)})`;
+      cam.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
+      items.forEach(({ it, e, img, t0 }) => {
+        const q = back((t - t0) / (it.t === "flag" ? 0.4 : 0.5));
+        if (t < t0) { e.style.opacity = "0"; return; }
+        e.style.transform = enter(e, it.from || (it.t === "print" ? "drop" : "drop"), it.t === "print" && it.from && it.from !== "drop" ? eo((t - t0) / 0.5) : q, it.rot || 0)
+          + (it.t === "sticker" ? ` rotate(${(Math.sin((t - t0) * 1.3) * 1.2).toFixed(2)}deg)` : "");
+        if (img) { setImg(img, mediaAt(it, t0, t)); const zz = lerp(it.z0 ?? 1.0, it.z1 ?? 1.08, clamp((t - t0) / 5)); img.style.transform = `scale(${zz.toFixed(4)})`; }
+      });
+    });
+  }
+
+  // em cima / embaixo
   function buildSplit(s) {
     const S = s.d.split, tm = S.merge != null ? T(S.merge) - 0.05 : 1e9;
-    const sides = ["l", "r"].map((k, i) => {
-      const o = S[k], h = el("div", "half", s.layer); h.style.left = i * 960 + "px";
-      const img = el("img", "", h); img.decoding = "sync"; setImg(img, `assets/fotos/hd/${o.photo}.jpg`);
+    const halves = ["top", "bot"].map((k, i) => {
+      const o = S[k], h = el("div", "half", s.layer); h.style.top = i * 720 + "px";
+      const img = el("img", "", h); img.decoding = "sync";
       img.style.objectPosition = `${((o.fx ?? 0.5) * 100).toFixed(1)}% ${((o.fy ?? 0.4) * 100).toFixed(1)}%`;
-      img.style.transformOrigin = img.style.objectPosition;
-      const nm = o.name ? el("div", "nm", h, o.name) : null;
-      return { h, img, nm, i };
+      srcEvent(o, s.start, s.end); return { o, h, img, i };
     });
     const div = el("div", "divider", s.layer);
     ev(s.start + 0.02, "cut"); if (S.merge != null) ev(tm, "whoosh");
     s.up.push((t) => {
-      const lt = t - s.start, q = eo(lt / 0.45), mq = eio((t - tm) / 0.6);
-      sides.forEach(({ h, img, nm, i }) => {
-        const dir = i ? 1 : -1;
-        h.style.transform = `translateX(${(dir * (1 - q) * 300).toFixed(1)}px)`;
-        img.style.transform = `scale(${(1.04 + 0.03 * lt / 4).toFixed(4)})`;
-        img.style.filter = mq > 0 ? `grayscale(${mq.toFixed(3)}) contrast(${(1 + 0.12 * mq).toFixed(3)}) brightness(${(1 - 0.25 * mq).toFixed(3)})` : "none";
-        if (nm) nm.style.opacity = (clamp((lt - 0.3) / 0.3) * (1 - mq)).toFixed(3);
+      const lt = t - s.start, q = eo(lt / 0.4), mq = eio((t - tm) / 0.5);
+      halves.forEach(({ o, h, img, i }) => {
+        h.style.transform = `translateX(${((i ? 1 : -1) * (1 - q) * 1100).toFixed(1)}px)`;
+        setImg(img, mediaAt(o, s.start, t)); img.style.transform = `scale(${(1.04 + 0.04 * lt / 4).toFixed(4)})`;
+        img.style.filter = mq > 0 ? `grayscale(${mq.toFixed(3)}) contrast(${(1 + 0.15 * mq).toFixed(3)}) brightness(${(1 - 0.3 * mq).toFixed(3)})` : "none";
       });
-      div.style.transform = `scaleY(${(clamp(lt / 0.4) * (1 - mq)).toFixed(4)})`;
+      div.style.transform = `scaleX(${clamp(lt / 0.35).toFixed(4)})`;
     });
   }
 
-  // final: barra de busca digitando o nome da página
+  // troca de foco: fundo claro, palavra gigante desfocada atrás, dois recortes; um em foco na frente, o outro
+  // desfocado atrás; na palavra "swap" eles trocam de lugar e de foco (como foco de lente de cinema)
+  function buildFocus(s) {
+    const F = s.d.focus, bg = el("div", "fbg", s.layer), cam = el("div", "cam", s.layer);
+    const word = el("div", "fword", cam, F.word || ""); if (F.wordSize) word.style.fontSize = F.wordSize + "px";
+    const P = [F.a, F.b].map((o) => { const e = el("img", "fcut", cam); e.decoding = "sync"; setImg(e, `assets/fotos/focus/${o.name}.png`); return { o, e }; });
+    const ts = F.swap != null ? T(F.swap) - 0.1 : 1e9, t0 = s.start, wt = F.wordAt != null ? T(F.wordAt) - 0.05 : t0;
+    if (F.swap != null) ev(ts, "whoosh"); ev(wt, "impact_soft");
+    // pose de frente e de trás para cada um: {x (centro), h, blur, dark}
+    const FRONT = { h: 960, blur: 0, br: 1 }, BACK = { h: 790, blur: 13, br: 0.8 };
+    s.up.push((t) => {
+      const lt = t - t0, q = eio((t - ts) / 0.7);
+      cam.style.transform = `scale(${(1.04 + 0.03 * lt / 5).toFixed(4)})`; cam.style.transformOrigin = "50% 60%";
+      const sw = F.word2 && t >= ts, wb = sw ? ts : wt, wq = eo((t - wb) / 0.5);
+      if (F.word2 && word.dataset.w !== String(sw)) { word.dataset.w = String(sw); word.innerHTML = sw ? F.word2 : F.word; word.className = "fword" + ((sw ? F.red2 : F.red) ? " red" : ""); }
+      word.style.opacity = (0.92 * clamp((t - wt) / 0.2)).toFixed(3);
+      word.style.transform = `translateX(-50%) scale(${lerp(1.25, 1, wq).toFixed(4)})`;
+      word.style.filter = `blur(${lerp(20, F.wordBlur ?? 7, wq).toFixed(1)}px)`;
+      P.forEach(({ o, e }, i) => {
+        const front0 = i === 0, f = front0 ? 1 - q : q;           // 1 = na frente
+        const A = f, x = lerp(o.xb, o.xf, A), h = lerp(BACK.h, FRONT.h, A) * (o.k || 1);
+        const enter = eo((lt - (front0 ? 0 : 0.25)) / 0.6);
+        e.style.height = h.toFixed(1) + "px";
+        e.style.left = (x - h * o.ar / 2).toFixed(1) + "px"; e.style.top = (H - h + 70 + (1 - enter) * 300).toFixed(1) + "px";
+        e.style.opacity = clamp(enter * 2).toFixed(3);
+        e.style.filter = `blur(${lerp(BACK.blur, FRONT.blur, A).toFixed(1)}px) brightness(${lerp(BACK.br, FRONT.br, A).toFixed(3)}) drop-shadow(0 30px 40px rgba(0,0,0,${(0.35 * A).toFixed(2)}))`;
+        e.style.zIndex = A > 0.5 ? 6 : 4;
+      });
+    });
+  }
+
   function buildEnd(s) {
     const bg = el("div", "endbg", s.layer);
     const bar = el("div", "search", s.layer, `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="#111" stroke-width="2.6"/><path d="M15.5 15.5 L22 22" stroke="#111" stroke-width="2.8" stroke-linecap="round"/></svg><div class="q"></div>`);
@@ -203,73 +286,38 @@
     });
   }
 
-  // ------------------------------------------------------------------ elementos por cima
-  function buildFx(s, fx) {
-    const t0 = at(fx, s.start), t1 = until(fx, s.end + 0.05);
-    if (fx.t === "title" || fx.t === "count") {
-      const e = el("div", "title " + (fx.cls || ""), s.layer);
-      Object.assign(e.style, { top: (fx.y ?? 330) + "px", fontSize: fx.size ? fx.size + "px" : "" });
-      if (fx.t === "title") e.innerHTML = fx.text;
-      ev(t0, fx.cls && fx.cls.includes("small") ? "swish" : "impact");
-      const steps = fx.t === "count" ? Math.abs(fx.to - fx.from) : 0, cd = fx.dur || 1.2;
-      if (steps) for (let i = 1; i <= Math.min(steps, 14); i++) ev(t0 + cd * Math.pow(i / Math.min(steps, 14), 0.7), "tick");
-      s.up.push((t) => {
-        if (t < t0 - 0.01 || t > t1 + 0.25) { e.style.display = "none"; return; }
-        e.style.display = "block";
-        const q = eo((t - t0) / 0.38), out = clamp((t - t1) / 0.22);
-        e.style.opacity = (clamp((t - t0) / 0.18) * (1 - out)).toFixed(3);
-        e.style.transform = `scale(${(lerp(1.22, 1, q) * (1 + 0.01 * (t - t0))).toFixed(4)})`;
-        e.style.filter = q < 1 ? `blur(${((1 - q) * 18).toFixed(1)}px)` : "none";
-        if (fx.t === "count") { const k = eo((t - t0) / cd); e.innerHTML = Math.round(lerp(fx.from, fx.to, k)) + (fx.suffix || ""); }
-      });
-    } else if (fx.t === "name") {
-      const e = el("div", "name", s.layer, `<b>${fx.text}</b>${fx.sub ? `<i>${fx.sub}</i>` : ""}`);
-      if (fx.y != null) e.style.top = fx.y + "px";
-      ev(t0, "swish");
-      s.up.push((t) => {
-        if (t < t0 || t > t1 + 0.3) { e.style.display = "none"; return; }
-        e.style.display = "block"; const q = eo((t - t0) / 0.4), out = clamp((t - t1) / 0.25);
-        e.style.opacity = (clamp((t - t0) / 0.25) * (1 - out)).toFixed(3); e.style.transform = `translateY(${((1 - q) * 24).toFixed(1)}px)`;
-      });
-    } else if (fx.t === "hook") {
-      const e = el("div", "hook", s.layer, fx.lines.map((l) => `<div>${l}</div>`).join(""));
-      s.up.push((t) => { const out = clamp((t - t1) / 0.25); e.style.display = out >= 1 ? "none" : "block"; e.style.opacity = (1 - out).toFixed(3);
-        e.style.transform = `scale(${(1 + 0.01 * t).toFixed(4)})`; });
-    } else if (fx.t === "box") {
-      const e = el("div", "box", s.layer, "<i></i><i></i><i></i><i></i>");
-      const keys = fx.keys.map((k) => Object.assign({ tt: at(k, t0) }, k));
-      ev(t0, "lock");
-      s.up.push((t) => {
-        if (t < t0 || t > t1 + 0.2) { e.style.display = "none"; return; }
-        e.style.display = "block";
-        let a = keys[0], b = keys[0]; keys.forEach((k, i) => { if (t >= k.tt) { a = k; b = keys[i + 1] || k; } });
-        const p = b === a ? 0 : eio((t - a.tt) / Math.max(0.2, Math.min(0.6, b.tt - a.tt)));
-        const x = lerp(a.x, b.x, b.tt - a.tt > 0.6 ? clamp((t - a.tt) / (b.tt - a.tt)) : p), y = lerp(a.y, b.y, b.tt - a.tt > 0.6 ? clamp((t - a.tt) / (b.tt - a.tt)) : p);
-        const w = lerp(a.w || fx.w, b.w || fx.w, p), h = lerp(a.h || fx.h, b.h || fx.h, p);
-        const q = eo((t - t0) / 0.3), sc = lerp(1.35, 1, q), out = clamp((t - t1) / 0.2);
-        Object.assign(e.style, { left: (x - w / 2).toFixed(1) + "px", top: (y - h / 2).toFixed(1) + "px", width: w.toFixed(1) + "px", height: h.toFixed(1) + "px",
-          opacity: (clamp((t - t0) / 0.15) * (1 - out)).toFixed(3), transform: `scale(${sc.toFixed(4)})` });
-      });
-    } else if (fx.t === "black") {
-      const e = el("div", "black", s.layer), d = fx.dur || 0.8;
-      s.up.push((t) => { e.style.opacity = eio((t - t0) / d).toFixed(3); });
-    } else errors.push("efeito desconhecido: " + fx.t);
-  }
-
   scenes.forEach((s) => {
     const d = s.d;
     if (d.end) buildEnd(s);
-    else if (d.poster) buildPoster(s);
+    else if (d.mat) buildMat(s);
     else if (d.split) buildSplit(s);
-    else if (d.video || d.photo) buildMedia(s);
+    else if (d.focus) buildFocus(s);
+    else if (d.full) buildFull(s);
     else errors.push(`cena ${s.k}: sem conteúdo`);
-    (d.fx || []).forEach((fx) => buildFx(s, fx));
+    (d.fx || []).forEach((fx) => {
+      if (fx.t === "stack") buildStack(s.layer, fx, s);
+      else if (fx.t === "big") buildBig(s.layer, fx, s);
+      else if (fx.t === "name") buildName(s.layer, fx, s);
+      else if (fx.t === "bracket") buildBracket(s.layer, fx, s);
+      else if (fx.t === "black") { const e = el("div", "black", s.layer), t0 = at(fx, s.start), dd = fx.dur || 0.8; s.up.push((t) => { e.style.opacity = eio((t - t0) / dd).toFixed(3); }); }
+      else if (fx.t === "shake") { ev(at(fx, s.start), "impact_soft"); }
+      else errors.push("efeito desconhecido: " + fx.t);
+    });
     if (s.tr === "black") { const b = el("div", "black", s.layer); s.up.push((t) => { b.style.opacity = (1 - eio((t - s.start) / 0.7)).toFixed(3); }); }
   });
+  // tremidas (no impacto das palavras gigantes e onde a cena pedir)
+  const SHAKES = [];
+  scenes.forEach((s) => (s.d.fx || []).forEach((fx) => { if (fx.t === "shake") SHAKES.push(at(fx, s.start)); }));
 
-  // ------------------------------------------------------------------ legenda dinâmica
+  // ------------------------------------------------------------------ legenda dinâmica (só nas cenas sem texto próprio)
   const subsBox = el("div", "subs", stage), SUBS = [];
   const STOPW = new Set("a o e é as os um uma de da do das dos em no na nos nas que com por para pra se ao à mais muito não seu sua ele ela eu já tão como mas".split(" "));
+  const own = new Set();
+  scenes.forEach((s) => {                         // colagem: o texto empilhado já é a legenda
+    if ((s.d.mat || s.d.focus) && !s.d.subs) { const w1 = s.next ? s.next.d.w : words.length; for (let i = s.d.w; i < w1; i++) own.add(i); }
+    const sts = [...(s.d.fx || []), ...((s.d.mat && s.d.mat.items) || [])].filter((x) => x.t === "stack");
+    sts.forEach((st) => st.lines.forEach((L) => { if (!L.text) for (let i = L.w0; i <= L.w1; i++) own.add(i); }));
+  });
   {
     const em = new Set(); SCENES.forEach((d) => (d.em || []).forEach((i) => em.add(i)));
     const starts = new Set(SCENES.map((d) => d.w));
@@ -277,28 +325,30 @@
     let cur = [];
     const flush = () => { if (cur.length) SUBS.push(cur); cur = []; };
     for (let i = 0; i < last; i++) {
+      if (own.has(i)) { flush(); continue; }
       if (starts.has(i)) flush();
       cur.push(i);
       const w = words[i].w, n = cur.map((j) => words[j].w).join(" ").length;
       const stop = STOPW.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
-      if (/[.:;!?”,]$/.test(w) || ((cur.length >= 3 || n > 16) && !(stop && n < 22))) flush();
+      if (/[.:;!?”,]$/.test(w) || ((cur.length >= 3 || n > 15) && !(stop && n < 20))) flush();
     }
     flush();
-    const clean = (i) => words[i].w.replace(/[“”"—–]/g, "").replace(/\.\.\.$/, "...");
-    const L = (i) => clean(i).length, isStop = (i) => STOPW.has(clean(i).toLowerCase().replace(/[^\p{L}]/gu, ""));
+    const cl = (i) => words[i].w.replace(/[“”"—–]/g, "");
+    const L = (i) => cl(i).length, isStop = (i) => STOPW.has(cl(i).toLowerCase().replace(/[^\p{L}]/gu, ""));
     SUBS.forEach((c, k) => {
       const box = el("div", "chunk", subsBox), next = SUBS[k + 1];
+      const sc = scenes.filter((x) => x.start <= T(c[0])).pop(); if (sc && sc.d.focus) box.classList.add("dk");
       const t1 = next && T(next[0]) - TE(c[c.length - 1]) < 0.6 ? T(next[0]) - 0.05 : TE(c[c.length - 1]) + 0.35;
       let nb = c.length === 1 ? 1 : (c.length === 3 && L(c[1]) + L(c[2]) <= 8 && !isStop(c[2]) ? 2 : 1);
       if (c.length > 1 && isStop(c[c.length - 1])) nb = c.length;
       const emi = c.findIndex((i) => em.has(i));
       if (emi >= 0) nb = c.length - emi > 2 ? 1 : c.length - emi;
       const l1 = el("div", "l1", box), l2 = el("div", "l2", box);
-      const big = c.slice(c.length - nb).map(clean).join(" ").length;
-      l2.style.fontSize = Math.min(emi >= 0 ? 112 : 100, Math.round(1500 / Math.max(big, 5))) + "px";
+      const big = c.slice(c.length - nb).map(cl).join(" ").length;
+      l2.style.fontSize = Math.min(emi >= 0 ? 124 : 112, Math.round(1250 / Math.max(big, 5))) + "px";
       SUBS[k] = { t0: T(c[0]) - 0.04, t1, box, ws: c.map((i, j) => {
         const e = el("span", "sw" + (em.has(i) ? " em" : ""), j < c.length - nb ? l1 : l2);
-        return { s: T(i), e, inn: el("span", "in", e, clean(i)) };
+        return { s: T(i), e, inn: el("span", "in", e, cl(i)) };
       }) };
     });
   }
@@ -317,25 +367,24 @@
   // ------------------------------------------------------------------ quadro
   let ready = false;
   window.renderAt = async (t) => {
-    if (!ready) { await Promise.all(["100px Anton", "500 100px Poppins", "700 100px Poppins", "800 100px Poppins"].map((f) => document.fonts.load(f))); await document.fonts.ready; ready = true; }
+    if (!ready) { await Promise.all(["100px Anton", "500 100px Poppins", "600 100px Poppins", "700 100px Poppins", "800 100px Poppins"].map((f) => document.fonts.load(f))); await document.fonts.ready; ready = true; }
     pending.length = 0;
-    let cur = scenes[0];
+    let sh = 0; SHAKES.forEach((t0) => { const u = t - t0; if (u >= 0 && u < 0.35) sh = Math.max(sh, 1 - u / 0.35); });
     scenes.forEach((s) => {
-      const post = s.next && s.next.tr === "fade" ? 0.6 : 0;
+      const post = s.next && (s.next.tr === "fade" || s.next.tr === "zoom") ? 0.45 : 0;
       const vis = t >= s.start - 0.001 && t < s.end + post;
       if (!vis) { if (s.shown) { s.layer.style.display = "none"; s.shown = false; } return; }
       if (!s.shown) { s.layer.style.display = "block"; s.shown = true; }
-      if (t >= s.start) cur = s;
       const lt = t - s.start;
-      let tr = "none", op = 1, blur = 0;
-      if (s.tr === "whip" && lt < 0.2) { const q = eo(lt / 0.2); tr = `translateX(${((1 - q) * 90).toFixed(1)}px) scale(${lerp(1.08, 1, q).toFixed(4)})`; blur = (1 - q) * 16; }
-      if (s.tr === "fade") op = eio(lt / 0.6);
-      s.layer.style.transform = tr; s.layer.style.opacity = op.toFixed(3);
+      let tr = "", op = 1, blur = 0;
+      if (s.tr === "whip" && lt < 0.22) { const q = eo(lt / 0.22); tr = `translateX(${((1 - q) * 160).toFixed(1)}px) scale(${lerp(1.1, 1, q).toFixed(4)})`; blur = (1 - q) * 22; }
+      if (s.tr === "zoom" && lt < 0.45) { const q = eo(lt / 0.45); tr = `scale(${lerp(1.35, 1, q).toFixed(4)})`; blur = (1 - q) * 26; op = clamp(q * 2.5); }
+      if (s.tr === "fade") op = eio(lt / 0.5);
+      if (sh > 0) tr += ` translate(${(Math.sin(t * 91) * 14 * sh).toFixed(1)}px, ${(Math.cos(t * 77) * 10 * sh).toFixed(1)}px)`;
+      s.layer.style.transform = tr || "none"; s.layer.style.opacity = op.toFixed(3);
       s.layer.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
       s.up.forEach((u) => u(t));
     });
-    subsBox.classList.toggle("dark", !!cur.d.poster);
-    subsBox.style.top = (cur.d.subsY ?? 790) + "px";
     renderSubs(t);
     await Promise.all(pending);
   };

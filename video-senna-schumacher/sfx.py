@@ -46,7 +46,7 @@ MAPA = {
     "draw": (["js_pop1", "js_pop2", "papel_2"], 0.22, "start"),
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.24, "start"),
 }
-MIN_GAP = {"rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
+MIN_GAP = {"pop": 0.6, "tick": 0.05, "rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
            "beep": 1.0, "type": 0.07, "hit": 0.9, "whoosh": 0.35, "heavy": 2.0, "open": 2.0, "flash": 0.3, "draw": 0.8}
 PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick", "swish"}
 # "open" chega junto do "rise_short" da transição: o riser termina no instante da abertura
@@ -151,8 +151,9 @@ MUSIC = {
     "file": "assets/musica/musica.wav",
     "bar0": 0.20, "bar": 4 * 0.486,           # tempo forte do compasso na faixa (medido) e duração do compasso
     # (começa na pausa nº k | ou na palavra w, segundo da faixa onde entrar) — sempre ajustado ao compasso
-    "plano": [("t0", 0.0), ("p0", 15.0), ("p2", 124.0), ("w235", 157.0), ("p4", 194.0)],
-    "gain": 1.0, "duck": 0.62,                # sob a voz a música fica em ~38%; nas pausas, 100%
+    "plano": [("t0", 15.75), ("w183", 124.6), ("w235", 157.66), ("w279", 194.6)],
+    "gain": 0.62, "duck": 0.72,               # bem abaixo da voz (o usuário mal ouvia a narração)
+    "drop": (228, 235),                       # "E a rivalidade terminou ali. Para sempre.": a música some
 }
 
 
@@ -182,19 +183,9 @@ def music_bed(n, sp, mk, events):
         if idx: m[i0:i0 + xf] += seg[:xf]
         print(f"música: {t0:6.1f}s -> faixa {src:6.2f}s")
     g = np.ones(n)
-    for p in P:                                             # pausas: a música sobe cheia (ou some, no silêncio)
-        i0, i1 = int(p["t"] * SR), int((p["t"] + p["dur"]) * SR)
-        if p["tipo"] == "silencio":
-            a = int((p["t"] - 2.6) * SR)                    # some durante "E a rivalidade terminou ali. Para sempre."
-            g[a:i0] = np.linspace(1, 0.0, i0 - a) ** 1.6; g[i0:i1] = 0
-        else:
-            sp[i0:i1] = 0                                   # sem voz: nada de ducking (a virada aparece inteira)
-            r = int(0.12 * SR); boost = np.ones(i1 - i0) * 1.8; boost[:r] = np.linspace(1, 1.8, r); boost[-r:] = np.linspace(1.8, 1, r)
-            g[i0:i1] *= boost                               # a música toma conta na pausa
-    # depois do silêncio de Ímola a música volta baixinha e cresce até o choro em Monza
-    for p in P:
-        if p["tipo"] == "silencio":
-            i1 = int((p["t"] + p["dur"]) * SR); k = int(6.0 * SR); g[i1:i1 + k] *= np.linspace(0.15, 1, k) ** 1.3
+    d0, d1 = MUSIC["drop"]; a0, a1 = int(W[d0]["s"] * SR), int((W[d1]["s"] - 0.1) * SR)
+    g[a0:a1] = np.linspace(1, 0.02, a1 - a0) ** 1.6
+    k = int(7.0 * SR); g[a1:a1 + k] = np.linspace(0.05, 1, k) ** 1.4      # volta baixinha e cresce até Monza
     pump = np.ones(n); rel = int(0.35 * SR); env = 1 - 0.12 * np.exp(-np.arange(rel) / (0.12 * SR))
     for e in events:
         if e["k"] in ("cut", "whip", "whoosh", "flash"):
@@ -217,7 +208,7 @@ def main():
     fx = place_fx(ev, n)
     bed = place_source(ev, n)
 
-    narr = HERE / "assets/narracao_pausas.wav"
+    narr = HERE / "assets/narracao.mp3"
     voice = load_audio(narr) if narr.exists() else np.zeros(n)
     voice = np.pad(voice, (0, max(0, n - len(voice))))[:n]
 

@@ -28,8 +28,9 @@ for fid, ns in sorted(by.items()):
     x0, y0, x1, y1 = f.get("crop", [0, 0, 1, 1])
     cw, ch = int((x1 - x0) * W) // 2 * 2, int((y1 - y0) * H) // 2 * 2
     ar = cw / ch
-    scale = "scale=1920:-2:flags=lanczos" if ar >= 1.55 else "scale=-2:1080:flags=lanczos"
-    sharp = ",unsharp=5:5:0.55:5:5:0" if (cw < 1700 if ar >= 1.55 else ch < 1000) else ""
+    th = f.get("h", 1440)                                   # cobre 1080x1440 (ou só o tamanho do impresso)
+    scale = f"scale=-2:{th}:flags=lanczos" if ar >= 0.75 else f"scale={int(th * 0.75) // 2 * 2}:-2:flags=lanczos"
+    sharp = ",unsharp=5:5:0.6:5:5:0" if ch < th * 0.8 else ""
     vf = f"fps=30,crop={cw}:{ch}:{int(x0 * W)}:{int(y0 * H)},{scale}{sharp}"
     todo = sorted(n for n in ns if not (out / f"{n:06d}.jpg").exists())
     runs, cur = [], []
