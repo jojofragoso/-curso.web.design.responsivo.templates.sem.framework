@@ -59,8 +59,9 @@ window.SCENES = [
   { w: 164, video: { f: "lap1", src: 12, car: true }, cuts: [{ at: 172, photo: "dupla_93", fy: 0.3, z0: 1.0, z1: 1.06 }] },
 
   // 1994: o rei contra o herdeiro
-  { w: 183, poster: { cuts: [{ photo: "senna_balaclava", x: 560, h: 760, cx: 560, cy: 600, r: 330 }],
-    cards: [{ photo: "schumi_dekra", x: 1380, y: 590, w: 720, h: 470, fx: 0.62, fy: 0.3, rot: 2.5, at: 189 }],
+  { w: 183, poster: { cuts: [],
+    cards: [{ photo: "senna_champanhe", x: 560, y: 600, w: 600, h: 690, fx: 0.5, fy: 0.25, rot: -3, at: 187 },
+            { photo: "schumi_dekra", x: 1370, y: 600, w: 820, h: 540, fx: 0.62, fy: 0.3, rot: 2.5, at: 189 }],
     giant: [{ text: "1994", y: 120, size: 600 }],
     labels: [{ text: "O REI", x: 560, y: 60, at: 188 }, { text: "O HERDEIRO", x: 1380, y: 60, at: 190 }] }, em: [191], subsY: 860 },
   { w: 192, video: { f: "doc", src: 308.5, fy: 0.35 }, em: [202],

@@ -144,88 +144,78 @@ def muffle_mask(events, n):
     return np.where(mk > 0, np.clip(sm, 0, 1), 0)
 
 
-# ------------------------------------------------------------------ trilha (música que o usuário mandou)
-# Plano por índice de palavra (timing.json): onde a música pula para a parte cheia, onde some (tensão) e onde cresce.
+# ------------------------------------------------------------------ trilha ("Back To Black", mandada pelo usuário)
+# A música conversa com a narração: baixa sob a voz, cheia nas pausas (build/pausas.json, feitas por pausas.py),
+# com a virada caindo no tempo forte exatamente quando a voz para. Trechos da faixa por palavra (timing.json).
 MUSIC = {
     "file": "assets/musica/musica.wav",
-    "jump": (23, 26.0),            # na palavra 23 (a corrida na chuva) a música pula para 26 s da faixa (entra a batida)
-    "drop": [(113, 121)],          # "...quem tinham acabado de ignorar": a música some; volta com tudo em "Mônaco"
-    "swell": [(197, 206), (282, 296)],   # "o domínio" e "o mundo inteiro nunca mais esquecer"
-    "gain": 1.5, "duck": 0.35,
+    "bar0": 0.20, "bar": 4 * 0.486,           # tempo forte do compasso na faixa (medido) e duração do compasso
+    # (começa na pausa nº k | ou na palavra w, segundo da faixa onde entrar) — sempre ajustado ao compasso
+    "plano": [("t0", 0.0), ("p0", 15.0), ("p2", 124.0), ("w235", 157.0), ("p4", 194.0)],
+    "gain": 1.0, "duck": 0.62,                # sob a voz a música fica em ~38%; nas pausas, 100%
 }
 
 
-BEAT0, BEAT = 26.285, 60 / 107.95        # grade de batidas da faixa (medida na própria música)
-PUMP = {"cut", "whip", "whoosh", "open", "hit", "flash", "swish"}
-
-
 def music_bed(n, sp, mk, events):
-    """Trilha que conversa com os efeitos: as batidas caem nos cortes, a música 'respira' em cada whoosh/impacto,
-    some antes da virada e volta numa batida."""
     f = HERE / MUSIC["file"]
     if not f.exists(): return np.zeros((n, 2))
     W = json.loads((HERE / "timing.json").read_text())["words"]
-    Tw = lambda i: W[min(i, len(W) - 1)]["s"]
-    # estéreo, tom original, sem eco (o usuário achou a versão tratada baixa e "rouca")
+    P = json.loads((HERE / "build/pausas.json").read_text()) if (HERE / "build/pausas.json").exists() else []
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "aresample=48000:resampler=soxr",
                           "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     Y = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2)
-    Y = Y / (np.sqrt((Y[int(40 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.09
-    return np.stack([music_chan(Y[:, c], n, sp, mk, events, Tw) for c in (0, 1)], 1)
-
-
-_SRC = {}
-_PRINTED = set()
-def music_chan(y, n, sp, mk, events, Tw):
-    cuts = np.array(sorted(e["t"] for e in events if e["k"] in ("cut", "whip", "open", "flash")))
-
-    def best_src(t0, t1, lo):
-        """offset da faixa (a partir de 'lo', numa batida) que faz mais batidas caírem nos cortes de [t0, t1)"""
-        cs = cuts[(cuts >= t0) & (cuts < t1)]; best = (-1, lo)
-        for d in np.linspace(0, BEAT, 48, endpoint=False):
-            src = lo + d
-            ph = ((cs - t0 + src - BEAT0) / BEAT) % 1; dist = np.minimum(ph, 1 - ph) * BEAT
-            sc = np.exp(-(dist / 0.045) ** 2).sum() + 0.8 * (d < 0.02 or d > BEAT - 0.02)   # leve preferência: batida no próprio corte
-            if sc > best[0]: best = (sc, src)
-        return best[1]
-
-    tj = Tw(MUSIC["jump"][0]) - 0.05; tr = Tw(MUSIC["drop"][0][1]) - 0.05
-    m = np.zeros(n)
-    a = y[:int(tj * SR)]; m[:len(a)] = a
-    for (t0, t1, lo) in [(tj, tr, BEAT0), (tr, n / SR, BEAT0 + 16 * 4 * BEAT)]:
-        src = _SRC.setdefault(t0, best_src(t0, t1, lo)); i0, i1 = int(t0 * SR), min(n, int(t1 * SR) + int(0.05 * SR))
-        b = y[int(src * SR):int(src * SR) + (i1 - i0)]; seg = np.zeros(i1 - i0); seg[:len(b)] = b
-        x = int(0.03 * SR); seg[:x] *= np.linspace(0, 1, x)
-        if t0 == tj: m[i0:i0 + len(seg)] = m[i0:i0 + len(seg)] * 0 + seg
-        else:
-            xf = int(0.05 * SR); seg[:xf] *= np.linspace(0, 1, xf); m[i0:i0 + xf] *= np.linspace(1, 0, xf); m[i0:i1] = np.r_[m[i0:i0 + xf], np.zeros(i1 - i0 - xf)] + seg
-        if len(_SRC) and y is not None and t0 not in _PRINTED: _PRINTED.add(t0); print(f"música: trecho {t0:.1f}-{t1:.1f}s começa em {src:.2f}s da faixa")
+    Y = Y / (np.sqrt((Y[int(60 * SR):int(150 * SR)] ** 2).mean()) + 1e-9) * 0.085
+    b0, bar = MUSIC["bar0"], MUSIC["bar"]
+    def when(k):
+        if k == "t0": return 0.0
+        if k[0] == "p": return P[int(k[1:])]["t"]
+        return W[int(k[1:])]["s"] - 0.25
+    plano = [(when(k), b0 + round((src - b0) / bar) * bar) for k, src in MUSIC["plano"]]
+    m = np.zeros((n, 2)); xf = int(0.06 * SR)
+    for idx, (t0, src) in enumerate(plano):
+        t1 = plano[idx + 1][0] if idx + 1 < len(plano) else n / SR
+        i0, i1 = int(t0 * SR), min(n, int(t1 * SR) + xf)
+        seg = Y[int(src * SR):int(src * SR) + (i1 - i0)].copy()
+        if len(seg) < i1 - i0: seg = np.r_[seg, np.zeros((i1 - i0 - len(seg), 2))]
+        if idx: seg[:xf] *= np.linspace(0, 1, xf)[:, None]; m[i0:i0 + xf] *= np.linspace(1, 0, xf)[:, None]
+        m[i0 + (xf if idx else 0):i1] = seg[(xf if idx else 0):]
+        if idx: m[i0:i0 + xf] += seg[:xf]
+        print(f"música: {t0:6.1f}s -> faixa {src:6.2f}s")
     g = np.ones(n)
-    for (w0, w1) in MUSIC["drop"]:
-        i0, i1 = int((Tw(w0)) * SR), int((Tw(w1) - 0.2) * SR)
-        g[i0:i1] = np.linspace(1, 0.04, i1 - i0) ** 1.5; g[i1:int(Tw(w1) * SR)] = 0.02
-    for (w0, w1) in MUSIC["swell"]:
-        i0, i1 = int((Tw(w0) - 0.3) * SR), int(Tw(w1) * SR)
-        g[i0:i1] *= 1 + 0.45 * np.sin(np.linspace(0, np.pi, i1 - i0)) ** 0.5
-    # respiração (sidechain): a música abaixa um pouco em cada whoosh/impacto e volta em 0,35 s — o efeito "entra" nela
-    pump = np.ones(n); rel = int(0.35 * SR); env = 1 - 0.15 * np.exp(-np.arange(rel) / (0.12 * SR))
+    for p in P:                                             # pausas: a música sobe cheia (ou some, no silêncio)
+        i0, i1 = int(p["t"] * SR), int((p["t"] + p["dur"]) * SR)
+        if p["tipo"] == "silencio":
+            a = int((p["t"] - 2.6) * SR)                    # some durante "E a rivalidade terminou ali. Para sempre."
+            g[a:i0] = np.linspace(1, 0.0, i0 - a) ** 1.6; g[i0:i1] = 0
+        else:
+            sp[i0:i1] = 0                                   # sem voz: nada de ducking (a virada aparece inteira)
+    # depois do silêncio de Ímola a música volta baixinha e cresce até o choro em Monza
+    for p in P:
+        if p["tipo"] == "silencio":
+            i1 = int((p["t"] + p["dur"]) * SR); k = int(6.0 * SR); g[i1:i1 + k] *= np.linspace(0.15, 1, k) ** 1.3
+    pump = np.ones(n); rel = int(0.35 * SR); env = 1 - 0.12 * np.exp(-np.arange(rel) / (0.12 * SR))
     for e in events:
-        if e["k"] in PUMP:
+        if e["k"] in ("cut", "whip", "whoosh", "flash"):
             i = int((e["t"] + 0.02) * SR); j = min(n, i + rel)
             if 0 <= i < n: pump[i:j] = np.minimum(pump[i:j], env[: j - i])
-    lp = sosfilt(butter(4, 600, "lowpass", fs=SR, output="sos"), m) * 1.5
-    m = m * (1 - mk) + lp * mk * 0.8
-    fin = np.ones(n); k = int((n / SR - 3.5) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
-    return m * g * pump * fin * MUSIC["gain"] * (1 - MUSIC["duck"] * sp)
+    lp = np.stack([sosfilt(butter(4, 600, "lowpass", fs=SR, output="sos"), m[:, c]) for c in (0, 1)], 1) * 1.4
+    m = m * (1 - mk)[:, None] + lp * (mk * 0.85)[:, None]
+    fin = np.ones(n); k = int((n / SR - 4.0) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
+    duck = 1 - MUSIC["duck"] * np.clip(sp, 0, 1)
+    return m * (g * pump * fin * duck * MUSIC["gain"])[:, None]
 
 
 def main():
     data = json.loads((HERE / "build/events.json").read_text())
     dur = data["duration"]; n = int(SR * dur); ev = data["events"]
+    pz = HERE / "build/pausas.json"
+    if pz.exists():                                            # riser suave chegando em cada virada da música
+        ev = sorted(ev + [{"t": p["t"] - 1.1, "k": "rise_short", "v": None} for p in json.loads(pz.read_text()) if p["tipo"] == "musica"],
+                    key=lambda e: e["t"])
     fx = place_fx(ev, n)
     bed = place_source(ev, n)
 
-    narr = HERE / "assets/narracao.mp3"
+    narr = HERE / "assets/narracao_pausas.wav"
     voice = load_audio(narr) if narr.exists() else np.zeros(n)
     voice = np.pad(voice, (0, max(0, n - len(voice))))[:n]
 
