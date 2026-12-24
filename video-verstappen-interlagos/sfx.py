@@ -26,7 +26,7 @@ MAPA = {
     "impact_soft": (["js_click1", "js_click2"], 0.10, "start"),
     "hit": (["low_slow_whoosh", "hollow_whoosh"], 0.20, "peak"),
     "heavy": (["low_rise"], 0.0, "end"),
-    "intro": (["thunder"], 0.42, "start"),
+    "intro": (["intro_capcut"], 0.55, "start"),
     "open": (["cinematic_whoosh", "low_slow_whoosh"], 0.30, "peak"),
     "slam": (["soft_whoosh"], 0.0, "start"),
     "crash": (["cinematic_whoosh"], 0.40, "peak"),

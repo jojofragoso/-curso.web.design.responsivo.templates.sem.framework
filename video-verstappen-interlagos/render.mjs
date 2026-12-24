@@ -11,7 +11,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const out = args[0] && !args[0].startsWith("--") ? args[0] : "build/video_sem_audio.mp4";
 const FPS = 30;
 // cor do estilo editorial: tudo em preto e branco, menos os vermelhos (McLaren, macacão, gráficos)
-const GRADE = args.includes("--cor") ? "null" : "eq=contrast=1.08:saturation=1.07:brightness=-0.005,colorbalance=bs=0.03:bm=0.02:rh=0.02";
+const GRADE = args.includes("--cor") ? "null" : "eq=contrast=1.08:saturation=1.05:brightness=-0.01,colorbalance=rs=-0.04:bs=0.05:rh=0.05:gh=0.01:bh=-0.04,curves=master='0/0.03 0.25/0.22 0.75/0.79 1/0.97',noise=alls=3:allf=t";
 const workers = +opt("--workers", 3);
 fs.mkdirSync("build", { recursive: true });
 

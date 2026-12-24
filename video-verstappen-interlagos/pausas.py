@@ -15,7 +15,7 @@ BAR = 4 * BEAT
 # (pausa antes da palavra w, duração, tipo[, extra]) — "musica": a voz para e a música abre limpa com o compilado;
 # "galvao": a voz para e entra a narração original do Galvão Bueno (extra = segundo do .mov)
 PAUSAS = [
-    (0, 1.8, "intro"),                # INTERLAGOS: imagem desfocando para nítida, música abafada + estrondo
+    (0, 3.0, "intro"),                # INTERLAGOS: imagem desfocando para nítida, música abafada + estrondo
     (21, 15.4, "galvao", 129.1),      # "...lembrar do Senna." -> Galvão: "lado a lado... show de Max Verstappen"
     (81, 2 * BAR, "orig", 22.2),      # "...Sem medo nenhum." -> narração em inglês: "Max Verstappen overtaking Nico Rosberg"
     (142, 2 * BAR, "musica"),         # "Não acabou."

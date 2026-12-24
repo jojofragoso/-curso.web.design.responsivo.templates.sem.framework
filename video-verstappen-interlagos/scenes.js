@@ -18,7 +18,7 @@ const MC = (src, o) => Object.assign({ f: "mc", src, z0: 1.08, z1: 1.0, car: tru
 window.SCENES = [
   // ---------------------------------------------------------------- abertura: aérea de Interlagos na chuva + INTERLAGOS
   { w: 0, p: 0, full: { f: "aer", src: 3.0, z0: 1.16, z1: 1.04 },
-    intro: 1.5, fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 395, size: 250, atT: 0, untilT: 1.75 }] },
+    intro: 2.6, fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 430, size: 200, atT: 0, untilT: 2.9 }] },
   { w: 0, tr: "depth", em: [0, 1], full: { f: "aer", src: 21.0, z0: 1.0, z1: 1.08 },
     cuts: [{ at: 2, f: "hl", src: 27.6, z0: 1.12, z1: 1.0, car: true }] },
   { w: 5, em: [10, 13], full: MC(11.3, { z0: 1.12, z1: 1.0 }),
