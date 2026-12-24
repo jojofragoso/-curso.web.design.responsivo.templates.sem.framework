@@ -145,6 +145,8 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   (evite sequências de frases curtas de impacto, "E então veio...", metáforas prontas).
 - Deixe espaços para áudios originais marcantes (narração do Galvão, entrevistas) e diga onde entram.
 - Corrida com ultrapassagens: faça um **compilado rápido** das ultrapassagens e curvas, com muitos clipes.
+- **Enquanto a narração fala, a filmagem da pista corre solta** em tela cheia (o carro dele andando, curvas,
+  ultrapassagens), trocando de clipe no ritmo; gráficos e troca de foco só como pausa entre os blocos.
 
 ## Retorno do Senna x Schumacher (v1 em 16:9, rejeitada: "vídeo podre")
 - Formato **3:4 (1080x1440)** para esse tipo de vídeo; nada de faixas desfocadas nas laterais.
