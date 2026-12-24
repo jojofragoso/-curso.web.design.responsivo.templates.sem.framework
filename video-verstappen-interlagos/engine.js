@@ -40,7 +40,7 @@
     return frameSrc(m.f, m.src + Math.max(0, tt - t0) * (m.speed ?? 1));
   }
   function evita(m) {          // pula as vinhetas/transições da transmissão (build/banidos.js)
-    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null || m.sync || m.f === "gv" || m.f === "sx") return;
+    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null || m.sync || m.f === "gv" || m.f === "sx" || m.f === "ic") return;
     const need = (m.t1 - m.t0) * (m.speed ?? 1) + 0.05;
     for (let k = 0; k < 40; k++) { const hit = B.find(([a, b]) => m.src < b && m.src + need > a); if (!hit) return; m.src = hit[1] + 0.04; }
   }
@@ -81,6 +81,7 @@
       img.style.transformOrigin = `50% ${(fy * 100).toFixed(1)}%`;
       const dx = 5 * Math.sin(t * 0.5 + s.k), dy = 3 * Math.sin(t * 0.37 + s.k * 1.7);
       img.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(z * 1.02).toFixed(4)})`;
+      if (g.raw) img.style.transform = "scale(0.9709)";       // vídeo do usuário (CapCut): exatamente como veio
       const ib = d.intro ? (1 - eio(clamp((t - s.start) / d.intro))) * 22 : 0;
       { const f0 = filt(g.gray == null ? Object.assign({}, g, { gray: d.gray }) : g); const f1 = f0 === "none" ? "" : f0;
         img.style.filter = (f1 + (ib > 0.3 ? ` blur(${ib.toFixed(1)}px)` : "")).trim() || "none"; }

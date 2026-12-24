@@ -8,6 +8,7 @@ window.FILES = {
   "ov":  { "path": "assets/drive/91Cue3m2iwd7rCV.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
   "sv":  { "path": "assets/drive/6hXIhFWLcBfvQZJ.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
   "sx":  { "path": "assets/drive/senna_extra.mov", "h": 1080 },
+  "ic":  { "path": "assets/ref/intro_capcut.mov", "h": 1080 },
   "gv":  { "path": "assets/drive/copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov", "crop": [0.15, 0.14, 0.88, 0.85], "h": 1080 }
 };
 
@@ -17,10 +18,8 @@ const MC = (src, o) => Object.assign({ f: "mc", src, z0: 1.08, z1: 1.0, car: tru
 
 window.SCENES = [
   // ---------------------------------------------------------------- abertura: aérea de Interlagos na chuva + INTERLAGOS
-  { w: 0, p: 0, full: { f: "aer", src: 3.0, z0: 1.16, z1: 1.04 },
-    intro: 1.7, fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 430, size: 200, atT: 0, untilT: 1.7 }] },
-  { w: 0, tr: "depth", em: [0, 1], full: { f: "aer", src: 21.0, z0: 1.0, z1: 1.08 },
-    cuts: [{ at: 2, f: "hl", src: 27.6, z0: 1.12, z1: 1.0, car: true }] },
+  { w: 0, p: 0, tr: "cut", full: { f: "ic", src: 0, raw: true, mute: true } },
+  { w: 0, tr: "cut", em: [0, 1], full: { f: "ic", src: 2.95, raw: true, mute: true, cont: 2.95 } },
   { w: 5, em: [10, 13], full: MC(11.3, { z0: 1.12, z1: 1.0 }),
     cuts: [{ at: 10, f: "mc", src: 14.2, z0: 1.05, z1: 1.15, car: true }] },
   { w: 12, tr: "depth", em: [12, 13], focus: { word: "19", wordSize: 560, wordAt: 12,
