@@ -40,7 +40,7 @@
     return frameSrc(m.f, m.src + Math.max(0, tt - t0) * (m.speed ?? 1));
   }
   function evita(m) {          // pula as vinhetas/transições da transmissão (build/banidos.js)
-    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null || m.sync || m.f === "gv") return;
+    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null || m.sync || m.f === "gv" || m.f === "sx") return;
     const need = (m.t1 - m.t0) * (m.speed ?? 1) + 0.05;
     for (let k = 0; k < 40; k++) { const hit = B.find(([a, b]) => m.src < b && m.src + need > a); if (!hit) return; m.src = hit[1] + 0.04; }
   }
