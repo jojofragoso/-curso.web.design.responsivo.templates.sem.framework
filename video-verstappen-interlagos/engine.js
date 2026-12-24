@@ -5,7 +5,7 @@
 (() => {
   const W = 1920, H = 1080;
   const PZ = TIMING.pauses || [], BEAT = TIMING.beat || { b0: 0, dt: 0.5 };
-  const words = TIMING.words, DUR = TIMING.duration;
+  const words = TIMING.words.map((x) => Object.assign({}, x, { w: x.w.replace(/!/g, "") })), DUR = TIMING.duration;
   const T = (i) => words[Math.min(i, words.length - 1)].s;
   const TE = (i) => words[Math.min(i, words.length - 1)].e;
   const stage = document.getElementById("stage");
@@ -40,7 +40,7 @@
     return frameSrc(m.f, m.src + Math.max(0, tt - t0) * (m.speed ?? 1));
   }
   function evita(m) {          // pula as vinhetas/transições da transmissão (build/banidos.js)
-    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null) return;
+    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null || m.sync || m.f === "gv") return;
     const need = (m.t1 - m.t0) * (m.speed ?? 1) + 0.05;
     for (let k = 0; k < 40; k++) { const hit = B.find(([a, b]) => m.src < b && m.src + need > a); if (!hit) return; m.src = hit[1] + 0.04; }
   }

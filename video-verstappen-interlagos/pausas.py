@@ -15,9 +15,9 @@ BAR = 4 * BEAT
 # (pausa antes da palavra w, duração, tipo[, extra]) — "musica": a voz para e a música abre limpa com o compilado;
 # "galvao": a voz para e entra a narração original do Galvão Bueno (extra = segundo do .mov)
 PAUSAS = [
-    (0, 3.0, "intro"),                # INTERLAGOS: imagem desfocando para nítida, música abafada + estrondo
+    (0, 1.9, "intro"),                # INTERLAGOS: imagem desfocando para nítida, música abafada + estrondo
     (21, 15.4, "galvao", 129.1),      # "...lembrar do Senna." -> Galvão: "lado a lado... show de Max Verstappen"
-    (81, 2 * BAR, "orig", 22.2),      # "...Sem medo nenhum." -> narração em inglês: "Max Verstappen overtaking Nico Rosberg"
+    (64, 3 * BAR, "orig", 20.4),      # VIRADA da música (seg. 40 da faixa): Max passa o Rosberg por fora, narração em inglês
     (142, 2 * BAR, "musica"),         # "Não acabou."
     (159, 2 * BAR, "musica"),         # compilado antes de "Em quinze voltas"
     (203, 9.4, "galvao", 158.5),      # "os mecânicos eram apaixonados pelo Ayrton Senna..."
@@ -44,10 +44,13 @@ novo = []
 for i, x in enumerate(W):
     s = sum(P[1] for P in PAUSAS if i >= P[0])
     novo.append({**x, "s": round(x["s"] + s, 3), "e": round(x["e"] + s, 3)})
-out = {**orig, "words": novo, "duration": round(orig["duration"] + desl, 3), "pauses": info, "beat": {"b0": 0.32, "dt": BEAT}}
+VIRADA = 0.32 + 68 * BEAT                       # o ponto de virada da faixa (~39,8 s)
+off = max(0.0, next(p["t"] for p in info if p["tipo"] == "orig") - VIRADA)   # a faixa começa adiantada por off
+out = {**orig, "words": novo, "duration": round(orig["duration"] + desl, 3), "pauses": info,
+       "beat": {"b0": round((0.32 - off) % BEAT, 4), "dt": BEAT}, "music_offset": round(off, 3)}
 (HERE / "timing.json").write_text(json.dumps(out, ensure_ascii=False))
 (HERE / "timing.js").write_text("window.TIMING=" + json.dumps(out, ensure_ascii=False) + ";")
 (HERE / "build").mkdir(exist_ok=True)
 (HERE / "build/pausas.json").write_text(json.dumps(info))
-print(f"{len(PAUSAS)} pausas, +{desl:.1f}s; duração nova {out['duration']:.1f}s")
+print("música adiantada", round(off, 2), "s");print(f"{len(PAUSAS)} pausas, +{desl:.1f}s; duração nova {out['duration']:.1f}s")
 for p in info: print(f"  pausa {p['tipo']:8s} em {p['t']:6.1f}s por {p['dur']:.1f}s (antes de '{W[p['w']]['w']}')")

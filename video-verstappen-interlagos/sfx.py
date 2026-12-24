@@ -157,6 +157,7 @@ def music_bed(n, sp, events):
                           "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     Y = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2)
     Y = Y / (np.sqrt((Y[int(20 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.085
+    off = int(json.loads((HERE / "timing.json").read_text()).get("music_offset", 0) * SR); Y = Y[off:]
     m = np.zeros((n, 2)); k = min(n, len(Y)); m[:k] = Y[:k]
     # abafada só no começo (intro + primeira frase); no 1º Galvão a música "cai" e segue normal até o fim
     drop = next(p["t"] for p in P if p["tipo"] == "galvao")

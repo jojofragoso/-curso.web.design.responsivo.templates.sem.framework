@@ -21,6 +21,12 @@ for k, f in FILES.items():
             if j - i >= 3: bad.append([round(i / FPS - 0.25, 2), round((j + 1) / FPS + 0.25, 2)])
             i = j + 1
         else: i += 1
+    # cortes secos dentro da fonte (1 quadro de mudança grande): marcados como trecho mínimo, para nenhum
+    # segmento do vídeo atravessar um corte da fonte ("tremida"/troca de imagem do nada)
+    for i in np.where(d > max(18.0, np.percentile(d, 97)))[0]:
+        t = (i + 1) / FPS
+        if not any(a <= t <= b for a, b in bad): bad.append([round(t - 0.06, 2), round(t + 0.06, 2)])
+    bad.sort()
     out[k] = bad
     print(k, len(bad), bad[:40])
 (HERE / "build/banidos.json").write_text(json.dumps(out))

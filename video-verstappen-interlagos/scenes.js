@@ -3,10 +3,10 @@
 // FILES: JSON estrito (frames16.py lê este bloco). crop = parte útil [x0,y0,x1,y1]; h = altura dos quadros extraídos.
 window.FILES = {
   "aer": { "path": "assets/drive/fuWKN1ACYHPcdJW.mp4", "h": 1080 },
-  "hl":  { "path": "assets/drive/hXZ1bPVvh0pB6rS.mp4", "h": 1080 },
-  "mc":  { "path": "assets/drive/4DU6aCeCZu745dx.mp4", "h": 1080 },
-  "ov":  { "path": "assets/drive/91Cue3m2iwd7rCV.mp4", "h": 1080 },
-  "sv":  { "path": "assets/drive/6hXIhFWLcBfvQZJ.mp4", "h": 1080 },
+  "hl":  { "path": "assets/drive/hXZ1bPVvh0pB6rS.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
+  "mc":  { "path": "assets/drive/4DU6aCeCZu745dx.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
+  "ov":  { "path": "assets/drive/91Cue3m2iwd7rCV.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
+  "sv":  { "path": "assets/drive/6hXIhFWLcBfvQZJ.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
   "sx":  { "path": "assets/drive/senna_extra.mov", "h": 1080 },
   "gv":  { "path": "assets/drive/copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov", "crop": [0.15, 0.14, 0.88, 0.85], "h": 1080 }
 };
@@ -18,7 +18,7 @@ const MC = (src, o) => Object.assign({ f: "mc", src, z0: 1.08, z1: 1.0, car: tru
 window.SCENES = [
   // ---------------------------------------------------------------- abertura: aérea de Interlagos na chuva + INTERLAGOS
   { w: 0, p: 0, full: { f: "aer", src: 3.0, z0: 1.16, z1: 1.04 },
-    intro: 2.6, fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 430, size: 200, atT: 0, untilT: 2.9 }] },
+    intro: 1.7, fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 430, size: 200, atT: 0, untilT: 1.7 }] },
   { w: 0, tr: "depth", em: [0, 1], full: { f: "aer", src: 21.0, z0: 1.0, z1: 1.08 },
     cuts: [{ at: 2, f: "hl", src: 27.6, z0: 1.12, z1: 1.0, car: true }] },
   { w: 5, em: [10, 13], full: MC(11.3, { z0: 1.12, z1: 1.0 }),
@@ -45,11 +45,11 @@ window.SCENES = [
     fx: [{ t: "big", text: "2×", center: true, y: 60, size: 400, at: 61, cls: "red" }] },
 
   // ---------------------------------------------------------------- passou o Rosberg por fora (troca de foco)
+  { w: 64, p: 2, tr: "depth", full: OV(20.4, { mute: true, sync: true }) },
   { w: 64, tr: "depth", subs: true, em: [68, 73, 75], focus: { word: "ROSBERG", word2: "POR FORA", red2: true, wordSize: 320, wordAt: 64, swap: 71,
       a: { name: "rosberg_retrato", ar: 0.935, xf: 700, xb: 1350 }, b: { name: "max_espanha_olhar", ar: 0.805, xf: 1200, xb: 560 } } },
   { w: 76, tr: "depth", em: [77, 79], full: OV(21.5, { z0: 1.0, z1: 1.08 }) },
   // virada 2: a ultrapassagem
-  { w: 81, p: 2, tr: "depth", full: OV(22.2, { z0: 1.0, z1: 1.0, mute: true }) },
 
   // ---------------------------------------------------------------- o susto
   { w: 81, tr: "depth", em: [84], full: OV(43.4, { z0: 1.12, z1: 1.0 }) },
@@ -104,8 +104,8 @@ window.SCENES = [
 // falas do Galvão (tempo desde o início da pausa)
 const CAP = {
   GALVAO1: [{ dt: 0.0, text: "aí não dá... deu?" }, { dt: 1.0, text: "não deu ainda não..." }, { dt: 4.4, text: "lado a lado..." },
-            { dt: 7.1, text: "lá vem ele e já foi pro pódio," }, { dt: 9.5, text: "<em>MAX VERSTAPPEN!</em>" }, { dt: 11.9, text: "um show de Max Verstappen<br>em <em>INTERLAGOS!</em>" }],
+            { dt: 7.1, text: "lá vem ele e já foi pro pódio," }, { dt: 9.5, text: "<em>MAX VERSTAPPEN</em>" }, { dt: 11.9, text: "um show de Max Verstappen<br>em <em>INTERLAGOS</em>" }],
   GALVAO2: [{ dt: 0.0, text: "os mecânicos eram apaixonados<br>pelo <em>AYRTON SENNA</em>" }, { dt: 2.6, text: "por causa disso,<br>as ultrapassagens..." },
-            { dt: 5.7, text: "e os mecânicos estão apaixonados<br>pelo <em>VERSTAPPEN!</em>" }],
+            { dt: 5.7, text: "e os mecânicos estão apaixonados<br>pelo <em>VERSTAPPEN</em>" }],
 };
 window.SCENES.forEach((d) => (d.fx || []).forEach((fx) => { if (fx.t === "cap" && typeof fx.items === "string") fx.items = CAP[fx.items]; }));
