@@ -151,6 +151,8 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
 - **Estrutura em blocos (Verstappen):** narração com música abafada → pausa da voz → música abre limpa →
   compilado de 3–5 s com clipes curtos de ultrapassagens/curvas (tuf-tuf-tuf), som de motor dos clipes e efeitos →
   narração volta. Repetir 3–4 vezes. Legenda no centro, palavra-chave em MAIÚSCULAS, o resto minúsculo.
+  **Música corrida, sem cortes nem saltos de trecho** (nada de pular para outra parte da faixa); muda só abafado/limpo e volume.
+  Da referência copie só a proporção e o som, não a estética.
 - **Abertura cinematográfica (Verstappen Interlagos 2016):** imagens aéreas de Interlagos na chuva em tela cheia,
   impacto grave, o nome **"INTERLAGOS"** grande, branco, no meio da tela, sozinho (sem legenda por cima). Só depois
   dele a legenda dinâmica começa, embaixo no centro, seguindo a voz.

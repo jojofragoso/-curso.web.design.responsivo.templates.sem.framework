@@ -143,3 +143,6 @@ Vídeo 1024x576, 61 s. Análise:
   à esquerda ("VERSTAPPEN / RED BULL").
 - A legenda da referência é itálica: **não copiar isso** (regra: só fonte reta). Use a legenda Poppins aprovada,
   alternando: **palavra-chave em MAIÚSCULAS** (grande) e o resto em minúsculas.
+- **O que copiar desta referência (decisão do usuário): só a proporção 16:9 sem bordas borradas e o jeito do som**
+  (narração com música abafada que abre limpa na virada). **Não copiar a estética** (cor, legenda, nome no canto).
+  A **música toca corrida, do começo ao fim, sem cortar nem pular trechos**; só o filtro abafado/limpo e o volume mudam.
