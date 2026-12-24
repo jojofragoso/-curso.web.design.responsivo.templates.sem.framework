@@ -1,44 +1,38 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: P; src: url(assets/fonts/poppins-800.woff2); font-weight: 800; }
-@font-face { font-family: P; src: url(assets/fonts/poppins-700.woff2); font-weight: 700; }
 @font-face { font-family: P; src: url(assets/fonts/poppins-500.woff2); font-weight: 500; }
-body { margin: 0; background: #000; }
-.c { position: relative; overflow: hidden; font-family: P; color: #fff; }
-.bg { position: absolute; inset: -40px; background: url(build/capa_bg.jpg) center/cover; filter: blur(6px) brightness(.45) saturate(1.1); }
-.sh { position: absolute; inset: 0; }
-.cut { position: absolute; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
-.ring { position: absolute; border-radius: 50%; background: #e3261b; }
-.k { font-weight: 500; letter-spacing: .14em; color: #ddd; }
-.t { font-weight: 800; line-height: .98; text-transform: uppercase; }
-.t em { font-style: normal; color: #ff2a1f; }
-.tag { display: inline-block; background: #fff; color: #111; font-weight: 800; }
-.tag b { color: #e3261b; }
-/* YouTube 1280x720 */
+body { margin: 0; background: #888; }
+.c { position: relative; overflow: hidden; font-family: P; background: #f4f2ee; }
+.w { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; color: #e3261b; line-height: .86; letter-spacing: -.02em; white-space: nowrap; }
+.w.o { color: transparent; -webkit-text-stroke: 4px #e3261b; }
+.cut { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; }
+.k { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; color: #141414; text-transform: uppercase; }
+.k em { font-style: normal; color: #e3261b; }
+.s { position: absolute; left: 0; right: 0; text-align: center; font-weight: 500; letter-spacing: .2em; color: #666; }
 #yt { width: 1280px; height: 720px; }
-#yt .sh { background: linear-gradient(90deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,0) 100%); }
-#yt .ring { width: 560px; height: 560px; right: 40px; top: 110px; }
-#yt .cut { height: 700px; right: 20px; bottom: 0; }
-#yt .txt { position: absolute; left: 60px; top: 90px; width: 700px; }
-#yt .k { font-size: 30px; }
-#yt .t { font-size: 96px; margin-top: 14px; }
-#yt .tag { font-size: 44px; padding: 8px 20px; margin-top: 30px; }
-/* TikTok 1080x1920 */
+#yt .w { font-size: 205px; top: 250px; }
+#yt .cut { height: 560px; }
+#yt .k { font-size: 50px; top: 70px; }
+#yt .s { font-size: 24px; top: 36px; }
 #tt { width: 1080px; height: 1920px; }
-#tt .sh { background: linear-gradient(180deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,.55) 100%); }
-#tt .ring { width: 820px; height: 820px; left: 130px; top: 1030px; }
-#tt .cut { width: 1000px; left: 40px; bottom: 120px; }
-#tt .txt { position: absolute; left: 0; right: 0; top: 180px; text-align: center; }
-#tt .k { font-size: 40px; }
-#tt .t { font-size: 120px; margin-top: 20px; }
-#tt .tag { font-size: 56px; padding: 10px 26px; margin-top: 36px; }
+#tt .w { font-size: 300px; top: 900px; }
+#tt .cut { width: 1050px; }
+#tt .k { font-size: 70px; top: 250px; line-height: 1.08; }
+#tt .s { font-size: 34px; top: 190px; }
 </style></head><body>
-<div class="c" id="yt"><div class="bg"></div><div class="sh"></div><div class="ring"></div>
-<img class="cut" src="assets/fotos/focus/max_punho.png">
-<div class="txt"><div class="k">MAX VERSTAPPEN • INTERLAGOS 2016</div><div class="t">O dia em que Interlagos viu o <em>Senna</em> de novo</div>
-<div class="tag">DE <b>16º</b> A <b>3º</b> EM 15 VOLTAS</div></div></div>
+<div class="c" id="yt">
+  <div class="s">INTERLAGOS • 2016</div>
+  <div class="k">O dia em que Interlagos viu o <em>Senna</em> de novo</div>
+  <div class="w">VERSTAPPEN</div>
+  <img class="cut" src="assets/fotos/focus/max_punho.png">
+  <div class="w o">VERSTAPPEN</div>
+</div>
 <div style="height:40px"></div>
-<div class="c" id="tt"><div class="bg"></div><div class="sh"></div><div class="ring"></div>
-<img class="cut" src="assets/fotos/focus/max_punho.png">
-<div class="txt"><div class="k">MAX VERSTAPPEN • INTERLAGOS 2016</div><div class="t">O dia em que<br>Interlagos<br>viu o <em>Senna</em><br>de novo</div>
-<div class="tag">DE <b>16º</b> A <b>3º</b> EM 15 VOLTAS</div></div></div>
+<div class="c" id="tt">
+  <div class="s">INTERLAGOS • 2016</div>
+  <div class="k">O dia em que Interlagos<br>viu o <em>Senna</em> de novo</div>
+  <div class="w">MAX<br><span style="font-size:.55em">VERSTAPPEN</span></div>
+  <img class="cut" src="assets/fotos/focus/max_punho.png">
+  <div class="w o">MAX<br><span style="font-size:.55em">VERSTAPPEN</span></div>
+</div>
 </body></html>
