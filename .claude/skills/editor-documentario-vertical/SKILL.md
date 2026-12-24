@@ -137,6 +137,15 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
 - Fotos dele: Senna de óculos (comparações), Schumacher bravo recortado; **não usar a do Schumacher de camisa branca**.
 - Vídeos verticais de baixa resolução (576x1024 com faixa no meio): use em tela dividida, nunca esticados em tela cheia.
 
+## Roteiro (pedido do usuário, dez/2026)
+- **Primeiro analise todo o material** (transcreva os áudios, folha de contato dos vídeos, marque ultrapassagens e
+  falas), **depois** escreva a narração encaixada no que existe de imagem.
+- Linguagem **humana, de conversa**, como se o próprio usuário estivesse contando a corrida para um amigo:
+  explica o que aconteceu, com emoção e um pouco de sensacionalismo. **Nada de "frase de efeito" de IA**
+  (evite sequências de frases curtas de impacto, "E então veio...", metáforas prontas).
+- Deixe espaços para áudios originais marcantes (narração do Galvão, entrevistas) e diga onde entram.
+- Corrida com ultrapassagens: faça um **compilado rápido** das ultrapassagens e curvas, com muitos clipes.
+
 ## Retorno do Senna x Schumacher (v1 em 16:9, rejeitada: "vídeo podre")
 - Formato **3:4 (1080x1440)** para esse tipo de vídeo; nada de faixas desfocadas nas laterais.
 - **Narração contínua**: não parar a voz para a música "respirar" (ficou parado). Abafar a música continua valendo.
