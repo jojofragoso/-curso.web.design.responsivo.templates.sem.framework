@@ -157,6 +157,10 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   detalhes em vermelho, números e palavras animados, e a **troca de foco/profundidade com muito mais frequência**
   (camada principal nítida, fundo desfocado; depois a de trás vira a principal). Alternar com os blocos de
   filmagem e compilado. Nunca borrar cantos/bordas.
+- Profundidade **também na filmagem**: em frases de destaque, a imagem de fundo desfoca inteira (não só os cantos)
+  e a legenda/palavra fica nítida na frente; depois uma transição rápida (desfoque + zoom/whip) devolve a nitidez
+  ou leva para o próximo clipe. Câmera sempre em movimento, efeito de movimento nas transições, muito efeito sonoro
+  em cada uma. Não precisa ser sempre recorte no fundo branco: varie o estilo.
 - **Abertura cinematográfica (Verstappen Interlagos 2016):** imagens aéreas de Interlagos na chuva em tela cheia,
   impacto grave, o nome **"INTERLAGOS"** grande, branco, no meio da tela, sozinho (sem legenda por cima). Só depois
   dele a legenda dinâmica começa, embaixo no centro, seguindo a voz.
