@@ -146,3 +146,10 @@ Vídeo 1024x576, 61 s. Análise:
 - **O que copiar desta referência (decisão do usuário): só a proporção 16:9 sem bordas borradas e o jeito do som**
   (narração com música abafada que abre limpa na virada). **Não copiar a estética** (cor, legenda, nome no canto).
   A **música toca corrida, do começo ao fim, sem cortar nem pular trechos**; só o filtro abafado/limpo e o volume mudam.
+
+## Foco que viaja na foto (ideia do usuário, foto do Max com o troféu)
+Foto em tela cheia, legenda no meio. Começa com **foco no rosto** (resto levemente desfocado); a câmera **desliza
+até o troféu** com desfoque de movimento (whoosh no meio do movimento) e o **foco "puxa" para o troféu** (rosto
+desfoca). Efeito sonoro acompanhando: whoosh no movimento, brilho/shine quando o troféu fica nítido.
+Implementação: duas cópias da foto (nítida com máscara radial na região em foco + desfocada atrás), centro da máscara
+e da câmera interpolados do rosto ao troféu, blur de movimento na cópia de cima durante o deslize.
