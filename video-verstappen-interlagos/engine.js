@@ -421,7 +421,7 @@
     SUBS.forEach((c, k) => {
       const box = el("div", "chunk", subsBox), next = SUBS[k + 1];
       const sc = scenes.filter((x) => x.start <= T(c[0])).pop(); if (sc && sc.d.focus) box.classList.add("dk");
-      if (sc && (sc.d.fx || []).some((f) => f.t === "big")) box.classList.add("low");
+      if (sc && (sc.d.subsLow || (sc.d.fx || []).some((f) => f.t === "big"))) box.classList.add("low");
       const t1 = next && T(next[0]) - TE(c[c.length - 1]) < 0.6 ? T(next[0]) - 0.05 : TE(c[c.length - 1]) + 0.35;
       let nb = c.length === 1 ? 1 : (c.length === 3 && L(c[1]) + L(c[2]) <= 8 && !isStop(c[2]) ? 2 : 1);
       if (c.length > 1 && isStop(c[c.length - 1])) nb = c.length;

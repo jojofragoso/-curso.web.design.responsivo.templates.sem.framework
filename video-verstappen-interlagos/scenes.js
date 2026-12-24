@@ -82,7 +82,8 @@ window.SCENES = [
       a: { name: "hamilton_austria_2016", ar: 0.49, xf: 760, xb: 1300 }, b: { name: "rosberg_retrato", ar: 0.935, xf: 1200, xb: 620 } } },
 
   // ---------------------------------------------------------------- "a física estava sendo redefinida"
-  { w: 181, tr: "depth", em: [184, 190, 193], full: { f: "mc", src: 0.6, mute: true, z0: 1.0, z1: 1.12 } },
+  { w: 181, tr: "depth", subsLow: true, em: [184, 190, 193], full: { photo: "toto_wolff", fx: 0.6, fy: 0.35, z0: 1.0, z1: 1.06 },
+    fx: [{ t: "name", text: "Toto Wolff", sub: "chefe da Mercedes", atT: 0.3 }] },
   { w: 194, tr: "depth", em: [197, 199], full: { f: "mc", src: 25.4, gray: true, car: true, z0: 1.12, z1: 1.0 } },
 
   // ---------------------------------------------------------------- Galvão 2: os mecânicos
