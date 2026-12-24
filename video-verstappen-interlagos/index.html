@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Verstappen Interlagos 2016</title>
+<style>
+@font-face { font-family: "Anton"; src: url(assets/fonts/anton.woff2) format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 500; src: url(assets/fonts/poppins-500.woff2) format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url(assets/fonts/poppins-700.woff2) format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url(assets/fonts/poppins-800.woff2) format("woff2"); }
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0b0b0c; font-family: "Poppins", sans-serif; color: #fff; }
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.cam { position: absolute; inset: 0; transform-origin: 0 0; }
+
+/* filmagem/foto em tela cheia */
+.full { position: absolute; inset: 0; overflow: hidden; }
+.full img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block; }
+.full .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,0,0,.18) 0%, rgba(0,0,0,.34) 100%); }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 20; pointer-events: none; }
+
+/* base de corte verde (colagem) */
+.mat { position: absolute; left: -400px; top: -400px; width: 1880px; height: 2720px; background-color: #1d7448;
+  background-image:
+    linear-gradient(rgba(255,255,255,.16) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.16) 2px, transparent 2px),
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px; background-position: 0 0, 0 0, 0 0, 0 0; }
+.mat.dark { background-color: #1c1d1f; }
+.mat.paper { background-color: #ecebe6; background-image: none; }
+.mat.paper::after { opacity: .35; }
+.onpaper .vig { background: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 55%, rgba(60,50,40,.22) 100%); }
+.onpaper .stack, .onpaper .big { color: #141414; text-shadow: none; }
+.onpaper .stack .red, .onpaper .big.red { color: #e3261b; }
+.onpaper .stack.light { color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.75), 0 1px 3px rgba(0,0,0,.6); }
+.pcirc { position: absolute; border-radius: 50%; background: #e3261b; }
+.pcirc.ring { background: none; border: 4px dashed #e3261b; }
+.pcut { position: absolute; filter: drop-shadow(0 26px 34px rgba(0,0,0,.35)); }
+.mat::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>"); }
+.vig { position: absolute; inset: 0; pointer-events: none; z-index: 15; background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 45%, rgba(0,0,0,.6) 100%); }
+.print { position: absolute; background: #f4f2ec; padding: 14px; box-sizing: border-box; box-shadow: 0 22px 45px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.35); }
+.print .ph { position: relative; width: 100%; height: 100%; overflow: hidden; background: #111; }
+.print img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.print.bare { padding: 0; background: none; }
+.sticker { position: absolute; filter: drop-shadow(0 18px 26px rgba(0,0,0,.5)) drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+.flag { position: absolute; filter: drop-shadow(0 12px 18px rgba(0,0,0,.45)); }
+.stack { position: absolute; z-index: 12; color: #fff; text-shadow: 0 6px 22px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.35); }
+.stack .ln { display: block; line-height: .95; max-width: 940px; }
+.stack .wd { display: inline-block; margin-right: .18em; transform-origin: 20% 80%; }
+.stack .wd:last-child { margin-right: 0; }
+.stack .red { color: #ff2a1f; }
+.big { position: absolute; z-index: 12; font: 800 300px/1 "Poppins"; letter-spacing: -.05em; color: #fff; text-shadow: 0 10px 40px rgba(0,0,0,.45); white-space: nowrap; }
+.big.red { color: #ff2a1f; }
+.bracket { position: absolute; z-index: 13; }
+.bracket i { position: absolute; width: 44px; height: 44px; border-color: #fff; border-style: solid; }
+.bracket i:nth-child(1) { left: 0; top: 0; border-width: 7px 0 0 7px; }
+.bracket i:nth-child(2) { right: 0; top: 0; border-width: 7px 7px 0 0; }
+.bracket i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 7px 7px; }
+.bracket i:nth-child(4) { right: 0; bottom: 0; border-width: 0 7px 7px 0; }
+.bracket b { position: absolute; left: 0; top: -66px; font: 800 40px/1 "Poppins"; background: #fff; color: #111; padding: 8px 14px 9px; white-space: nowrap; }
+.bracket.red i { border-color: #ff2a1f; } .bracket.red b { background: #ff2a1f; color: #fff; }
+
+/* troca de foco */
+.fbg { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 70% at 50% 40%, #f7f6f2 0%, #e6e4dd 100%); }
+.fword { position: absolute; left: 50%; top: 290px; font: 800 420px/0.9 "Poppins"; letter-spacing: -.05em; color: #141414; white-space: nowrap; z-index: 2; }
+.fword.red { color: #e3261b; }
+.fcut { position: absolute; }
+.flabel { position: absolute; font: 800 92px/1 "Poppins"; letter-spacing: -.03em; color: #141414; white-space: nowrap; transform-origin: 0 50%; }
+.flabel.red { color: #e3261b; }
+.ftext { position: absolute; z-index: 12; }
+
+/* tela dividida (em cima / embaixo) */
+.half { position: absolute; left: 0; width: 1080px; height: 960px; overflow: hidden; }
+.half img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.divider { position: absolute; left: 0; right: 0; top: 956px; height: 8px; background: #fff; z-index: 3; box-shadow: 0 0 30px rgba(0,0,0,.6); }
+
+.name { position: absolute; left: 90px; top: 860px; z-index: 14; }
+.name b { display: block; font: 700 50px/1.05 "Poppins"; letter-spacing: -.01em; text-shadow: 0 3px 24px rgba(0,0,0,.8); }
+.name i { display: block; font: 500 30px/1.4 "Poppins"; font-style: normal; opacity: .85; text-shadow: 0 3px 18px rgba(0,0,0,.85); }
+.cap { position: absolute; left: 50%; top: 50%; margin-top: -70px; width: 1500px; text-align: center; z-index: 41; font: 800 92px/1.05 "Poppins"; letter-spacing: -.03em; color: #fff; text-shadow: 0 5px 28px rgba(0,0,0,.7); opacity: 0; }
+.cap small { display: block; font: 500 52px/1.2 "Poppins"; letter-spacing: -.01em; }
+.cap em { font-style: normal; color: #ff2a1f; }
+.black { position: absolute; inset: 0; background: #000; z-index: 30; opacity: 0; }
+
+.endbg { position: absolute; inset: 0; background: #0b0b0c; }
+.search { position: absolute; left: 530px; top: 475px; width: 860px; height: 130px; border-radius: 70px; background: #fff; display: flex; align-items: center; gap: 26px; padding: 0 50px; box-sizing: border-box; }
+.search svg { width: 56px; height: 56px; flex: none; }
+.search .q { font: 700 60px "Poppins"; color: #111; letter-spacing: -.01em; }
+.search .caret2 { display: inline-block; width: 5px; height: 64px; background: #111; vertical-align: -10px; margin-left: 4px; }
+
+/* legenda dinâmica (tela cheia): finas em cima, a principal grande embaixo */
+.subs { position: absolute; left: 120px; right: 120px; top: 50%; transform: translateY(-50%); z-index: 40; text-align: center; }
+.subs .chunk { display: none; color: #fff; text-shadow: 0 5px 28px rgba(0,0,0,.65); }
+.subs .l1 { font: 500 56px/1.05 "Poppins"; letter-spacing: -.01em; }
+.subs .l1:empty { display: none; }
+.subs .l2 { font: 800 132px/1 "Poppins"; letter-spacing: -.035em; }
+.subs .sw { display: inline-block; margin: 0 .1em; overflow: hidden; padding: 0 .04em .14em; margin-bottom: -.14em; vertical-align: bottom; }
+.subs .sw .in { display: inline-block; transform: translateY(105%); }
+.subs .l2 .sw.em .in { color: #ff2a1f; }
+.subs .chunk.dk { position: relative; top: -420px; } .subs .chunk.low { position: relative; top: 250px; } .subs .chunk.dk { color: #111; text-shadow: 0 0 22px #f4f3ee, 0 0 8px #f4f3ee, 0 0 3px #f4f3ee; }
+.subs .chunk.dk .l2 .sw.em .in { color: #e3261b; }
+#grainAll { position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="grainAll"></div></div>
+<script src="timing.js"></script>
+<script src="photos.js" onerror="window.PHOTOS={}"></script>
+<script src="scenes.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
