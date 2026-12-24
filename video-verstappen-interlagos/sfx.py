@@ -26,6 +26,7 @@ MAPA = {
     "impact_soft": (["js_click1", "js_click2"], 0.10, "start"),
     "hit": (["low_slow_whoosh", "hollow_whoosh"], 0.20, "peak"),
     "heavy": (["low_rise"], 0.0, "end"),
+    "intro": (["thunder"], 0.42, "start"),
     "open": (["cinematic_whoosh", "low_slow_whoosh"], 0.30, "peak"),
     "slam": (["soft_whoosh"], 0.0, "start"),
     "crash": (["cinematic_whoosh"], 0.40, "peak"),
@@ -49,7 +50,7 @@ MAPA = {
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.24, "start"),
 }
 MIN_GAP = {"sub": 0.22, "pop": 0.6, "tick": 0.05, "rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
-           "beep": 1.0, "type": 0.07, "hit": 0.9, "whoosh": 0.35, "heavy": 2.0, "open": 2.0, "flash": 0.3, "draw": 0.8}
+           "beep": 1.0, "type": 0.07, "hit": 0.9, "whoosh": 0.35, "heavy": 2.0, "open": 2.0, "intro": 5.0, "flash": 0.3, "draw": 0.8}
 PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick", "swish"}
 # "open" chega junto do "rise_short" da transição: o riser termina no instante da abertura
 FONTES = {None: HERE / "assets/fonte.mov"}
@@ -157,15 +158,17 @@ def music_bed(n, sp, events):
     Y = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2)
     Y = Y / (np.sqrt((Y[int(20 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.085
     m = np.zeros((n, 2)); k = min(n, len(Y)); m[:k] = Y[:k]
-    clean = np.zeros(n); gal = np.zeros(n)
+    # abafada só no começo (intro + primeira frase); no 1º Galvão a música "cai" e segue normal até o fim
+    drop = next(p["t"] for p in P if p["tipo"] == "galvao")
+    clean = np.ones(n); clean[: int(drop * SR)] = 0; gal = np.zeros(n); vir = np.zeros(n)
     for p in P:
         i0, i1 = int(p["t"] * SR), min(n, int((p["t"] + p["dur"]) * SR))
-        if p["tipo"] == "musica": clean[i0:i1] = 1
-        else: gal[i0:i1] = 1
+        if p["tipo"] == "galvao": gal[i0:i1] = 1
+        if p["tipo"] in ("musica", "orig"): vir[i0:i1] = 1
     def smooth(x, a): k = int(a * SR); return np.convolve(x, np.ones(k) / k, mode="same")
     cl = np.clip(smooth(clean, 0.12), 0, 1); cl = np.maximum(cl, clean)        # abre seco no tempo forte
     gl = np.clip(smooth(gal, 0.4), 0, 1)
-    lp = np.stack([sosfilt(butter(4, 700, "lowpass", fs=SR, output="sos"), m[:, c]) for c in (0, 1)], 1) * 1.35
+    lp = np.stack([sosfilt(butter(4, 700, "lowpass", fs=SR, output="sos"), m[:, c]) for c in (0, 1)], 1) * 2.0
     mu = 1 - cl
     m = m * (1 - mu)[:, None] + lp * mu[:, None]
     pump = np.ones(n); rel = int(0.3 * SR); env = 1 - 0.1 * np.exp(-np.arange(rel) / (0.1 * SR))
@@ -174,7 +177,8 @@ def music_bed(n, sp, events):
             i = int((e["t"] + 0.02) * SR); j = min(n, i + rel)
             if 0 <= i < n: pump[i:j] = np.minimum(pump[i:j], env[: j - i])
     fin = np.ones(n); k = int((n / SR - 3.0) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
-    g = (1 - MUSIC["duck"] * np.clip(sp, 0, 1)) * (1 - 0.6 * gl) * (0.62 + 0.38 * cl) * 1.0
+    vl = np.clip(smooth(vir, 0.2), 0, 1)
+    g = (1 - MUSIC["duck"] * np.clip(sp, 0, 1) * (1 - 0.7 * vl)) * (1 - 0.45 * gl) * (0.85 + 0.25 * vl)
     return m * (g * pump * fin * MUSIC["gain"])[:, None]
 
 
@@ -182,10 +186,11 @@ def galvao(n):
     """A narração original do Galvão Bueno nas pausas "galvao" (áudio do .mov, mesmo nível da voz)."""
     out = np.zeros(n)
     for p in json.loads((HERE / "build/pausas.json").read_text()):
-        if p["tipo"] != "galvao": continue
-        x = load_audio(HERE / "assets/drive/copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov", p["src"], p["dur"])
+        if p["tipo"] not in ("galvao", "orig"): continue
+        arq = "copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov" if p["tipo"] == "galvao" else "91Cue3m2iwd7rCV.mp4"
+        x = load_audio(HERE / "assets/drive" / arq, p["src"], p["dur"])
         x = sosfilt(butter(2, 90, "highpass", fs=SR, output="sos"), x)
-        x = x / (np.percentile(np.abs(x), 99.5) + 1e-9) * 0.8
+        x = x / (np.percentile(np.abs(x), 99.5) + 1e-9) * (0.8 if p["tipo"] == "galvao" else 0.62)
         f = int(0.15 * SR); x[:f] *= np.linspace(0, 1, f); x[-f * 2:] *= np.linspace(1, 0, f * 2)
         i = int(p["t"] * SR); j = min(n, i + len(x)); out[i:j] += x[: j - i]
     return out
@@ -196,8 +201,11 @@ def main():
     dur = data["duration"]; n = int(SR * dur); ev = data["events"]
     P = json.loads((HERE / "build/pausas.json").read_text())
     # riser chegando em cada virada e a abertura com impacto no tempo forte
-    ev = sorted(ev + [{"t": p["t"] - 1.1, "k": "rise_short", "v": None} for p in P if p["tipo"] == "musica" and p["t"] > 1]
-                + [{"t": p["t"] + 0.02, "k": "open", "v": None} for p in P if p["tipo"] == "musica"], key=lambda e: e["t"])
+    ev = sorted(ev + [{"t": p["t"] - 1.1, "k": "rise_short", "v": None} for p in P if p["tipo"] in ("musica", "orig") and p["t"] > 1]
+                + [{"t": p["t"] + 0.02, "k": "open", "v": None} for p in P if p["tipo"] in ("musica", "orig")]
+                + [{"t": 0.0, "k": "intro", "v": None}]
+                + [{"t": next(p["t"] for p in P if p["tipo"] == "galvao") - 0.9, "k": "rise_short", "v": None},
+                   {"t": next(p["t"] for p in P if p["tipo"] == "galvao") + 0.02, "k": "open", "v": None}], key=lambda e: e["t"])
     fx = place_fx(ev, n)
     bed = place_source(ev, n)
     win_mask = np.zeros(n)                                  # som dos clipes só nos compilados (viradas)

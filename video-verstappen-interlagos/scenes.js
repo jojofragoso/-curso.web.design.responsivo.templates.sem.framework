@@ -8,7 +8,7 @@ window.FILES = {
   "ov":  { "path": "assets/drive/91Cue3m2iwd7rCV.mp4", "h": 1080 },
   "sv":  { "path": "assets/drive/6hXIhFWLcBfvQZJ.mp4", "h": 1080 },
   "sx":  { "path": "assets/drive/senna_extra.mov", "h": 1080 },
-  "gv":  { "path": "assets/drive/copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov", "crop": [0.06, 0, 0.94, 0.86], "h": 1080 }
+  "gv":  { "path": "assets/drive/copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov", "crop": [0.15, 0.14, 0.88, 0.85], "h": 1080 }
 };
 
 const OV = (src, o) => Object.assign({ f: "ov", src, z0: 1.08, z1: 1.0, car: true }, o || {});
@@ -18,7 +18,7 @@ const MC = (src, o) => Object.assign({ f: "mc", src, z0: 1.08, z1: 1.0, car: tru
 window.SCENES = [
   // ---------------------------------------------------------------- abertura: aérea de Interlagos na chuva + INTERLAGOS
   { w: 0, p: 0, full: { f: "aer", src: 3.0, z0: 1.16, z1: 1.04 },
-    fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 395, size: 250, atT: 0.25, untilT: 2.2 }, { t: "shake", atT: 0.25 }] },
+    intro: 1.5, fx: [{ t: "big", text: "INTERLAGOS", center: true, y: 395, size: 250, atT: 0, untilT: 1.75 }] },
   { w: 0, tr: "depth", em: [0, 1], full: { f: "aer", src: 21.0, z0: 1.0, z1: 1.08 },
     cuts: [{ at: 2, f: "hl", src: 27.6, z0: 1.12, z1: 1.0, car: true }] },
   { w: 5, em: [10, 13], full: MC(11.3, { z0: 1.12, z1: 1.0 }),
@@ -28,7 +28,8 @@ window.SCENES = [
   { w: 14, tr: "depth", em: [20], full: { f: "sx", src: 1.6, z0: 1.12, z1: 1.0, fx: 0.4 } },
 
   // ---------------------------------------------------------------- virada 1: a música abre, curvas na chuva
-  { w: 21, p: 1, tr: "depth", full: HL(22.2), beats: { list: [HL(55.0), OV(14.2), MC(47.6), HL(71.5), OV(30.6), MC(56.2), HL(148.5)] } },
+  { w: 21, p: 1, tr: "depth", full: { f: "gv", src: 129.1, mute: true, z0: 1.0, z1: 1.06 },
+    fx: [{ t: "name", text: "Galvão Bueno", sub: "narração da TV Globo", atT: 0 }, { t: "cap", items: "GALVAO1" }] },
 
   // ---------------------------------------------------------------- o garoto
   { w: 21, tr: "depth", em: [25, 26], focus: { word: "VERSTAPPEN", wordSize: 270, wordAt: 25,
@@ -48,7 +49,7 @@ window.SCENES = [
       a: { name: "rosberg_retrato", ar: 0.935, xf: 700, xb: 1350 }, b: { name: "max_espanha_olhar", ar: 0.805, xf: 1200, xb: 560 } } },
   { w: 76, tr: "depth", em: [77, 79], full: OV(21.5, { z0: 1.0, z1: 1.08 }) },
   // virada 2: a ultrapassagem
-  { w: 81, p: 2, full: OV(24.2), beats: { list: [OV(26.4), OV(28.6), MC(58.9)] } },
+  { w: 81, p: 2, tr: "depth", full: OV(22.2, { z0: 1.0, z1: 1.0, mute: true }) },
 
   // ---------------------------------------------------------------- o susto
   { w: 81, tr: "depth", em: [84], full: OV(43.4, { z0: 1.12, z1: 1.0 }) },
@@ -73,8 +74,7 @@ window.SCENES = [
   { w: 153, em: [156], full: OV(64.8, { z0: 1.12, z1: 1.0 }) },
 
   // ---------------------------------------------------------------- Galvão 1
-  { w: 159, p: 4, tr: "depth", full: { f: "gv", src: 129.1, mute: true, z0: 1.0, z1: 1.06 },
-    fx: [{ t: "name", text: "Galvão Bueno", sub: "narração da TV Globo", atT: 0 }, { t: "cap", items: "GALVAO1" }] },
+  { w: 159, p: 4, tr: "depth", full: OV(66.6), beats: { list: [MC(99.6), HL(266.2), MC(104.6), OV(68.4), MC(121.8), HL(270.2), MC(127.2)] } },
 
   // ---------------------------------------------------------------- de 16º a 3º
   { w: 159, tr: "depth", em: [165, 167], full: MC(131.6, { z0: 1.0, z1: 1.1 }),

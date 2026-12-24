@@ -15,11 +15,11 @@ BAR = 4 * BEAT
 # (pausa antes da palavra w, duração, tipo[, extra]) — "musica": a voz para e a música abre limpa com o compilado;
 # "galvao": a voz para e entra a narração original do Galvão Bueno (extra = segundo do .mov)
 PAUSAS = [
-    (0, BAR, "musica"),               # abertura: aérea de Interlagos + INTERLAGOS
-    (21, 2 * BAR, "musica"),          # "...lembrar do Senna."
-    (81, BAR, "musica"),              # "...Sem medo nenhum."
+    (0, 1.8, "intro"),                # INTERLAGOS: imagem desfocando para nítida, música abafada + estrondo
+    (21, 15.4, "galvao", 129.1),      # "...lembrar do Senna." -> Galvão: "lado a lado... show de Max Verstappen"
+    (81, 2 * BAR, "orig", 22.2),      # "...Sem medo nenhum." -> narração em inglês: "Max Verstappen overtaking Nico Rosberg"
     (142, 2 * BAR, "musica"),         # "Não acabou."
-    (159, 15.4, "galvao", 129.1),     # "lado a lado... um show de Max Verstappen em Interlagos"
+    (159, 2 * BAR, "musica"),         # compilado antes de "Em quinze voltas"
     (203, 9.4, "galvao", 158.5),      # "os mecânicos eram apaixonados pelo Ayrton Senna..."
 ]
 orig = json.loads((HERE / "timing_orig.json").read_text())

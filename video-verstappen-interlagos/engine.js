@@ -39,6 +39,11 @@
     const fz = m.freeze != null ? T(m.freeze) - 0.03 : null, tt = fz != null && t > fz ? fz : t;
     return frameSrc(m.f, m.src + Math.max(0, tt - t0) * (m.speed ?? 1));
   }
+  function evita(m) {          // pula as vinhetas/transições da transmissão (build/banidos.js)
+    const B = (window.BANIDOS || {})[m.f]; if (!B || m.photo || m.src == null) return;
+    const need = (m.t1 - m.t0) * (m.speed ?? 1) + 0.05;
+    for (let k = 0; k < 40; k++) { const hit = B.find(([a, b]) => m.src < b && m.src + need > a); if (!hit) return; m.src = hit[1] + 0.04; }
+  }
   function srcEvent(m, t0, t1) {
     if (m.photo || m.mute) return;
     const fz = m.freeze != null ? T(m.freeze) : t1;
@@ -65,21 +70,21 @@
       d.beats.list.forEach((c) => { segs.push(Object.assign({ atT: tb }, c)); tb += step * (c.n || 1); });
     }
     segs.forEach((g, i) => { g.t0 = i === 0 ? s.start : g.dt != null ? s.start + g.dt : at(g); if (i > 0) ev(g.t0, g.flash ? "flash" : d.beats ? "beatcut" : "cut"); });
-    segs.forEach((g, i) => { g.t1 = i + 1 < segs.length ? segs[i + 1].t0 : s.end; srcEvent(g, g.t0, g.t1); });
+    segs.forEach((g, i) => { g.t1 = i + 1 < segs.length ? segs[i + 1].t0 : s.end; evita(g); srcEvent(g, g.t0, g.t1); });
     s.up.push((t) => {
       let g = segs[0]; segs.forEach((x) => { if (t >= x.t0) g = x; });
       const p = eio((t - g.t0) / Math.max(0.6, g.t1 - g.t0 + 0.3));
-      const z0 = g.z0 ?? 1.06, z1 = g.z1 ?? 1.0;
-      const kick = i0(g) ? 1 : lerp(1.07, 1, eo((t - g.t0) / 0.3));
-      const z = lerp(z0, z1, p) * kick;
+      const z = 1.02 + 0.03 * p;                 // aproximação lenta e suave; nunca afasta nem pula
       const fx = g.fx1 != null ? lerp(g.fx ?? 0.5, g.fx1, p) : (g.fx ?? 0.5), fy = g.fy1 != null ? lerp(g.fy ?? 0.4, g.fy1, p) : (g.fy ?? 0.4);
       setImg(img, mediaAt(g, g.t0, t));
       img.style.objectPosition = `${(fx * 100).toFixed(2)}% ${(fy * 100).toFixed(2)}%`;
       img.style.transformOrigin = `50% ${(fy * 100).toFixed(1)}%`;
-      const dx = 14 * Math.sin(t * 0.83 + s.k), dy = 8 * Math.sin(t * 0.61 + s.k * 1.7), rr = 0.35 * Math.sin(t * 0.47 + s.k);
-      img.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rr.toFixed(3)}deg) scale(${(z * 1.03).toFixed(4)})`;
-      img.style.filter = filt(g.gray == null ? Object.assign({}, g, { gray: d.gray }) : g);
-      flash.style.opacity = (g === segs[0] ? 0 : (g.flash ? 0.85 : 0.22) * (1 - clamp((t - g.t0) / (g.flash ? 0.22 : 0.12)))).toFixed(3);
+      const dx = 5 * Math.sin(t * 0.5 + s.k), dy = 3 * Math.sin(t * 0.37 + s.k * 1.7);
+      img.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(z * 1.02).toFixed(4)})`;
+      const ib = d.intro ? (1 - eio(clamp((t - s.start) / d.intro))) * 22 : 0;
+      { const f0 = filt(g.gray == null ? Object.assign({}, g, { gray: d.gray }) : g); const f1 = f0 === "none" ? "" : f0;
+        img.style.filter = (f1 + (ib > 0.3 ? ` blur(${ib.toFixed(1)}px)` : "")).trim() || "none"; }
+      flash.style.opacity = (g === segs[0] ? 0 : (g.flash ? 0.85 : 0.1) * (1 - clamp((t - g.t0) / (g.flash ? 0.22 : 0.12)))).toFixed(3);
     });
     const i0 = (g) => g === segs[0] && !d.kick;
   }
@@ -451,21 +456,18 @@
     pending.length = 0;
     let sh = 0; SHAKES.forEach((t0) => { const u = t - t0; if (u >= 0 && u < 0.35) sh = Math.max(sh, 1 - u / 0.35); });
     scenes.forEach((s) => {
-      const post = s.next && (s.next.tr === "fade" || s.next.tr === "zoom") ? 0.45 : 0;
+      const post = s.next && s.next.tr !== "cut" && s.next.tr !== "black" && s.next.tr !== "dive" ? 0.4 : 0;
       const vis = t >= s.start - 0.001 && t < s.end + post;
       if (!vis) { if (s.shown) { s.layer.style.display = "none"; s.shown = false; } return; }
       if (!s.shown) { s.layer.style.display = "block"; s.shown = true; }
       const lt = t - s.start;
       let tr = "", op = 1, blur = 0;
-      if (s.tr === "whip" && lt < 0.22) { const q = eo(lt / 0.22); tr = `translateX(${((1 - q) * 160).toFixed(1)}px) scale(${lerp(1.1, 1, q).toFixed(4)})`; blur = (1 - q) * 22; }
-      if (s.tr === "zoom" && lt < 0.45) { const q = eo(lt / 0.45); tr = `scale(${lerp(1.35, 1, q).toFixed(4)})`; blur = (1 - q) * 26; op = clamp(q * 2.5); }
-      if (s.tr === "fade") op = eio(lt / 0.5);
-      if (s.tr === "depth" && lt < 0.4) { const q = eo(lt / 0.4); tr = `scale(${lerp(1.22, 1, q).toFixed(4)})`; blur = (1 - q) * 30; }
+      if (s.tr !== "cut" && s.tr !== "black" && s.tr !== "dive" && s.k > 0 && lt < 0.4) { const q = eio(lt / 0.4); op = q; blur = (1 - q) * 16; }
       if (s.tr === "cut" && s.k > 0 && lt < 0.3) blur = Math.max(blur, (1 - eo(lt / 0.3)) * 18);
       const tl = s.end - t, nx = s.next && s.next.tr !== "dive" && s.next.tr !== "black";
-      if (nx && tl < 0.3) { const q = 1 - tl / 0.3; blur = Math.max(blur, eio(q) * 26);
-        tr += ` scale(${(s.next.tr === "depth" ? 1 - 0.1 * eio(q) : 1 + 0.06 * eio(q)).toFixed(4)})`; }
-      if (sh > 0) tr += ` translate(${(Math.sin(t * 91) * 14 * sh).toFixed(1)}px, ${(Math.cos(t * 77) * 10 * sh).toFixed(1)}px)`;
+      if (nx && tl < 0.4) { const q = clamp(1 - tl / 0.4); blur = Math.max(blur, eio(q) * 16); }
+      tr += " scale(1.03)";  // margem fixa: o desfoque nunca mostra borda (não muda ao longo do tempo)
+      if (false && sh > 0) tr += ` translate(${(Math.sin(t * 91) * 14 * sh).toFixed(1)}px, ${(Math.cos(t * 77) * 10 * sh).toFixed(1)}px)`;
       s.layer.style.transform = tr || "none"; s.layer.style.opacity = op.toFixed(3);
       s.layer.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
       s.up.forEach((u) => u(t));
