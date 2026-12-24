@@ -129,3 +129,17 @@ Vídeos em espanhol, 576x1024, ~2 min, que o usuário mandou como inspiração d
   tamanhos misturados (fina pequena em cima, palavra forte enorme). Números gigantes (1991, 3×, 41, 2º).
 - Câmera sempre andando pela mesa; no fim, mergulha num impresso, que vira a tela cheia (sem corte seco).
 - Ritmo: alterna colagem ↔ tela cheia a cada frase; cortes internos dão "soco" de zoom e flash.
+
+
+## Compilado narrado em 16:9 (referência: criador de automobilismo no TikTok, Verstappen em Interlagos)
+Vídeo 1024x576, 61 s. Análise:
+- **16:9 inteiro**, sem zoom e sem borda borrada; o TikTok mostra assim e fica bom.
+- Grade de cor **cinematográfica fria** (azul-petróleo, pouco saturada, contraste alto), chuva e névoa.
+- **Narração curta no começo** (0–16 s: "Aquela foi uma das melhores pilotagens que o mundo já viu...") com a
+  **música abafada** por baixo (passa-baixa). Na virada a música **abre limpa e cheia** e vem o **compilado**:
+  muitos clipes de ~1 s (onboard, aéreas, curvas, ultrapassagens, mecânicos), cortes no tempo da batida, com o som
+  original dos clipes (motor) e efeitos. Depois a narração volta, e o ciclo repete.
+- Legenda 1–3 palavras **no centro da tela**, branca, palavra-chave em vermelho. Nome do piloto pequeno embaixo
+  à esquerda ("VERSTAPPEN / RED BULL").
+- A legenda da referência é itálica: **não copiar isso** (regra: só fonte reta). Use a legenda Poppins aprovada,
+  alternando: **palavra-chave em MAIÚSCULAS** (grande) e o resto em minúsculas.

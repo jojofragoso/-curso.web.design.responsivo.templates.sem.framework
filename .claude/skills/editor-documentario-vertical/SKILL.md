@@ -148,6 +148,9 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
 - **Vídeo do Verstappen (Interlagos 2016): 16:9 horizontal (1920x1080)**, referência de um criador que o usuário
   segue no TikTok. Filmagem inteira, sem zoom e **sem borrar cantos/bordas** para preencher tela. (Os vídeos de 9:16
   perdiam qualidade com o zoom.)
+- **Estrutura em blocos (Verstappen):** narração com música abafada → pausa da voz → música abre limpa →
+  compilado de 3–5 s com clipes curtos de ultrapassagens/curvas (tuf-tuf-tuf), som de motor dos clipes e efeitos →
+  narração volta. Repetir 3–4 vezes. Legenda no centro, palavra-chave em MAIÚSCULAS, o resto minúsculo.
 - **Abertura cinematográfica (Verstappen Interlagos 2016):** imagens aéreas de Interlagos na chuva em tela cheia,
   impacto grave, o nome **"INTERLAGOS"** grande, branco, no meio da tela, sozinho (sem legenda por cima). Só depois
   dele a legenda dinâmica começa, embaixo no centro, seguindo a voz.
