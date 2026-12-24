@@ -7,6 +7,7 @@ window.FILES = {
   "mc":  { "path": "assets/drive/4DU6aCeCZu745dx.mp4", "h": 1080 },
   "ov":  { "path": "assets/drive/91Cue3m2iwd7rCV.mp4", "h": 1080 },
   "sv":  { "path": "assets/drive/6hXIhFWLcBfvQZJ.mp4", "h": 1080 },
+  "sx":  { "path": "assets/drive/senna_extra.mov", "h": 1080 },
   "gv":  { "path": "assets/drive/copy_DCBC8B0E-79B1-4D57-84E9-7364B46E0EFF.mov", "crop": [0.06, 0, 0.94, 0.86], "h": 1080 }
 };
 
@@ -24,7 +25,7 @@ window.SCENES = [
     cuts: [{ at: 10, f: "mc", src: 14.2, z0: 1.05, z1: 1.15, car: true }] },
   { w: 12, tr: "depth", em: [12, 13], focus: { word: "19", wordSize: 560, wordAt: 12,
       a: { name: "max_espanha_olhar", ar: 0.805, xf: 1240, xb: 1240 } } },
-  { w: 14, tr: "depth", em: [20], full: { f: "mc", src: 22.4, gray: true, z0: 1.0, z1: 1.12, fy: 0.4 } },
+  { w: 14, tr: "depth", em: [20], full: { f: "sx", src: 1.6, z0: 1.12, z1: 1.0, fx: 0.4 } },
 
   // ---------------------------------------------------------------- virada 1: a música abre, curvas na chuva
   { w: 21, p: 1, tr: "depth", full: HL(22.2), beats: { list: [HL(55.0), OV(14.2), MC(47.6), HL(71.5), OV(30.6), MC(56.2), HL(148.5)] } },
