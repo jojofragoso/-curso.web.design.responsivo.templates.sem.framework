@@ -153,6 +153,10 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   narração volta. Repetir 3–4 vezes. Legenda no centro, palavra-chave em MAIÚSCULAS, o resto minúsculo.
   **Música corrida, sem cortes nem saltos de trecho** (nada de pular para outra parte da faixa); muda só abafado/limpo e volume.
   Da referência copie só a proporção e o som, não a estética.
+- **Motion graphics em peso (pedido enfático do usuário):** muitas cenas de fundo branco com recortes, círculo e
+  detalhes em vermelho, números e palavras animados, e a **troca de foco/profundidade com muito mais frequência**
+  (camada principal nítida, fundo desfocado; depois a de trás vira a principal). Alternar com os blocos de
+  filmagem e compilado. Nunca borrar cantos/bordas.
 - **Abertura cinematográfica (Verstappen Interlagos 2016):** imagens aéreas de Interlagos na chuva em tela cheia,
   impacto grave, o nome **"INTERLAGOS"** grande, branco, no meio da tela, sozinho (sem legenda por cima). Só depois
   dele a legenda dinâmica começa, embaixo no centro, seguindo a voz.
