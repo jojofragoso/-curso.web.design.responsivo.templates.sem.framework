@@ -145,6 +145,9 @@ ficaram de fora. Isso não é regra geral: se o roteiro falar de chuva (Doningto
   (evite sequências de frases curtas de impacto, "E então veio...", metáforas prontas).
 - Deixe espaços para áudios originais marcantes (narração do Galvão, entrevistas) e diga onde entram.
 - Corrida com ultrapassagens: faça um **compilado rápido** das ultrapassagens e curvas, com muitos clipes.
+- **Vídeo do Verstappen (Interlagos 2016): 16:9 horizontal (1920x1080)**, referência de um criador que o usuário
+  segue no TikTok. Filmagem inteira, sem zoom e **sem borrar cantos/bordas** para preencher tela. (Os vídeos de 9:16
+  perdiam qualidade com o zoom.)
 - **Abertura cinematográfica (Verstappen Interlagos 2016):** imagens aéreas de Interlagos na chuva em tela cheia,
   impacto grave, o nome **"INTERLAGOS"** grande, branco, no meio da tela, sozinho (sem legenda por cima). Só depois
   dele a legenda dinâmica começa, embaixo no centro, seguindo a voz.
