@@ -1,0 +1,166 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(assets/fonts/poppins-800.woff2);font-weight:800}
+@font-face{font-family:P;src:url(assets/fonts/poppins-500.woff2);font-weight:500}
+html,body{margin:0;background:#000}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:P}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.a{position:absolute;will-change:transform}
+.disc{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.word{display:inline-block;margin:0 .12em}
+.txt{position:absolute;left:0;right:0;text-align:center;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;letter-spacing:-.04em;line-height:.8;white-space:nowrap}
+img.cut{position:absolute;left:50%;bottom:0;transform-origin:50% 100%}
+</style></head><body>
+<div id="st"><div id="cam">
+ <div id="bg" class="a" style="inset:0"></div>
+ <div id="flood" class="disc"></div>
+ <svg id="goo" class="a" width="1080" height="1920" style="left:0;top:0">
+  <defs><filter id="g"><feGaussianBlur in="SourceGraphic" stdDeviation="22" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 40 -16"/></filter></defs>
+  <g id="gg" filter="url(#g)" fill="#e3261b"></g></svg>
+ <div id="pcirc" class="disc" style="background:#f4f2ee"></div>
+ <div id="rcirc" class="disc" style="background:#e3261b"></div>
+ <div id="y1984" class="big" style="top:360px;font-size:430px;color:#141414">1984</div>
+ <div id="wSENNA" class="big" style="top:560px;font-size:300px;color:#e3261b">SENNA</div>
+ <img id="helmet" class="cut" src="assets/capacete_1984.png" style="height:1450px">
+ <img id="oculos" class="cut" src="assets/oculos_close.png" style="height:1550px">
+ <div id="wSENNAo" class="big" style="top:560px;font-size:300px;color:transparent;-webkit-text-stroke:5px #e3261b">SENNA</div>
+ <svg id="vec" class="a" width="1080" height="1920" style="left:0;top:0">
+  <path id="arrow" d="M540 600 L540 170" stroke="#141414" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle id="ringbg" cx="540" cy="960" r="350" fill="none" stroke="#e3e0da" stroke-width="44"/>
+  <circle id="ring" cx="540" cy="960" r="350" fill="none" stroke="#e3261b" stroke-width="44" stroke-linecap="round" transform="rotate(-90 540 960)"/>
+  <g id="dots"></g><g id="troph"></g>
+ </svg>
+ <div id="sq" class="a" style="background:#141414"></div>
+ <div id="three" class="big" style="top:330px;font-size:1150px;color:#e3261b">3</div>
+ <div id="num" class="big" style="top:840px;font-size:300px">0</div>
+ <div id="pill" class="a" style="background:#fff;display:flex;align-items:center;overflow:hidden;box-sizing:border-box"><span id="typed" style="font-weight:800;font-size:62px;color:#141414;white-space:nowrap;padding-left:64px"></span><span id="caret" style="width:6px;height:72px;background:#e3261b;margin-left:8px"></span></div>
+ <div id="t1" class="txt"></div><div id="t2" class="txt"></div><div id="t3" class="txt"></div>
+</div></div>
+<script>
+const W=1080,H=1920,CX=540,CY=960,PAPER='#f4f2ee',RED='#e3261b',DARK='#0d0d0f';
+window.TOTAL=30;
+const cl=x=>Math.max(0,Math.min(1,x)), sg=(t,a,b)=>cl((t-a)/(b-a));
+const oC=x=>1-Math.pow(1-x,3), iO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, oE=x=>x>=1?1:1-Math.pow(2,-10*x), iC=x=>x*x*x;
+const L=(a,b,k)=>a+(b-a)*k;
+const $=id=>document.getElementById(id);
+// beat times
+const B={drop:.55,txt1:1.9,grow2:3.3,helm:4.1,arrow:5.5,head:6.8,sqFill:7.45,three:7.9,tr:[8.9,9.35,9.8],melt:10.9,ring:12.0,ringEnd:14.6,dots:15.6,dotsLit:16.6,conv:20.4,cut6:21.5,swap:23.6,out6:25.2,pill:26.0,type:27.0,click:28.6};
+// trophies
+const TX=[300,540,780], TY=1380;
+const trophy=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 -90 H60 V-40 A60 60 0 0 1 -60 -40 Z" fill="${RED}"/><path d="M-60 -80 H-88 A28 32 0 0 0 -60 -26 M60 -80 H88 A28 32 0 0 1 60 -26" stroke="${RED}" stroke-width="12" fill="none"/><rect x="-10" y="15" width="20" height="40" fill="${RED}"/><rect x="-46" y="55" width="92" height="20" rx="6" fill="${RED}"/></g>`;
+const YRS=['1988','1990','1991'];
+function words(el,html,t0,t,{size=80,color='#141414',top=0,out=null,weight=800}={}){
+  el.style.top=top+'px'; el.style.fontSize=size+'px'; el.style.fontWeight=weight;
+  const ws=html.split(' '); let s='';
+  ws.forEach((w,i)=>{let k=oC(sg(t,t0+i*.08,t0+i*.08+.5)); let ko=out?iO(sg(t,out+i*.05,out+i*.05+.35)):0;
+    const o=k*(1-ko), b=(1-k)*14+ko*14, y=(1-k)*28-ko*28;
+    s+=`<span class="word" style="opacity:${o};filter:blur(${b}px);transform:translateY(${y}px);color:${color}">${w}</span>`});
+  el.innerHTML=s;
+}
+function disc(el,r,color,x=CX,y=CY){el.style.width=el.style.height=(2*Math.max(0,r))+'px';el.style.left=x+'px';el.style.top=y+'px';if(color)el.style.background=color;el.style.display=r>0?'block':'none';}
+function show(el,o,blur=0,extra=''){el.style.opacity=o;el.style.filter=blur>.05?`blur(${blur}px)`:'none';el.style.display=o>0.001?'block':'none';if(extra!==null)el.style.transform=extra;}
+window.renderAt=async function(t){
+  // camera: one slow continuous push, never reverses
+  $('cam').style.transform=`scale(${1+0.06*(t/30)})`;
+  // background by phase
+  let bg=PAPER; if(t>=2.2&&t<3.95)bg=RED; if(t>=8.0&&t<11.75)bg=DARK; if(t>=16.15&&t<21.15)bg=DARK; if(t>=26.0)bg=RED;
+  $('bg').style.background=bg;
+  // ---- liquid (goo) ----
+  let g='';
+  if(t<2.4){ // drop and splash
+    const f=sg(t,0,B.drop), y=L(-120,CY,iC(f));
+    if(t<B.drop) g+=`<ellipse cx="${CX}" cy="${y}" rx="${46-10*f}" ry="${46+40*f}"/>`;
+    else{ const e=oE(sg(t,B.drop,2.2)); g+=`<circle cx="${CX}" cy="${CY}" r="${L(50,1250,e)}"/>`;
+      for(let i=0;i<9;i++){const a=i/9*6.283+.3, d=L(60,260+60*(i%3),oC(sg(t,B.drop,B.drop+.6)))+L(0,900,e*e), r=L(36,14,sg(t,B.drop,1.2))+e*40;
+        g+=`<circle cx="${CX+Math.cos(a)*d}" cy="${CY+Math.sin(a)*d}" r="${r}"/>`;}}
+  }
+  if(t>=B.melt&&t<B.ring+.25){ // trophies melt into drops that run to the ring
+    for(let i=0;i<3;i++){const k=iO(sg(t,B.melt+.15+i*.08,B.ring+.05)); const a=-Math.PI/2+i*2.094;
+      const tx=L(TX[i],CX+350*Math.cos(a),k), ty=L(TY-20,CY+350*Math.sin(a),k);
+      const melt=oC(sg(t,B.melt,B.melt+.5));
+      g+=`<ellipse cx="${tx}" cy="${ty+melt*30}" rx="${L(70,26,k)}" ry="${L(70,26,k)+melt*25*(1-k)}"/>`;
+      g+=`<circle cx="${tx}" cy="${ty-L(60,0,melt)}" r="${L(40,0,melt)}"/>`;}
+  }
+  $('gg').innerHTML=g;
+  // ---- flood disc (scene changes grow from the centre) ----
+  let fr=0,fc=PAPER;
+  if(t>=B.melt+.2&&t<11.75){fr=L(0,1250,iO(sg(t,B.melt+.2,11.75)));fc=PAPER;}
+  if(t>=B.dots&&t<16.15){fr=L(0,1250,iO(sg(t,B.dots,16.15)));fc=DARK;}
+  if(t>=B.conv+.1&&t<21.15){fr=L(0,1250,iO(sg(t,B.conv+.1,21.15)));fc=PAPER;}
+  disc($('flood'),fr,fc);
+  // ---- paper circle: shot 1 -> shot 2 ----
+  let pr=0; if(t>=1.5&&t<3.95) pr=t<B.grow2?L(0,230,oC(sg(t,1.5,2.3))):L(230,1250,iO(sg(t,B.grow2,3.95)));
+  if(t>=B.grow2-.12&&t<B.grow2) pr=230*(1-.08*Math.sin(sg(t,B.grow2-.12,B.grow2)*Math.PI)); // anticipation squash
+  disc($('pcirc'),pr);
+  words($('t1'),'Ayrton Senna.',B.txt1,t,{size:96,color:'#fff',top:1250,out:3.05});
+  // ---- shot 2: 1984 helmet ----
+  const s2=t>=3.7&&t<7.6;
+  const outk=iO(sg(t,B.head,7.35));
+  let rr=0; if(s2) rr=L(0,460,oC(sg(t,3.75,4.6)))*(1-outk);
+  if(t>=B.conv&&t<B.out6+.9){ // dots converge into the red disc of shot 6
+    rr=t<B.out6?L(0,460,oC(sg(t,B.conv+.55,B.cut6))):L(460,1300,iO(sg(t,B.out6,B.out6+.8)));}
+  disc($('rcirc'),rr);
+  show($('y1984'),s2?sg(t,4.0,4.7)*L(.16,.32,sg(t,B.arrow,6.3))*(1-outk):0,L(9,2,sg(t,B.arrow,6.3))+outk*12,`translateY(${-30*sg(t,3.7,7.6)}px)`);
+  if(s2){const k=oC(sg(t,B.helm,4.9)); show($('helmet'),k*(1-outk),(1-k)*14+L(0,5,iO(sg(t,B.arrow,6.3)))+outk*14,`translateX(-50%) scale(${L(.93,1,k)+.03*sg(t,4.9,7.6)})`);} else show($('helmet'),0);
+  const ar=$('arrow'); const ak=oC(sg(t,B.arrow,6.5)); ar.style.strokeDasharray='430'; ar.style.strokeDashoffset=430*(1-ak); ar.style.opacity=s2?(1-sg(t,B.head,B.head+.2)):0;
+  words($('t2'),'O começo.',4.5,t,{size:80,top:250,out:6.6});
+  // arrow head -> square -> fills to dark
+  const sq=$('sq');
+  if(t>=5.5&&t<8.05){let x,y,s,rot,rad=6;
+    if(t<B.head){x=CX;y=170-ak*0;s=L(0,64,ak);rot=45;}
+    else if(t<B.sqFill){const k=iO(sg(t,B.head,B.sqFill));x=CX;y=L(170,CY,k);s=L(64,220,k);rot=L(45,0,k);}
+    else{const k=iO(sg(t,B.sqFill,8.05));x=CX;y=CY;s=L(220,2300,k);rot=0;rad=L(6,0,k);}
+    sq.style.display='block';sq.style.width=sq.style.height=s+'px';sq.style.left=(x-s/2)+'px';sq.style.top=(y-s/2)+'px';sq.style.transform=`rotate(${rot}deg)`;sq.style.borderRadius=rad+'px';sq.style.background=t<B.sqFill?'#141414':DARK;
+    if(t<B.head){sq.style.clipPath='polygon(0 0,100% 0,0 100%)';}else{sq.style.clipPath=`polygon(0 0,100% 0,${100*sg(t,B.head,B.head+.3)}% ${100*sg(t,B.head,B.head+.3)}%,0 100%)`;}
+  } else sq.style.display='none';
+  // ---- shot 3: "3" titles ----
+  {const k=oC(sg(t,B.three,8.6)), ko=iO(sg(t,B.melt,11.4)); show($('three'),(t>=B.three&&t<11.5)?k*(1-ko):0,(1-k)*20+ko*16,`translateY(${(1-k)*60-20*sg(t,8.6,11)}px)`);}
+  let tr='';
+  if(t>=8.7&&t<B.melt+.35){for(let i=0;i<3;i++){const k=oC(sg(t,B.tr[i],B.tr[i]+.45)); if(k<=0)continue; const melt=sg(t,B.melt,B.melt+.35);
+    tr+=`<g opacity="${1-melt}">${trophy(TX[i],L(TY-260,TY,k),.9)}<text x="${TX[i]}" y="${TY+130}" text-anchor="middle" font-family="P" font-weight="800" font-size="52" fill="#fff" opacity="${k}">${YRS[i]}</text></g>`;}}
+  $('troph').innerHTML=tr;
+  words($('t3'),'títulos mundiais.',10.0,t,{size:84,color:'#fff',top:1640,out:10.9});
+  // ---- shot 4: ring 41 ----
+  const ringOn=t>=B.ring-.05&&t<B.dots+.05;
+  const rk=oC(sg(t,B.ring,B.ringEnd));
+  $('ring').style.strokeDasharray=2199; $('ring').style.strokeDashoffset=2199*(1-rk); $('ring').style.opacity=ringOn?1:0;
+  $('ringbg').style.opacity=ringOn?sg(t,11.6,12.1):0;
+  // ---- dots (shots 5 -> 6) ----
+  let dd='';
+  if(t>=B.dots&&t<B.cut6){const rot=(t-B.dots)*9, cr=t<B.conv?350:L(350,0,iC(sg(t,B.conv,B.conv+.75)));
+    for(let i=0;i<65;i++){const a=(i/65*360+rot-90)*Math.PI/180;
+      const lit=t<B.dotsLit?1:sg(t,B.dotsLit+i*.034,B.dotsLit+i*.034+.12);
+      const col=t<B.dotsLit+.01?RED:(lit>0.5?RED:'#34343a');
+      const r=t<B.dotsLit?L(22,12,sg(t,B.dots,B.dots+.4)):12+lit*4*(1-sg(t,B.dotsLit+i*.034+.12,B.dotsLit+i*.034+.5));
+      dd+=`<circle cx="${CX+cr*Math.cos(a)}" cy="${CY+cr*Math.sin(a)}" r="${r}" fill="${col}"/>`;}}
+  $('dots').innerHTML=dd;
+  // number in the middle
+  const num=$('num');
+  if(t>=B.ring&&t<B.dots+.4){const n=Math.round(41*rk), fo=iO(sg(t,B.dots,B.dots+.4)); num.textContent=n; num.style.color='#141414'; show(num,sg(t,B.ring,B.ring+.3)*(1-fo),fo*14,null);}
+  else if(t>=B.dotsLit-.3&&t<B.conv+.3){const n=Math.min(65,Math.max(0,Math.round((t-B.dotsLit)/.034))); num.textContent=n; num.style.color='#fff'; const fo=iO(sg(t,B.conv-.1,B.conv+.3)); show(num,sg(t,B.dotsLit-.3,B.dotsLit)*(1-fo),fo*14,null);}
+  else show(num,0);
+  if(t<B.dots) words($('t2'),t<7?'O começo.':'vitórias.',t<7?4.5:12.4,t,{size:84,top:t<7?250:1440,out:t<7?6.6:B.dots});
+  if(t>=B.dots&&t<21) words($('t2'),'pole positions.',17.0,t,{size:84,color:'#fff',top:1440,out:B.conv});
+  // ---- shot 6: Senna + word, focus swap ----
+  const s6=t>=B.cut6-.3&&t<B.out6+.6;
+  const ok=oC(sg(t,B.cut6,22.3)), oo=iO(sg(t,B.out6,B.out6+.45)), sw=iO(sg(t,B.swap,B.swap+.7));
+  show($('oculos'),s6?ok*(1-oo):0,(1-ok)*14+sw*7+oo*14,`translateX(-50%) scale(${L(.94,1,ok)+.03*sg(t,22.3,25.2)})`);
+  show($('wSENNA'),s6?oC(sg(t,B.cut6+.2,22.4))*(1-oo):0,L(7,0,sw)+oo*14,`translateY(${-24*sg(t,21.5,25.5)}px)`);
+  show($('wSENNAo'),s6?oC(sg(t,B.cut6+.2,22.4))*(1-oo)*L(1,.35,sw):0,L(7,0,sw)+oo*14,`translateY(${-24*sg(t,21.5,25.5)}px)`);
+  if(t>=21) words($('t3'),'O Rei de Mônaco.',22.5,t,{size:84,top:250,out:B.out6});
+  if(t>=21) words($('t1'),'6 vitórias nas ruas de Mônaco.',23.0,t,{size:46,weight:500,color:'#555',top:360,out:B.out6});
+  // ---- shot 7: pill search ----
+  const pill=$('pill');
+  if(t>=B.pill-.05){const k=oC(sg(t,B.pill,B.pill+.35)), k2=iO(sg(t,B.pill+.3,B.pill+.9));
+    const h=L(0,130,k), w=Math.max(h,L(130,860,k2));
+    pill.style.display='flex';pill.style.width=w+'px';pill.style.height=h+'px';pill.style.left=(CX-w/2)+'px';pill.style.top=(CY-h/2)+'px';pill.style.borderRadius=(h/2)+'px';
+    const txt='Senna Fanpage', n=Math.floor(sg(t,B.type,B.type+1.4)*txt.length+.0001); $('typed').textContent=txt.slice(0,n);
+    $('typed').style.opacity=k2; $('caret').style.opacity=(t<B.type||t>B.click)?(Math.floor(t*2.2)%2?0:1)*k2:1;
+  } else pill.style.display='none';
+  if(t>=26) words($('t2'),'Siga a página.',B.click+.15,t,{size:50,weight:500,color:'#fff',top:1070});
+  if(t>=26&&t<28) {$('t1').innerHTML='';$('t3').innerHTML='';}
+};
+window.EVENTS=[[.42,'soft_whoosh',.5],[B.drop,'js_pop1',.7],[.6,'low_whoosh',.45],[B.txt1,'js_tick',.35],[B.grow2,'cinematic_whoosh',.5],[B.helm,'glass_shine',.4],[B.arrow,'js_smooth_whoosh',.35],[B.head,'swoosh',.45],[B.sqFill,'low_slow_whoosh',.5],[B.three,'js_pop2',.6],
+ [B.tr[0],'click5_1',.6],[B.tr[1],'click5_2',.6],[B.tr[2],'click5_3',.6],[B.melt,'js_granular',.5],[B.ring,'ratchet_run',.35],[B.dots,'js_smooth_whoosh',.45],[B.dotsLit,'digital_counting',.3],[B.conv,'riser_metallic',.35],[B.cut6,'glass_shine',.45],[B.swap,'lens_adjust',.5],[B.out6,'cinematic_whoosh',.5],[B.pill,'js_pop1',.55],[B.type,'js_typing',.5],[B.click,'mouse_click',.6]];
+document.fonts.ready.then(()=>{const q=new URLSearchParams(location.search);renderAt(+(q.get('t')||0));window.ready=true;});
+</script></body></html>
