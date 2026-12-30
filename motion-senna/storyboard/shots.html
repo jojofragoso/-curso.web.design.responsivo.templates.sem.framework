@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(../assets/fonts/poppins-800.woff2);font-weight:800}
+@font-face{font-family:P;src:url(../assets/fonts/poppins-500.woff2);font-weight:500}
+body{margin:0} .s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:P;background:#f4f2ee}
+.red{background:#e3261b}.blk{background:#0d0d0f}
+.c{position:absolute;border-radius:50%}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;white-space:nowrap;letter-spacing:-.03em;line-height:.85}
+.cut{position:absolute;left:50%;transform:translateX(-50%);bottom:0}
+.lab{position:absolute;left:0;right:0;text-align:center;font-weight:800;color:#141414}
+.sm{position:absolute;left:0;right:0;text-align:center;font-weight:500;letter-spacing:.2em;color:#666;font-size:34px}
+</style></head><body>
+<div class="s red" id="s1"><div class="c" style="width:420px;height:420px;left:330px;top:750px;background:#f4f2ee"></div>
+ <div class="lab" style="top:1260px;color:#fff;font-size:96px">Ayrton Senna.</div></div>
+<div class="s" id="s2"><div class="big" style="top:330px;font-size:430px;color:#141414;opacity:.18;filter:blur(8px)">1984</div>
+ <div class="c" style="width:900px;height:900px;left:90px;top:640px;background:#e3261b"></div>
+ <img class="cut" src="../assets/capacete_1984.png" style="height:1500px">
+ <div class="lab" style="top:250px;font-size:80px">O começo.</div></div>
+<div class="s blk" id="s3"><div class="big" style="top:420px;font-size:1100px;color:#e3261b">3</div>
+ <div class="lab" style="top:1400px;color:#fff;font-size:80px">títulos mundiais.</div>
+ <div class="sm" style="top:1530px;color:#aaa">1988 · 1990 · 1991</div></div>
+<div class="s" id="s4"><svg style="position:absolute;left:140px;top:560px" width="800" height="800"><circle cx="400" cy="400" r="350" fill="none" stroke="#ddd" stroke-width="40"/><circle cx="400" cy="400" r="350" fill="none" stroke="#e3261b" stroke-width="40" stroke-dasharray="1650 2200" transform="rotate(-90 400 400)"/></svg>
+ <div class="big" style="top:800px;font-size:300px;color:#141414">41</div><div class="lab" style="top:1440px;font-size:80px">vitórias.</div></div>
+<div class="s blk" id="s5"><svg style="position:absolute;left:140px;top:560px" width="800" height="800" id="dots"></svg>
+ <div class="big" style="top:800px;font-size:300px;color:#fff">65</div><div class="lab" style="top:1440px;color:#fff;font-size:80px">pole positions.</div></div>
+<div class="s" id="s6"><div class="big" style="top:560px;font-size:380px;color:#e3261b;opacity:.9">MÔNACO</div>
+ <img class="cut" src="../assets/aceno_trofeu_albert.png" style="height:1350px"><div class="big" style="top:560px;font-size:380px;color:transparent;-webkit-text-stroke:5px #e3261b">MÔNACO</div>
+ <div class="lab" style="top:250px;font-size:80px">6 vitórias em Mônaco.</div></div>
+<div class="s red" id="s7"><div style="position:absolute;left:120px;top:900px;width:840px;height:130px;border-radius:65px;background:#fff;display:flex;align-items:center;padding-left:60px;box-sizing:border-box;font-size:60px;font-weight:800;color:#141414">Senna Fanpage<span style="width:5px;height:70px;background:#e3261b;margin-left:8px"></span></div>
+ <div class="lab" style="top:1120px;color:#fff;font-size:44px;font-weight:500">Siga a página.</div></div>
+<script>let d='';for(let i=0;i<65;i++){const a=i/65*2*Math.PI-Math.PI/2;d+=`<circle cx="${400+350*Math.cos(a)}" cy="${400+350*Math.sin(a)}" r="12" fill="${i<65?'#e3261b':'#333'}"/>`}document.getElementById('dots').innerHTML=d</script>
+</body></html>
