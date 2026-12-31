@@ -206,7 +206,7 @@ def main():
     # níveis pedidos pelo usuário: narração da Band 100, narração (MP3) 50, música 30
     R = 0.16
     gv = gv / act_rms(gv) * R
-    vg = 0.5 * R / act_rms(voice); voice = voice * vg
+    vg = 0.5 * 1.3 * R / act_rms(voice); voice = voice * vg   # usuário: narração +30%
     mus = music_bed(n, None, ev) * (0.3 * R)
     mix = (voice + gv + (bed * 2.2 + fx) * (np.abs(voice).max() / 0.9))[:, None] + mus
     pk = np.abs(mix).max()
