@@ -27,7 +27,7 @@ window.SCENES = [
     fx: [{ t: "big", text: "12.12.2021", center: true, y: 60, size: 250, at: 0 }] },
   { w: 12, tr: "depth", em: [15, 16], focus: { word: "HAMILTON", wordSize: 300, wordAt: 12, a: HAMC(960, 960) } },
   { w: 17, tr: "depth", em: [17, 18, 24], full: C8(39.4, { z0: 1.0, z1: 1.1 }),
-    fx: [{ t: "big", text: "7×", center: true, y: 60, size: 400, at: 17, cls: "red" }] },
+    fx: [{ t: "big", text: "7×", center: true, y: 60, size: 400, at: 17, }] },
   { w: 26, em: [27, 29], full: C2(19.6) },
   { w: 33, tr: "depth", em: [35, 36], focus: { word: "VERSTAPPEN", wordSize: 270, wordAt: 33, a: MAX(960, 960) } },
   { w: 37, tr: "depth", em: [37, 39, 45], full: C2(3.0), cuts: [{ at: 41, ...C2(5.9) }],
@@ -53,7 +53,7 @@ window.SCENES = [
   { w: 116, tr: "black", em: [119, 120], full: C11(0.3, { z0: 1.1, z1: 1.0 }),
     fx: [{ t: "big", text: "ABU DHABI", center: true, y: 60, size: 280, at: 119 }] },
   { w: 121, em: [122], full: C11(1.5) },
-  { w: 124, tr: "depth", subs: true, em: [126, 134], focus: { word: "369,5", word2: "369,5", red2: true, wordSize: 360, wordAt: 124, swap: 129,
+  { w: 124, tr: "depth", subs: true, em: [126, 134], focus: { word: "369,5", word2: "369,5", wordSize: 360, wordAt: 124, swap: 129,
       a: HAM(700, 1350), b: MAX(1200, 560) } },
 
   // ---------------------------------------------------------------- a largada
@@ -67,7 +67,7 @@ window.SCENES = [
   // ---------------------------------------------------------------- Sergio Pérez
   { w: 163, tr: "depth", em: [166, 167, 172], full: BD(100.6) },
   { w: 173, tr: "depth", em: [173, 174], full: BD(106.4, { z0: 1.1, z1: 1.0 }),
-    fx: [{ t: "big", text: "PÉREZ", center: true, y: 60, size: 380, at: 173, cls: "red" },
+    fx: [{ t: "big", text: "PÉREZ", center: true, y: 60, size: 380, at: 173, },
          { t: "name", text: "Sergio Pérez", sub: "companheiro de Max na Red Bull", atT: 0.4 }] },
   { w: 179, em: [179, 185], full: BD(113.0) },
   { w: 187, em: [187, 190, 194], full: BD(150.0), cuts: [{ at: 193, ...BD(181.0) }] },
