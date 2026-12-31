@@ -52,9 +52,9 @@ window.SCENES = [
   // ---------------------------------------------------------------- Abu Dhabi: empatados
   { w: 116, tr: "black", em: [119, 120], full: C11(0.3, { z0: 1.1, z1: 1.0 }),
     fx: [{ t: "big", text: "ABU DHABI", center: true, y: 130, size: 280, at: 119 }] },
-  { w: 121, em: [122], full: C11(1.5) },
-  { w: 124, tr: "depth", subs: true, em: [126, 134], focus: { word: "369,5", word2: "369,5", wordSize: 360, wordAt: 124, swap: 129,
-      a: HAM(700, 1350), b: MAX(1200, 560) } },
+  { w: 121, em: [122, 126, 134], subsLow: true, full: C11(1.5, { dark: 0.35 }), cuts: [{ at: 126, ...C11(4.0, { dark: 0.35 }) }],
+    fx: [{ t: "panel", y: 430, at: 121, until: 135, title: "ANTES DA ÚLTIMA CORRIDA", rows: [
+      { pos: "1", name: "Max Verstappen", val: 369.5, from: 300 }, { pos: "1", name: "Lewis Hamilton", val: 369.5, from: 300 }] }] },
 
   // ---------------------------------------------------------------- a largada
   { w: 135, tr: "depth", em: [138], full: BD(0.4), fx: [{ t: "big", text: "POLE", center: true, y: 130, size: 330, at: 137 }] },
@@ -80,19 +80,23 @@ window.SCENES = [
   // ---------------------------------------------------------------- Latifi, safety car, pneus
   { w: 215, tr: "depth", em: [216, 218, 219], full: BD(209.4, { speed: 0.7 }),
     fx: [{ t: "big", text: "5 VOLTAS", center: true, y: 130, size: 300, at: 215 }] },
-  { w: 220, em: [222, 223], full: BD(216.0) },
+  { w: 220, em: [222, 223], subsLow: true, full: BD(216.0), fx: [{ t: "panel", kind: "badge", y: 190, at: 220, sub: "VOLTA 53", big: "SAFETY CAR" }] },
   { w: 224, tr: "depth", em: [228, 234, 235], full: BD(227.0) },
   { w: 236, em: [236, 241, 242], full: BD(252.0) },
   { w: 243, tr: "depth", em: [252, 253], full: BD(276.0, { car: false }) },
   { w: 254, em: [255, 256], full: BD(294.0, { car: false }) },
-  { w: 257, tr: "depth", subs: true, em: [258, 261, 264], focus: { word: "1 VOLTA", wordSize: 330, wordAt: 257, swap: 262,
+  { w: 257, tr: "depth", subsLow: true, em: [258, 261], full: BD(294.0, { car: false, dark: 0.35 }),
+    fx: [{ t: "panel", kind: "vs", y: 420, at: 257, title: "PNEUS NA ÚLTIMA VOLTA", cols: [
+      { name: "VERSTAPPEN", big: "NOVOS", sub: "macios, recém-trocados", hl: true }, { name: "HAMILTON", big: "44 voltas", sub: "duros, gastos" }] }] },
+  { w: 262, tr: "depth", subs: true, em: [263, 264], focus: { word: "1 VOLTA", wordSize: 330, wordAt: 262, swap: 264,
       a: HAMC(700, 1350), b: MAX(1200, 560) } },
 
   // ---------------------------------------------------------------- a última volta (Band)
   { w: 267, p: 3, tr: "cut", full: BD(340.1, { mute: true, sync: true }),
     cuts: [{ dt: 6.2, f: "bd", src: 357.0, mute: true, sync: true, car: true }, { dt: 17.4, f: "bd", src: 416.2, mute: true, sync: true, car: true },
            { dt: 29.6, f: "bd", src: 434.2, mute: true, sync: true, car: true }],
-    fx: [{ t: "name", text: "Narração da Band", sub: "a última volta", atT: 0.2 }, { t: "cap", items: "BAND3" }] },
+    fx: [{ t: "name", text: "Narração da Band", sub: "a última volta", atT: 0.2 }, { t: "cap", items: "BAND3" },
+         { t: "panel", kind: "badge", y: 180, atT: 123.2, untilT: 129.0, sub: "VOLTA", big: "58 / 58" }] },
 
   // ---------------------------------------------------------------- a virada da música: campeão
   { w: 267, p: 4, tr: "cut", full: BD(448.2, { car: false, speed: 0.75, z0: 1.12, z1: 1.0 }),
@@ -100,7 +104,10 @@ window.SCENES = [
   // ---------------------------------------------------------------- campeão
   { w: 267, tr: "depth", em: [267, 268, 270, 272, 274], rack: { photo: "max_trofeu_2021", r: 430,
       pts: [{ x: 0.58, y: 0.3, z: 1.12 }, { at: 271, x: 0.25, y: 0.1, z: 1.2, dur: 0.9 }] } },
-  { w: 276, em: [277, 278], full: BD(462.0, { car: false }) },
+  { w: 273, tr: "depth", subsLow: true, em: [277, 278], full: BD(462.0, { car: false, dark: 0.35 }),
+    fx: [{ t: "panel", y: 430, at: 273, title: "CLASSIFICAÇÃO FINAL · 2021", rows: [
+      { pos: "1", name: "Max Verstappen", val: 395.5, from: 369.5, hl: true }, { pos: "2", name: "Lewis Hamilton", val: 387.5, from: 369.5 },
+      { pos: "3", name: "Valtteri Bottas", val: 226, dec: 0 }] }] },
   { w: 281, tr: "depth", em: [284, 285, 286], full: C11(20.9, { gray: true }) },
   { w: 289, em: [296, 297, 299], full: BD(276.0, { gray: true, car: false }) },
   { w: 300, tr: "depth", em: [304, 307, 316], full: C2(25.6), beats: { every: 2, list: [C2(27.3), C2(39.3), C2(44.0), C2(47.5), C2(49.3), C2(52.3), C2(54.4)] } },

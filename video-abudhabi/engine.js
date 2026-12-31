@@ -149,6 +149,47 @@
       if (b.to != null) e.innerHTML = Math.round(lerp(b.from, b.to, eo((t - t0) / cd))) + (b.suffix || "");
     });
   }
+  // painel minimalista de motion graphic: tabela (rows), duelo (vs) ou selo (badge). Vidro escuro, linhas finas,
+  // linhas entram uma a uma saindo do desfoque, números contam.
+  function buildPanel(parent, P, s) {
+    const fmt = (v, d) => v.toFixed(d).replace(".", ",");
+    const e = el("div", "panel " + (P.kind || "rows"), parent);
+    if (P.y != null) e.style.top = P.y + "px";
+    if (P.title) el("div", "ptitle", e, P.title);
+    const t0 = at(P, s.start), t1 = until(P, s.end + 0.05); ev(t0, "swish");
+    let parts = [];
+    if (P.kind === "vs") {
+      const row = el("div", "pvs", e);
+      P.cols.forEach((c, j) => {
+        if (j) el("div", "pmid", row, "×");
+        const col = el("div", "pcol" + (c.hl ? " hl" : ""), row, `<em>${c.name}</em><b>${c.big}</b><i>${c.sub}</i>`);
+        parts.push({ e: col, t: t0 + 0.25 + j * 0.35 }); ev(t0 + 0.25 + j * 0.35, "click");
+      });
+    } else if (P.kind === "badge") {
+      const b = el("div", "pbadge", e, `<i>${P.sub || ""}</i><b>${P.big}</b>`); parts.push({ e: b, t: t0 + 0.1 });
+    } else {
+      P.rows.forEach((r, j) => {
+        const row = el("div", "prow" + (r.hl ? " hl" : ""), e, `<span class="pp">${r.pos}</span><span class="pn">${r.name}</span><span class="pv"></span>`);
+        const tt = t0 + 0.3 + j * 0.28; ev(tt, "click");
+        parts.push({ e: row, t: tt, v: row.querySelector(".pv"), r });
+        if (r.from != null) for (let i = 1; i <= 10; i++) ev(tt + 0.2 + 1.2 * Math.pow(i / 10, 0.7), "tick");
+      });
+    }
+    s.up.push((t) => {
+      if (t < t0 - 0.01 || t > t1 + 0.35) { e.style.display = "none"; return; }
+      e.style.display = "block";
+      const q = eo(clamp((t - t0) / 0.45)), out = clamp((t - t1) / 0.3);
+      e.style.opacity = (clamp((t - t0) / 0.3) * (1 - out)).toFixed(3);
+      e.style.transform = `translate(-50%, -50%) scale(${(lerp(0.92, 1, q) + 0.008 * (t - t0) + out * 0.04).toFixed(4)})`;
+      e.style.filter = q < 1 || out > 0 ? `blur(${((1 - q) * 16 + out * 12).toFixed(1)}px)` : "none";
+      parts.forEach((p) => {
+        const k = eo(clamp((t - p.t) / 0.4));
+        p.e.style.opacity = k.toFixed(3); p.e.style.transform = `translateY(${((1 - k) * 30).toFixed(1)}px)`;
+        p.e.style.filter = k < 1 ? `blur(${((1 - k) * 10).toFixed(1)}px)` : "none";
+        if (p.v) { const r = p.r, d = r.dec ?? 1, v = r.from != null ? lerp(r.from, r.val, eo(clamp((t - p.t - 0.2) / 1.3))) : r.val; p.v.textContent = fmt(v, d); }
+      });
+    });
+  }
   function buildBracket(parent, b, s) {
     const e = el("div", "bracket " + (b.cls || ""), parent, "<i></i><i></i><i></i><i></i>" + (b.label ? `<b>${b.label}</b>` : ""));
     const keys = (b.keys || [b]).map((k) => Object.assign({ tt: at(k, at(b, s.start)) }, k));
@@ -371,6 +412,7 @@
       if (fx.t === "stack") buildStack(s.layer, fx, s);
       else if (fx.t === "big") buildBig(s.layer, fx, s);
       else if (fx.t === "name") buildName(s.layer, fx, s);
+      else if (fx.t === "panel") buildPanel(s.layer, fx, s);
       else if (fx.t === "bracket") buildBracket(s.layer, fx, s);
       else if (fx.t === "black") { const e = el("div", "black", s.layer), t0 = at(fx, s.start), dd = fx.dur || 0.8; s.up.push((t) => { e.style.opacity = eio((t - t0) / dd).toFixed(3); }); }
       else if (fx.t === "shake") { ev(at(fx, s.start), "impact_soft"); }
