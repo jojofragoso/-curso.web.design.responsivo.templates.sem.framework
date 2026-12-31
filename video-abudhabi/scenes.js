@@ -24,40 +24,40 @@ window.SCENES = [
 
   // ---------------------------------------------------------------- abertura
   { w: 0, tr: "depth", em: [5, 6, 8], full: BD(359.0, { z0: 1.12, z1: 1.0 }),
-    fx: [{ t: "big", text: "12.12.2021", center: true, y: 60, size: 250, at: 0 }] },
+    fx: [{ t: "big", text: "12.12.2021", center: true, y: 130, size: 250, at: 0 }] },
   { w: 12, tr: "depth", em: [15, 16], focus: { word: "HAMILTON", wordSize: 300, wordAt: 12, a: HAMC(960, 960) } },
   { w: 17, tr: "depth", em: [17, 18, 24], full: C8(39.4, { z0: 1.0, z1: 1.1 }),
-    fx: [{ t: "big", text: "7×", center: true, y: 60, size: 400, at: 17, }] },
+    fx: [{ t: "big", text: "7×", center: true, y: 130, size: 400, at: 17, }] },
   { w: 26, em: [27, 29], full: C2(19.6) },
   { w: 33, tr: "depth", em: [35, 36], focus: { word: "VERSTAPPEN", wordSize: 270, wordAt: 33, a: MAX(960, 960) } },
   { w: 37, tr: "depth", em: [37, 39, 45], full: C2(3.0), cuts: [{ at: 41, ...C2(5.9) }],
-    fx: [{ t: "big", text: "24", center: true, y: 60, size: 400, at: 37 }] },
+    fx: [{ t: "big", text: "24", center: true, y: 130, size: 400, at: 37 }] },
   { w: 46, tr: "depth", em: [48, 53, 55], full: C2(1.7), beats: { list: [C2(2.8), C2(4.8), C2(6.9), C2(8.6), C2(10.3), C2(13.7)] } },
 
   // ---------------------------------------------------------------- Silverstone
   { w: 56, tr: "depth", em: [57, 63], full: C4(26.9, { z0: 1.0, z1: 1.1 }),
-    fx: [{ t: "big", text: "SILVERSTONE", center: true, y: 60, size: 230, at: 56 }] },
+    fx: [{ t: "big", text: "SILVERSTONE", center: true, y: 130, size: 230, at: 56 }] },
   { w: 66, em: [67, 70], full: C4(32.8, { speed: 0.6 }), fx: [{ t: "shake", at: 68 }] },
   { w: 75, em: [76], full: C2(15.4) },
 
   // ---------------------------------------------------------------- Monza
   { w: 77, tr: "depth", em: [78, 85], full: C2(34.2, { speed: 0.5, z0: 1.12, z1: 1.0 }),
-    fx: [{ t: "big", text: "MONZA", center: true, y: 60, size: 330, at: 77 }] },
+    fx: [{ t: "big", text: "MONZA", center: true, y: 130, size: 330, at: 77 }] },
   { w: 90, em: [91, 92], full: C2(34.5, { speed: 0.35, freeze: 91 }) },
 
   // ---------------------------------------------------------------- Brasil
-  { w: 95, tr: "depth", em: [96], full: C2(30.8), fx: [{ t: "big", text: "BRASIL", center: true, y: 60, size: 330, at: 95 }] },
+  { w: 95, tr: "depth", em: [96], full: C2(30.8), fx: [{ t: "big", text: "BRASIL", center: true, y: 130, size: 330, at: 95 }] },
   { w: 104, em: [104, 109, 112], full: C2(42.6), cuts: [{ at: 108, ...C2(43.8) }] },
 
   // ---------------------------------------------------------------- Abu Dhabi: empatados
   { w: 116, tr: "black", em: [119, 120], full: C11(0.3, { z0: 1.1, z1: 1.0 }),
-    fx: [{ t: "big", text: "ABU DHABI", center: true, y: 60, size: 280, at: 119 }] },
+    fx: [{ t: "big", text: "ABU DHABI", center: true, y: 130, size: 280, at: 119 }] },
   { w: 121, em: [122], full: C11(1.5) },
   { w: 124, tr: "depth", subs: true, em: [126, 134], focus: { word: "369,5", word2: "369,5", wordSize: 360, wordAt: 124, swap: 129,
       a: HAM(700, 1350), b: MAX(1200, 560) } },
 
   // ---------------------------------------------------------------- a largada
-  { w: 135, tr: "depth", em: [138], full: BD(0.4), fx: [{ t: "big", text: "POLE", center: true, y: 60, size: 330, at: 137 }] },
+  { w: 135, tr: "depth", em: [138], full: BD(0.4), fx: [{ t: "big", text: "POLE", center: true, y: 130, size: 330, at: 137 }] },
   { w: 139, em: [142, 147, 149], full: BD(2.6), cuts: [{ at: 145, ...BD(9.0) }] },
   { w: 150, p: 1, tr: "cut", full: BD(5.6, { mute: true, sync: true }),
     fx: [{ t: "name", text: "Narração da Band", sub: "a largada", atT: 0.2 }, { t: "cap", items: "BAND1" }] },
@@ -67,7 +67,7 @@ window.SCENES = [
   // ---------------------------------------------------------------- Sergio Pérez
   { w: 163, tr: "depth", em: [166, 167, 172], full: BD(100.6) },
   { w: 173, tr: "depth", em: [173, 174], full: BD(106.4, { z0: 1.1, z1: 1.0 }),
-    fx: [{ t: "big", text: "PÉREZ", center: true, y: 60, size: 380, at: 173, },
+    fx: [{ t: "big", text: "PÉREZ", center: true, y: 130, size: 380, at: 173, },
          { t: "name", text: "Sergio Pérez", sub: "companheiro de Max na Red Bull", atT: 0.4 }] },
   { w: 179, em: [179, 185], full: BD(113.0) },
   { w: 187, em: [187, 190, 194], full: BD(150.0), cuts: [{ at: 193, ...BD(181.0) }] },
@@ -79,7 +79,7 @@ window.SCENES = [
 
   // ---------------------------------------------------------------- Latifi, safety car, pneus
   { w: 215, tr: "depth", em: [216, 218, 219], full: BD(209.4, { speed: 0.7 }),
-    fx: [{ t: "big", text: "5 VOLTAS", center: true, y: 60, size: 300, at: 215 }] },
+    fx: [{ t: "big", text: "5 VOLTAS", center: true, y: 130, size: 300, at: 215 }] },
   { w: 220, em: [222, 223], full: BD(216.0) },
   { w: 224, tr: "depth", em: [228, 234, 235], full: BD(227.0) },
   { w: 236, em: [236, 241, 242], full: BD(252.0) },
