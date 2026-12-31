@@ -11,3 +11,9 @@
 - clip11: última volta em Abu Dhabi com narração em inglês ("And it's going Dutch in 2021!" ~0:26–0:35). Marca do TikTok "ALEF1" e tela final do TikTok: cortar.
 - clip12: colagem do Pinterest; só a foto do Max em pé no carro (salva em fotos/max_em_cima_do_carro.jpg; macacão de 2022+).
 - Fotos de 2021: hamilton_capacete_mao_peito, hamilton_jeddah_serio, max_trofeu_2021. As outras são de anos depois.
+- corrida_band.mp4 (8:09, 1080p): corrida resumida com narração da Band. Trechos para pausas na narração:
+  1) largada 5,6–14,6 s "largou bem Hamilton... toma a ponta"
+  2) Pérez 126,6–131,6 s "Pérez está ajudando demais ao Max... uma obra linda" e 189,6–196,6 s "que manobra espetacular de defesa... lutando contra os dois carros da Red Bull"
+  3) última volta 340–368 s "é a volta final... momento decisivo... Verstappen toma a ponta na última volta"
+  4) bandeirada 416–441 s "Max Verstappen... o mundo tem o novo campeão mundial... campeão mundial 2021"
+  Final do arquivo (8:00+) tem tela do YouTube e CapCut: cortar.
