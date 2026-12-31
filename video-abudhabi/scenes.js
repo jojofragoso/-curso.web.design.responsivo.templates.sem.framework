@@ -94,6 +94,9 @@ window.SCENES = [
            { dt: 29.6, f: "bd", src: 434.2, mute: true, sync: true, car: true }],
     fx: [{ t: "name", text: "Narração da Band", sub: "a última volta", atT: 0.2 }, { t: "cap", items: "BAND3" }] },
 
+  // ---------------------------------------------------------------- a virada da música: campeão
+  { w: 267, p: 4, tr: "cut", full: BD(448.2, { car: false, speed: 0.75, z0: 1.12, z1: 1.0 }),
+    fx: [{ t: "big", text: "CAMPEÃO", center: true, y: 130, size: 330, atT: 159.85 }] },
   // ---------------------------------------------------------------- campeão
   { w: 267, tr: "depth", em: [267, 268, 270, 272, 274], rack: { photo: "max_trofeu_2021", r: 430,
       pts: [{ x: 0.58, y: 0.3, z: 1.12 }, { at: 271, x: 0.25, y: 0.1, z: 1.2, dur: 0.9 }] } },
@@ -101,7 +104,7 @@ window.SCENES = [
   { w: 281, tr: "depth", em: [284, 285, 286], full: C11(20.9, { gray: true }) },
   { w: 289, em: [296, 297, 299], full: BD(276.0, { gray: true, car: false }) },
   { w: 300, tr: "depth", em: [304, 307, 316], full: C2(25.6), beats: { every: 2, list: [C2(27.3), C2(39.3), C2(44.0), C2(47.5), C2(49.3), C2(52.3), C2(54.4)] } },
-  { w: 317, tr: "depth", em: [320, 323, 327], full: BD(449.0, { car: false }) },
+  { w: 317, tr: "depth", em: [320, 323, 327], full: BD(452.0, { car: false }) },
   { w: 328, tr: "depth", subs: true, em: [329, 336], focus: { word: "RIVAIS", wordSize: 400, wordAt: 328, swap: 333,
       a: MAXT(700, 1350), b: HAM(1200, 560) } },
   { w: 337, end: true },

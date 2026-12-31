@@ -18,7 +18,9 @@ PAUSAS = [
     (150, "band", BAND, [(5.6, 9.0)]),                                    # "largou bem Hamilton... toma a ponta"
     (197, "band", BAND, [(126.6, 5.2), (189.6, 7.2)]),                    # "Pérez está ajudando demais ao Max..."
     (267, "band", BAND, [(340.1, 6.2), (357.0, 11.2), (416.2, 12.2), (434.2, 7.2)]),   # a última volta e a bandeirada
+    (267, "musica", None, [(0, 3.0)]),     # voz e Band param: entra cheia a parte mais forte da música ("Crawlin' back to you")
 ]
+DROP = 185.4   # segundo da música onde começa o refrão forte; cai no início da pausa "musica"
 PAUSAS = [(w, sum(d for _, d in segs), tipo, arq, segs) for w, tipo, arq, segs in PAUSAS]
 orig = json.loads((HERE / "timing_orig.json").read_text())
 W = orig["words"]
@@ -42,7 +44,8 @@ novo = []
 for i, x in enumerate(W):
     s = sum(P[1] for P in PAUSAS if i >= P[0])
     novo.append({**x, "s": round(x["s"] + s, 3), "e": round(x["e"] + s, 3)})
-out = {**orig, "words": novo, "duration": round(orig["duration"] + desl, 3), "pauses": info}
+mt = next(p["t"] for p in info if p["tipo"] == "musica")
+out = {**orig, "words": novo, "duration": round(orig["duration"] + desl, 3), "pauses": info, "music_offset": round(DROP - mt, 3)}
 (HERE / "timing.json").write_text(json.dumps(out, ensure_ascii=False))
 (HERE / "timing.js").write_text("window.TIMING=" + json.dumps(out, ensure_ascii=False) + ";")
 (HERE / "build").mkdir(exist_ok=True)

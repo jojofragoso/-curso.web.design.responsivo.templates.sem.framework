@@ -160,11 +160,11 @@ def music_bed(n, sp, events):
     off = int(json.loads((HERE / "timing.json").read_text()).get("music_offset", 0) * SR); Y = Y[off:]
     m = np.zeros((n, 2)); k = min(n, len(Y)); m[:k] = Y[:k]
     # abafada só no começo (intro + primeira frase); no 1º Galvão a música "cai" e segue normal até o fim
-    drop = next(p["t"] for p in P if p["tipo"] == "galvao")
+    drop = P[0]["t"] + P[0]["dur"]        # abafada só no gancho do rádio
     clean = np.ones(n); clean[: int(drop * SR)] = 0; gal = np.zeros(n); vir = np.zeros(n)
     for p in P:
         i0, i1 = int(p["t"] * SR), min(n, int((p["t"] + p["dur"]) * SR))
-        if p["tipo"] == "galvao": gal[i0:i1] = 1
+        if p["tipo"] in ("band", "radio"): gal[i0:i1] = 1
         if p["tipo"] in ("musica", "orig"): vir[i0:i1] = 1
     def smooth(x, a): k = int(a * SR); return np.convolve(x, np.ones(k) / k, mode="same")
     cl = np.clip(smooth(clean, 0.12), 0, 1); cl = np.maximum(cl, clean)        # abre seco no tempo forte
@@ -179,7 +179,7 @@ def music_bed(n, sp, events):
             if 0 <= i < n: pump[i:j] = np.minimum(pump[i:j], env[: j - i])
     fin = np.ones(n); k = int((n / SR - 3.0) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
     vl = np.clip(smooth(vir, 0.2), 0, 1)
-    g = (1 - MUSIC["duck"] * np.clip(sp, 0, 1) * (1 - 0.7 * vl)) * (1 - 0.45 * gl) * (0.85 + 0.25 * vl)
+    g = (1 - MUSIC["duck"] * np.clip(sp, 0, 1) * (1 - 0.7 * vl)) * (1 - 0.6 * gl) * (0.85 + 0.25 * vl)
     return m * (g * pump * fin * MUSIC["gain"])[:, None]
 
 
@@ -187,6 +187,7 @@ def galvao(n):
     """O som original nas pausas: o rádio da Red Bull e a narração da Band (pausas.py), mesmo nível da voz."""
     out = np.zeros(n)
     for p in json.loads((HERE / "build/pausas.json").read_text()):
+        if not p["file"]: continue
         t = p["t"]
         for src, d in p["segs"]:
             x = load_audio(HERE / p["file"], src, d)
