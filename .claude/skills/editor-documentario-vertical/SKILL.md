@@ -232,6 +232,19 @@ O usuário dá autonomia total para tratar a música: tom, volume, cortes. Recei
 - Batimento cardíaco: usar um gravado (biblioteca Epidemic Sound pelo conector Higgsfield) — precisa do site
   `pdn.epidemicsound.com` liberado no ambiente. Nunca sintetizar.
 
+## Volumes e música (pedido do usuário no vídeo de Abu Dhabi 2021)
+
+- **Níveis fixos:** música **30**, narração do MP3 **50**, narração original do vídeo (Band, Galvão, rádio) **100**.
+  A música fica num volume constante o vídeo inteiro, também por baixo das narrações (dá emoção). Não abaixe nem
+  abafe a música sob a voz, só no gancho de abertura.
+- **A parte mais forte da música cai no momento mais forte da corrida** (ex.: a ultrapassagem da última volta).
+  O usuário manda print da letra para indicar o trecho; ache o segundo com transcrição da música + energia.
+- **Legenda da narração sempre, do começo ao fim.** Cuidado: a camada `.subs` precisa de z-index acima de todas as
+  cenas (as cenas ganham z = 2 + índice; com mais de 38 cenas a legenda sumia).
+- Cards de dados: card translúcido escuro (o usuário gosta), com entrada e saída animadas (nasce de uma linha fina,
+  abre, balança de leve; fecha de volta numa linha). Números com espaço no lugar da vírgula ("395 5").
+  Sem bandeiras, sem tabela da transmissão.
+
 ## Final do vídeo
 
 Tela escura com barra de busca digitando **"Senna Fanpage"** (com som de digitação e clique).
