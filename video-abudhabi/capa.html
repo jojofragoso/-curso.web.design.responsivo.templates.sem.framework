@@ -3,28 +3,27 @@
 @font-face { font-family: P; src: url(assets/fonts/poppins-500.woff2); font-weight: 500; }
 body { margin: 0; background: #888; }
 .c { position: relative; overflow: hidden; font-family: P; background: #f5f4f1; }
-.cut { position: absolute; bottom: 0; filter: drop-shadow(0 20px 40px rgba(0,0,0,.18)); }
-.card { position: absolute; left: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff;
-  background: rgba(14,14,16,.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255,255,255,.25); border-radius: 26px; box-shadow: 0 24px 70px rgba(0,0,0,.3); }
-.card b { display: block; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
-.card i { display: block; font-style: normal; font-weight: 500; letter-spacing: .18em; opacity: .75; }
+.cut { position: absolute; filter: drop-shadow(0 18px 36px rgba(0,0,0,.16)); }
+.t { position: absolute; left: 0; right: 0; transform: translateY(-50%); text-align: center; z-index: 5; }
+.t b { display: block; font-weight: 800; color: #e3261b; letter-spacing: -.02em; line-height: 1.0; text-transform: uppercase;
+  -webkit-text-stroke: .045em #fff; paint-order: stroke fill; filter: drop-shadow(0 6px 18px rgba(0,0,0,.25)); }
+.t i { display: inline-block; font-style: normal; font-weight: 800; letter-spacing: .14em; color: #fff; background: #141414; padding: .25em .7em; }
 #yt { width: 1280px; height: 720px; }
-#yt .ham { height: 690px; left: -40px; } #yt .max { height: 720px; right: -10px; }
-#yt .card { top: 470px; padding: 30px 44px; } #yt .card b { font-size: 56px; } #yt .card i { font-size: 22px; margin-bottom: 12px; }
+#yt .ham { height:640px;left:155px;top:109px } #yt .max { height:1059px;left:564px;top:-212px }
+#yt .t { top: 500px; } #yt .t b { font-size: 82px; } #yt .t i { font-size: 22px; margin-bottom: 14px; }
 #tt { width: 1080px; height: 1920px; }
-#tt .ham { height: 1320px; left: -200px; } #tt .max { height: 1480px; right: -110px; }
-#tt .card { top: 1330px; padding: 44px 56px; width: 760px; } #tt .card b { font-size: 84px; } #tt .card i { font-size: 30px; margin-bottom: 18px; }
+#tt .ham { height:1230px;left:464px;top:688px } #tt .max { height:2034px;left:-343px;top:71px }
+#tt .t { top: 1330px; } #tt .t b { font-size: 112px; } #tt .t i { font-size: 32px; margin-bottom: 20px; }
 </style></head><body>
 <div class="c" id="yt">
   <img class="cut ham" src="assets/fotos/focus/hamilton_jeddah_serio.png">
   <img class="cut max" src="assets/fotos/focus/max_trofeu_2021.png">
-  <div class="card"><i>ABU DHABI · 2021</i><b>A última volta<br>mais louca da história</b></div>
+  <div class="t"><i>ABU DHABI · 2021</i><b>A última volta<br>mais louca da história</b></div>
 </div>
 <div style="height:40px"></div>
 <div class="c" id="tt">
   <img class="cut ham" src="assets/fotos/focus/hamilton_jeddah_serio.png">
   <img class="cut max" src="assets/fotos/focus/max_trofeu_2021.png">
-  <div class="card"><i>ABU DHABI · 2021</i><b>A última volta mais louca da história</b></div>
+  <div class="t"><i>ABU DHABI · 2021</i><b>A última volta<br>mais louca<br>da história</b></div>
 </div>
 </body></html>
