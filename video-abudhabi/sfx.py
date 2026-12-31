@@ -45,11 +45,15 @@ MAPA = {
     "flash": (["camera_flash", "lens_capture"], 0.26, "start"),
     "glitch":      (["glitch"], 0.25, "start"),
     "draw": (["js_pop1", "js_pop2", "papel_2"], 0.22, "start"),
+    "mg_line":     (["js_scifi2", "js_granular", "js_smooth_whoosh"], 0.20, "start"),
+    "mg_wipe":     (["js_short_whoosh", "quick_whoosh"], 0.22, "peak"),
+    "mg_pop":      (["js_pop1", "js_pop2", "js_tick"], 0.24, "start"),
+    "mg_digits":   (["digital_counting2", "digits"], 0.20, "start"),
     "beatcut": (["js_short_whoosh", "quick_whoosh", "short_whoosh", "whoosh_c", "short_whoosh_b", "short_whoosh2"], 0.30, "peak"),
     "sub":         (["js_tick", "js_tick2", "js_pop1", "js_pop2", "click5_1", "click5_3"], 0.16, "start"),
     "type":        ([f"itap_{i}" for i in range(8)] + [f"key_{i:02d}" for i in range(6)], 0.24, "start"),
 }
-MIN_GAP = {"sub": 0.22, "pop": 0.6, "tick": 0.05, "rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
+MIN_GAP = {"mg_line": 0.12, "mg_pop": 0.08, "mg_wipe": 0.3, "mg_digits": 1.0, "sub": 0.22, "pop": 0.6, "tick": 0.05, "rise": 3.0, "rise_short": 1.0, "shine": 1.2, "swish": 0.6, "cut": 0.25, "impact": 0.45, "impact_soft": 0.5,
            "beep": 1.0, "type": 0.07, "hit": 0.9, "whoosh": 0.35, "heavy": 2.0, "open": 2.0, "intro": 5.0, "flash": 0.3, "draw": 0.8}
 PRIORIDADE_BAIXA = {"impact", "impact_soft", "type", "tick", "swish"}
 # "open" chega junto do "rise_short" da transição: o riser termina no instante da abertura
