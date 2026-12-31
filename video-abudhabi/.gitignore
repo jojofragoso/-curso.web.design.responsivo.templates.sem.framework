@@ -1,0 +1,7 @@
+assets/
+build/
+*.mp4
+*.mov
+*.jpg
+photos.js
+__pycache__/
