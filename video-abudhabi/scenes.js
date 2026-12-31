@@ -98,9 +98,6 @@ window.SCENES = [
     fx: [{ t: "name", text: "Narração da Band", sub: "a última volta", atT: 0.2 }, { t: "cap", items: "BAND3" },
          { t: "panel", kind: "badge", y: 180, atT: 123.2, untilT: 129.0, sub: "VOLTA", big: "58 / 58" }] },
 
-  // ---------------------------------------------------------------- a virada da música: campeão
-  { w: 267, p: 4, tr: "cut", full: BD(448.2, { car: false, speed: 0.75, z0: 1.12, z1: 1.0 }),
-    fx: [{ t: "big", text: "CAMPEÃO", center: true, y: 130, size: 330, atT: 159.85 }] },
   // ---------------------------------------------------------------- campeão
   { w: 267, tr: "depth", em: [267, 268, 270, 272, 274], rack: { photo: "max_trofeu_2021", r: 430,
       pts: [{ x: 0.58, y: 0.3, z: 1.12 }, { at: 271, x: 0.25, y: 0.1, z: 1.2, dur: 0.9 }] } },

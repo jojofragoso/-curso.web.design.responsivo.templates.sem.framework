@@ -152,39 +152,24 @@ MUSIC = {"file": "assets/musica/musica.wav", "gain": 0.95, "duck": 0.55}
 
 
 def music_bed(n, sp, events):
-    """Música corrida do começo ao fim (sem cortes): abafada sob a voz, abre limpa e cheia nas viradas (pausas
-    "musica"), baixa e abafada sob o Galvão; o volume respira um pouco nos cortes."""
+    """Música corrida do começo ao fim, sem cortes e num volume constante (o usuário: música 30, narração 50, Band 100).
+    Só o gancho do rádio fica abafado; o refrão forte cai na ultrapassagem da última volta (music_offset, pausas.py)."""
     f = HERE / MUSIC["file"]
     if not f.exists(): return np.zeros((n, 2))
     P = json.loads((HERE / "build/pausas.json").read_text())
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-af", "aresample=48000:resampler=soxr",
                           "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     Y = np.frombuffer(raw, np.float32).astype(np.float64).reshape(-1, 2)
-    Y = Y / (np.sqrt((Y[int(20 * SR):int(100 * SR)] ** 2).mean()) + 1e-9) * 0.085
     off = int(json.loads((HERE / "timing.json").read_text()).get("music_offset", 0) * SR); Y = Y[off:]
     m = np.zeros((n, 2)); k = min(n, len(Y)); m[:k] = Y[:k]
-    # abafada só no começo (intro + primeira frase); no 1º Galvão a música "cai" e segue normal até o fim
-    drop = P[0]["t"] + P[0]["dur"]        # abafada só no gancho do rádio
-    clean = np.ones(n); clean[: int(drop * SR)] = 0; gal = np.zeros(n); vir = np.zeros(n)
-    for p in P:
-        i0, i1 = int(p["t"] * SR), min(n, int((p["t"] + p["dur"]) * SR))
-        if p["tipo"] in ("band", "radio"): gal[i0:i1] = 1
-        if p["tipo"] in ("musica", "orig"): vir[i0:i1] = 1
-    def smooth(x, a): k = int(a * SR); return np.convolve(x, np.ones(k) / k, mode="same")
-    cl = np.clip(smooth(clean, 0.12), 0, 1); cl = np.maximum(cl, clean)        # abre seco no tempo forte
-    gl = np.clip(smooth(gal, 0.4), 0, 1)
-    lp = np.stack([sosfilt(butter(4, 700, "lowpass", fs=SR, output="sos"), m[:, c]) for c in (0, 1)], 1) * 2.0
-    mu = 1 - cl
-    m = m * (1 - mu)[:, None] + lp * mu[:, None]
-    pump = np.ones(n); rel = int(0.3 * SR); env = 1 - 0.1 * np.exp(-np.arange(rel) / (0.1 * SR))
-    for e in events:
-        if e["k"] in ("cut", "whip", "whoosh", "flash"):
-            i = int((e["t"] + 0.02) * SR); j = min(n, i + rel)
-            if 0 <= i < n: pump[i:j] = np.minimum(pump[i:j], env[: j - i])
+    m = m / (np.sqrt((m ** 2).mean()) + 1e-9)            # RMS 1; o nível final é aplicado em main()
+    drop = P[0]["t"] + P[0]["dur"]
+    clean = np.ones(n); clean[: int(drop * SR)] = 0
+    k = int(0.3 * SR); cl = np.clip(np.convolve(clean, np.ones(k) / k, mode="same"), 0, 1)
+    lp = np.stack([sosfilt(butter(4, 700, "lowpass", fs=SR, output="sos"), m[:, c]) for c in (0, 1)], 1) * 1.6
+    m = m * cl[:, None] + lp * (1 - cl)[:, None]
     fin = np.ones(n); k = int((n / SR - 3.0) * SR); fin[k:] = np.linspace(1, 0, n - k) ** 1.4
-    vl = np.clip(smooth(vir, 0.2), 0, 1)
-    g = (1 - MUSIC["duck"] * np.clip(sp, 0, 1) * (1 - 0.7 * vl)) * (1 - 0.6 * gl) * (0.85 + 0.25 * vl)
-    return m * (g * pump * fin * MUSIC["gain"])[:, None]
+    return m * fin[:, None]
 
 
 def galvao(n):
@@ -213,16 +198,17 @@ def main():
     bed = place_source(ev, n)
     voice = load_audio(HERE / "assets/narracao_pausas.wav")
     voice = np.pad(voice, (0, max(0, n - len(voice))))[:n]
-    voice = voice / (np.abs(voice).max() + 1e-9) * 0.9
     gv = galvao(n)
-    both = voice + gv
-    win = int(SR * 0.08)
-    lvl = np.sqrt(np.convolve(both ** 2, np.ones(win) / win, mode="same"))
-    sp = np.clip(lvl / (lvl.max() * 0.3 + 1e-9), 0, 1)
-    sp = np.convolve(sp, np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
-    duck_fx = 1 - 0.2 * sp
-    mus = music_bed(n, sp, ev)
-    mix = (voice + gv * 0.95 + (bed * 2.2 + fx) * duck_fx)[:, None] + mus
+    def act_rms(x):                                   # RMS só onde há fala
+        win = int(SR * 0.05); e = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, mode="same"))
+        on = e > e.max() * 0.08
+        return np.sqrt((x[on] ** 2).mean()) + 1e-9
+    # níveis pedidos pelo usuário: narração da Band 100, narração (MP3) 50, música 30
+    R = 0.16
+    gv = gv / act_rms(gv) * R
+    vg = 0.5 * R / act_rms(voice); voice = voice * vg
+    mus = music_bed(n, None, ev) * (0.3 * R)
+    mix = (voice + gv + (bed * 2.2 + fx) * (np.abs(voice).max() / 0.9))[:, None] + mus
     pk = np.abs(mix).max()
     if pk > 0.97: mix = mix * (0.97 / pk)
     out = HERE / "build/audio.wav"
