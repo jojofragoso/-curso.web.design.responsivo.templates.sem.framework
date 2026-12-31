@@ -23,21 +23,20 @@ window.SCENES = [
     fx: [{ t: "name", text: "Rádio da Red Bull", sub: "Abu Dhabi, 12 de dezembro de 2021", atT: 0.2 }, { t: "cap", items: "RADIO" }] },
 
   // ---------------------------------------------------------------- abertura
-  { w: 0, tr: "depth", em: [5, 6, 8], full: BD(359.0, { z0: 1.12, z1: 1.0 }),
-    fx: [{ t: "big", text: "12.12.2021", center: true, y: 130, size: 250, at: 0 }] },
+  { w: 0, tr: "depth", em: [5, 6, 8], full: BD(359.0, { z0: 1.12, z1: 1.0 }) },
   { w: 12, tr: "depth", em: [15, 16], focus: { word: "HAMILTON", wordSize: 300, wordAt: 12, a: HAMC(960, 960) } },
   { w: 17, tr: "depth", em: [17, 18, 24], full: C8(39.4, { z0: 1.0, z1: 1.1 }),
     fx: [{ t: "big", text: "7×", center: true, y: 130, size: 400, at: 17, }] },
   { w: 26, em: [27, 29], full: C2(19.6) },
   { w: 33, tr: "depth", em: [35, 36], focus: { word: "VERSTAPPEN", wordSize: 270, wordAt: 33, a: MAX(960, 960) } },
-  { w: 37, tr: "depth", em: [37, 39, 45], full: C2(3.0), cuts: [{ at: 41, ...C2(5.9) }],
+  { w: 37, tr: "depth", em: [37, 39, 45], full: C2(3.0), cuts: [{ at: 41, ...C2(49.3) }, { at: 44, ...C2(52.05, { speed: 0.35 }) }],
     fx: [{ t: "big", text: "24", center: true, y: 130, size: 400, at: 37 }] },
   { w: 46, tr: "depth", em: [48, 53, 55], full: C2(1.7), beats: { list: [C2(2.8), C2(4.8), C2(6.9), C2(8.6), C2(10.3), C2(13.7)] } },
 
   // ---------------------------------------------------------------- Silverstone
   { w: 56, tr: "depth", em: [57, 63], full: C4(26.9, { z0: 1.0, z1: 1.1 }),
     fx: [{ t: "big", text: "SILVERSTONE", center: true, y: 130, size: 230, at: 56 }] },
-  { w: 66, em: [67, 70], full: C4(32.8, { speed: 0.6 }), fx: [{ t: "shake", at: 68 }] },
+  { w: 66, em: [67, 70], full: C2(16.3, { speed: 0.6 }), fx: [{ t: "shake", at: 68 }] },
   { w: 75, em: [76], full: C2(15.4) },
 
   // ---------------------------------------------------------------- Monza
@@ -46,7 +45,7 @@ window.SCENES = [
   { w: 90, em: [91, 92], full: C2(34.5, { speed: 0.35, freeze: 91 }) },
 
   // ---------------------------------------------------------------- Brasil
-  { w: 95, tr: "depth", em: [96], full: C2(30.8), fx: [{ t: "big", text: "BRASIL", center: true, y: 130, size: 330, at: 95 }] },
+  { w: 95, tr: "depth", em: [96], full: C2(30.6, { speed: 0.45 }), fx: [{ t: "big", text: "BRASIL", center: true, y: 130, size: 330, at: 95 }] },
   { w: 104, em: [104, 109, 112], full: C2(42.6), cuts: [{ at: 108, ...C2(43.8) }] },
 
   // ---------------------------------------------------------------- Abu Dhabi: empatados
