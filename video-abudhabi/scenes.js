@@ -7,11 +7,12 @@ window.FILES = {
   "c4":  { "path": "assets/clipes/clip04.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
   "c8":  { "path": "assets/clipes/clip08.mp4", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
   "c11": { "path": "assets/clipes/clip11.mov", "crop": [0.07, 0.07, 0.93, 0.86], "h": 1080 },
+  "m13": { "path": "assets/clipes/clip13_monza.mp4", "crop": [0.19, 0.36, 1.0, 0.6], "h": 1080 },
   "bd":  { "path": "assets/clipes/corrida_band.mp4", "crop": [0.17, 0.11, 0.87, 0.81], "h": 1080 }
 };
 
 const M = (f) => (src, o) => Object.assign({ f, src, z0: 1.07, z1: 1.0, car: true }, o || {});
-const C2 = M("c2"), C4 = M("c4"), C8 = M("c8"), C11 = M("c11"), BD = M("bd");
+const C13 = M("m13"), C2 = M("c2"), C4 = M("c4"), C8 = M("c8"), C11 = M("c11"), BD = M("bd");
 const HAM = (xf, xb) => ({ name: "hamilton_jeddah_serio", ar: 0.565, xf, xb });
 const HAMC = (xf, xb) => ({ name: "hamilton_capacete_mao_peito", ar: 0.6, xf, xb });
 const MAX = (xf, xb) => ({ name: "max_capacete_dedo", ar: 0.603, xf, xb });
@@ -40,9 +41,9 @@ window.SCENES = [
   { w: 75, em: [76], full: C2(15.4) },
 
   // ---------------------------------------------------------------- Monza
-  { w: 77, tr: "depth", em: [78, 85], full: C2(34.2, { speed: 0.5, z0: 1.12, z1: 1.0 }),
+  { w: 77, tr: "depth", em: [78, 85], full: C13(12.7, { speed: 0.55, z0: 1.12, z1: 1.0 }), cuts: [{ at: 83, ...C13(23.6, { speed: 0.6 }) }],
     fx: [{ t: "big", text: "MONZA", center: true, y: 130, size: 330, at: 77 }] },
-  { w: 90, em: [91, 92], full: C2(34.5, { speed: 0.35, freeze: 91 }) },
+  { w: 90, em: [91, 92], full: C13(25.2, { speed: 0.4, z0: 1.0, z1: 1.12 }) },
 
   // ---------------------------------------------------------------- Brasil
   { w: 95, tr: "depth", em: [96], full: C2(30.6, { speed: 0.45 }), fx: [{ t: "big", text: "BRASIL", center: true, y: 130, size: 330, at: 95 }] },
@@ -104,8 +105,8 @@ window.SCENES = [
     fx: [{ t: "panel", y: 430, at: 273, title: "CLASSIFICAÇÃO FINAL · 2021", rows: [
       { pos: "1", name: "Max Verstappen", val: 395.5, from: 369.5, hl: true }, { pos: "2", name: "Lewis Hamilton", val: 387.5, from: 369.5 },
       { pos: "3", name: "Valtteri Bottas", val: 226, dec: 0 }] }] },
-  { w: 281, tr: "depth", em: [284, 285, 286], full: C11(20.9, { gray: true }) },
-  { w: 289, em: [296, 297, 299], full: BD(276.0, { gray: true, car: false }) },
+  { w: 281, tr: "depth", em: [284, 285, 286], full: C2(1.7, { gray: true }), beats: { every: 2, list: [C2(5.9, { gray: true }), C2(10.2, { gray: true }), C2(24.9, { gray: true }), C2(42.6, { gray: true })] } },
+  { w: 289, em: [296, 297, 299], full: C2(47.4, { gray: true }), beats: { every: 2, list: [C2(53.0, { gray: true }), C2(54.6, { gray: true }), C2(36.2, { gray: true })] } },
   { w: 300, tr: "depth", em: [304, 307, 316], full: C2(25.6), beats: { every: 2, list: [C2(27.3), C2(39.3), C2(44.0), C2(47.5), C2(49.3), C2(52.3), C2(54.4)] } },
   { w: 317, tr: "depth", em: [320, 323, 327], full: BD(452.0, { car: false }) },
   { w: 328, tr: "depth", subs: true, em: [329, 336], focus: { word: "RIVAIS", wordSize: 400, wordAt: 328, swap: 333,
