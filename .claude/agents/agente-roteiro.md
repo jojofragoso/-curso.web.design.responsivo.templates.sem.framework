@@ -42,6 +42,7 @@ Cada vídeo começa com você.
   6. reflexão com o narrador;
   7. legado;
   8. frase final que define a pessoa.
+- **Tom de conversa explicativa, nunca de cena dramática** (correção do usuário no 1º vídeo). O narrador conversa com o público e explica o porquê das coisas, como quem conta uma história numa roda de amigos. Use frases completas e encadeadas ("e isso explica…", "só que…", "e talvez seja por isso que…"). Proibido: frases-soco de uma ou duas palavras em sequência ("Cabeça. Gol."), narração de lance como locutor de TV, perguntas de suspense ("E quem sobe?"), exclamações e sensacionalismo. A emoção vem da reflexão sobre o que o fato significa, não da encenação do momento.
 - Duração de cerca de 2 min (280 a 320 palavras), salvo pedido diferente.
 - Frases curtas, cortáveis em cartões de 2 a 5 palavras. Pode repetir uma expressão para dar ênfase.
 - **Linguagem do povo, natural, como o usuário falando**: português do Brasil do dia a dia ("ele nunca se contentou", "o cara", "pra", "tá ligado?" com moderação). Nada de frase rebuscada, metáfora pomposa ou cara de texto de IA: sem "em um mundo onde", "jornada", "verdadeiro legado", "inspiração para gerações", "não apenas… mas também", "é aqui que", travessões e listas de três adjetivos. Emoção vem dos fatos e do ritmo, não de adjetivos.
@@ -49,4 +50,4 @@ Cada vídeo começa com você.
 - Cada vídeo pede um tom: superação (esperança), tragédia (tristeza contida), glória (euforia), caráter (admiração). Ajuste ao tema.
 
 ## Aprendizados (atualizado a cada vídeo)
-Nenhum ainda.
+- 2027-01-01, Ronaldo Angelim (teste): o usuário reprovou o roteiro por soar sensacionalista e "de filme" (frases-soco, narração de lance, suspense). A regra do tom de conversa explicativa entrou no estilo acima. A frase-gancho pedida pelo usuário ("Eu não tenho vaidade. Minha vaidade é jogar no Flamengo.") entra como ele pedir, mesmo sem fonte confirmada: quando o usuário manda incluir, avise uma vez e depois obedeça.
