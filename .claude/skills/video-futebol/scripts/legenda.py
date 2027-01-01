@@ -50,7 +50,7 @@ def main(src, dst):
     tit = d.get("titulo")
     if tit:
         # o nome ocupa a largura: nomes longos diminuem a fonte para caber (RONALDO = tamanho cheio)
-        fs = round(330 * min(1.0, 7.5 / max(1, len(tit['nome']))))
+        fs = round(330 * min(1.0, 8.8 / max(1, len(tit["nome"]))))
         ty = round(960 - fs * 0.17); sy = round(ty + fs * 0.47)
         out.append(f"Dialogue: 1,{ts(tit['t0'])},{ts(tit['t1'])},Titulo,,0,0,0,,{{\\pos(540,{ty})\\fs{fs}\\fad(120,200)}}{tit['nome']}\n")
         if tit.get("subtitulo"):
