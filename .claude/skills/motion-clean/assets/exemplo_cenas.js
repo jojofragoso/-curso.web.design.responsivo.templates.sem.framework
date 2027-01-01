@@ -61,8 +61,8 @@ add(25.8,26.86,{blobs:{seed:59},draw:(L,t)=>{line(t,[['coisa',25.84]],W/2,860,{s
 /* 18 – não inventa com viajar ou gasto extra (toggles desligando) */
 add(26.86,30.7,{theme:'dark',blobs:{seed:61,theme:'dark'},props:(L,t)=>{prop('globo',{x:W/2-230,y:560,s:.9,ry:t});prop('moeda',{x:W/2+230,y:560,s:1.1,ry:t*2.5})},
  draw:(L,t)=>{line(t,[['E',26.88],['é',27.3],['isso,',27.48],['não',27.76],['inventa',27.9,{k:'serifI',s:110}],['com',28.32]],W/2,930,{s:72,c:C.white});
-  chip(W/2,1150,'viajar',{k:pg(t,28.48,.3),s:64,w:620,theme:'dark'});toggle(W/2+210,1150,1-pg(t,28.8,.3),{s:.8});line(t,[['ou',29.1],['fazer',29.46]],W/2,1330,{s:72,c:C.white});
-  chip(W/2,1480,'gasto extra',{k:pg(t,29.7,.3),s:64,w:620,theme:'dark'});toggle(W/2+210,1480,1-pg(t,30.1,.3),{s:.8});line(t,[['não.',30.4,{k:'serifI',s:110}]],W/2,1700,{s:80,c:C.white})}});
+  chip(W/2,1150,'viajar',{k:pg(t,28.48,.3),s:64,w:620,theme:'dark'});if(t>28.6)toggle(W/2+210,1150,1-pg(t,28.8,.3),{s:.8});line(t,[['ou',29.1],['fazer',29.46]],W/2,1330,{s:72,c:C.white});
+  chip(W/2,1480,'gasto extra',{k:pg(t,29.7,.3),s:64,w:620,theme:'dark'});if(t>29.85)toggle(W/2+210,1480,1-pg(t,30.1,.3),{s:.8});line(t,[['não.',30.4,{k:'serifI',s:110}]],W/2,1700,{s:80,c:C.white})}});
 /* 19 – monta a sua reserva (cubos empilhando) */
 add(30.7,32.98,{blobs:{seed:67},props:(L,t)=>{for(let i=0;i<6;i++){const k=eOut(pg(t,31.9+i*.12,.35));prop('cubo',{id:i+20,x:W/2-240+(i%3)*240,y:lerp(-300,820-Math.floor(i/3)*230,k),s:.95,ry:(1-k)*2,color:i%2?C.ink:'#efeff2'})}},
  draw:(L,t)=>{line(t,[['Se',30.76],['você',30.88],['não',31.04],['tem',31.2],['reserva,',31.3,{k:'serifI',s:96}]],W/2,300,{s:76});big(t,'monta',31.9,1400,{k:'black',s:250});line(t,[['a',32.04],['sua',32.12],['reserva',32.24,{k:'serifI',s:120,mark:C.marker}]],W/2,1560,{s:90})}});
