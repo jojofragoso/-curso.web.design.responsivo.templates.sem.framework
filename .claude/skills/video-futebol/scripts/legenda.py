@@ -49,9 +49,12 @@ def main(src, dst):
     out = [HEADER]
     tit = d.get("titulo")
     if tit:
-        out.append(f"Dialogue: 1,{ts(tit['t0'])},{ts(tit['t1'])},Titulo,,0,0,0,,{{\\pos(540,915)\\fad(120,200)}}{tit['nome']}\n")
+        # o nome ocupa a largura: nomes longos diminuem a fonte para caber (RONALDO = tamanho cheio)
+        fs = round(330 * min(1.0, 7.5 / max(1, len(tit['nome']))))
+        ty = round(960 - fs * 0.17); sy = round(ty + fs * 0.47)
+        out.append(f"Dialogue: 1,{ts(tit['t0'])},{ts(tit['t1'])},Titulo,,0,0,0,,{{\\pos(540,{ty})\\fs{fs}\\fad(120,200)}}{tit['nome']}\n")
         if tit.get("subtitulo"):
-            out.append(f"Dialogue: 1,{ts(tit['t0'])},{ts(tit['t1'])},Subtitulo,,0,0,0,,{{\\pos(540,1060)\\fax-0.18\\frz1.5\\fad(120,200)}}{tit['subtitulo']}\n")
+            out.append(f"Dialogue: 1,{ts(tit['t0'])},{ts(tit['t1'])},Subtitulo,,0,0,0,,{{\\pos(540,{sy})\\fs{round(90 * max(0.72, fs / 330))}\\fax-0.18\\frz1.5\\fad(120,200)}}{tit['subtitulo']}\n")
     for f in d.get("falas", []):
         # a fala não aparece por cima do cartão de título
         if tit and f["t0"] < tit["t1"] and f["t1"] > tit["t0"]:
