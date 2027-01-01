@@ -11,3 +11,4 @@ Uma entrada por vídeo: data, título, o que funcionou, o que o usuário pediu p
 - **Técnico**: a granulação do grade deixa o arquivo enorme com CRF 18 (175 MB para 33 s). A exportação agora usa taxa de bits fixa de 14 a 16 Mbps (58 MB).
 - **Nomes longos no título** ("RONALDO ANGELIM") estouravam a largura. O `legenda.py` agora ajusta o tamanho da fonte pelo número de letras.
 - **Pausa do título** (o usuário mostrou o vídeo "BARÇA" do mesmo criador): o narrador para, a música sobe e o título aparece; depois a narração volta. Medido: pausa de 7,7 s e música +11 dB. Aplicado na versão 2 do teste (pausa de 5,5 s depois de "Ronaldo Angelim"). Na mixagem, a normalização final virou linear para não achatar a subida, e a música é salva em WAV float para não estourar.
+- **Volume da música sob a voz**: o usuário pediu +10% durante a narração; o ganho passou de -17 para -16,2 dB e virou o padrão.

@@ -40,6 +40,7 @@ Use somente música e efeitos livres de direitos, gerados, ou fornecidos pelo us
 - Receita: `scripts/mix.sh` (ducking com sidechain, voz a -16 LUFS antes da soma e saída em cerca de -14 LUFS / -1 dBTP). Para o pico do título, automatize o volume da música (por exemplo, `volume` com `enable='between(t,5,10)'`) antes do mix.
 
 ## Aprendizados (atualizado a cada vídeo)
+- **Preferência do usuário**: a música por baixo da narração fica em **-16,2 dB** no `mix.sh` (o usuário pediu +10% em cima de -17 dB). A subida da pausa do título continua no mesmo nível absoluto (fator de cerca de 4,4x sobre essa base).
 - **Regra fixa (referência Barça/United)**: na pausa do título a narração para de 5 a 8 s e a música sobe para uns 6 a 8 dB acima do nível da fala. Depois desce de novo, com rampas de 0,4 a 0,5 s. Use `pausa_titulo.sh` e a automação de volume em WAV float.
 - **Regra fixa (pedido do usuário)**: o momento mais forte da música cai exatamente quando o narrador apresenta o jogador (o nome no cartão de título). Não é no gol nem no clímax. Quando o usuário informar o pico da música (por exemplo, "1:16"), corte a música com início = pico − tempo da apresentação na narração.
 - O usuário pode mandar a própria música, às vezes dentro de um vídeo. Extraia o áudio com `ffmpeg -vn` e use a trilha dele.
