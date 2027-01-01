@@ -34,3 +34,6 @@ Use somente música e efeitos livres de direitos, gerados, ou fornecidos pelo us
 
 ## Estilo de referência
 Pendente: preencher depois de analisar o vídeo de referência do usuário (tipo de trilha, BPM, quando a música entra e sai, quais efeitos ele usa e com que frequência).
+
+## Aprendizados (atualizado a cada vídeo)
+Nenhum ainda.

@@ -32,3 +32,6 @@ Use material fornecido pelo usuário, banco de imagens livre de direitos ou cena
 
 ## Estilo de referência
 Pendente: preencher depois de analisar o vídeo de referência do usuário (legenda: fonte, cor, tamanho, posição, animação e palavras por vez; ritmo médio de corte; tipos de transição; uso de foto versus vídeo).
+
+## Aprendizados (atualizado a cada vídeo)
+Nenhum ainda.

@@ -28,3 +28,6 @@ Você é o agente de imagem e finalização da página de histórias emocionante
 
 ## Estilo de referência
 Pendente: preencher depois de analisar o vídeo de referência do usuário (temperatura de cor, contraste, saturação, granulação, vinheta, barras, efeitos de luz).
+
+## Aprendizados (atualizado a cada vídeo)
+Nenhum ainda.
