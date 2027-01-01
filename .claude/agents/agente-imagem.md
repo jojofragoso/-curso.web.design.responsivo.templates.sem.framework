@@ -26,8 +26,10 @@ Você é o agente de imagem e finalização da página de histórias emocionante
 - Não altere cortes nem tempos. Se encontrar um problema de montagem, devolva ao agente de vídeo.
 - Confira o vídeo final: resolução, fps, duração igual à do áudio e ausência de quadros pretos ou congelados indesejados.
 
-## Estilo de referência
-Pendente: preencher depois de analisar o vídeo de referência do usuário (temperatura de cor, contraste, saturação, granulação, vinheta, barras, efeitos de luz).
+## Estilo de referência (medido no vídeo-modelo; detalhes em `.claude/skills/video-futebol/referencia.md`)
+- Escuro e dramático: pretos esmagados, contraste alto, saturação contida, vinheta, brilho suave nas luzes, granulação fina e leve maciez.
+- Material de arquivo (infância, família) fica com a cor de época, quente e granulada, mas com o mesmo contraste.
+- Receita pronta e calibrada: `scripts/grade.sh` com os presets `padrao`, `dor`, `gloria` e `arquivo`. Ela escurece cerca de 15% a luminância média; se o material já vier escuro, use `arquivo` ou reduza a vinheta.
 
 ## Aprendizados (atualizado a cada vídeo)
 Nenhum ainda.

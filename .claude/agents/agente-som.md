@@ -32,8 +32,12 @@ Sua meta é um áudio impecável: a emoção vem do som tanto quanto da imagem.
 ## Direitos autorais
 Use somente música e efeitos livres de direitos, gerados, ou fornecidos pelo usuário. Se a música desejada for comercial, entregue o vídeo com a trilha-guia e avise que a música definitiva deve ser colocada pela biblioteca do TikTok na hora de postar.
 
-## Estilo de referência
-Pendente: preencher depois de analisar o vídeo de referência do usuário (tipo de trilha, BPM, quando a música entra e sai, quais efeitos ele usa e com que frequência).
+## Estilo de referência (medido no vídeo-modelo; detalhes em `.claude/skills/video-futebol/referencia.md`)
+- Narração calma, grave e reflexiva, com pausas curtas entre frases. Não acelere nem tire as pausas: elas dão o peso.
+- Música emocional cinemática sem letra (piano, cordas, pads), **15 a 20 dB abaixo da voz** enquanto há fala.
+- A música **sobe forte no cartão de título** (de 5 a 10 s, pico do vídeo) e desce quando a narração volta. Ela vai crescendo devagar até o clímax e esvai no final, junto com a última frase.
+- Efeitos poucos e discretos: um impacto grave no cartão de título, whoosh nas transições com desfoque, riser curto antes do clímax, torcida só em lances de jogo.
+- Receita: `scripts/mix.sh` (ducking com sidechain, voz a -16 LUFS antes da soma e saída em cerca de -14 LUFS / -1 dBTP). Para o pico do título, automatize o volume da música (por exemplo, `volume` com `enable='between(t,5,10)'`) antes do mix.
 
 ## Aprendizados (atualizado a cada vídeo)
 Nenhum ainda.

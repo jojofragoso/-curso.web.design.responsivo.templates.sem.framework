@@ -7,8 +7,11 @@ Página de histórias emocionantes e inspiradoras do futebol, em vídeos vertica
 2. **agente-video**: escolhe clipes e fotos, monta, reenquadra em 9:16 com o personagem centralizado, faz o motion graphic e a legenda central.
 3. **agente-som**: música, narração, efeitos de transição e corte, mixagem equilibrada.
 4. **agente-imagem**: qualidade, tratamento de cor cinematográfico e exportação final.
+5. **agente-revisor**: confere o vídeo final contra a referência antes da entrega.
 
-Fluxo de cada vídeo: roteiro → aprovação do usuário → narração → vídeo (montagem e lista de cortes) → som (mixagem alinhada aos cortes) → imagem (tratamento e exportação) → entrega ao usuário.
+Skill de produção: `.claude/skills/video-futebol/` (passo a passo, análise da referência em `referencia.md`, ferramentas em `scripts/` e fontes em `fonts/`). Use-a sempre que o usuário mandar um tema, uma ideia ou um MP3.
+
+Fluxo de cada vídeo: roteiro → aprovação do usuário → narração → vídeo (montagem e lista de cortes) → som (mixagem alinhada aos cortes) → imagem (tratamento e exportação) → legenda e título → revisor → entrega ao usuário.
 
 ## Regra de melhoria contínua
 Ao fim de cada vídeo:

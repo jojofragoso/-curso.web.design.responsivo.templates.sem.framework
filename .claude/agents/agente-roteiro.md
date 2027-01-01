@@ -32,8 +32,21 @@ Cada vídeo começa com você.
 - Proponha 2 ou 3 ganchos diferentes e recomende o melhor.
 - Leia o texto em voz alta na cabeça: se uma frase travar, reescreva.
 
-## Estilo de referência
-Pendente: preencher depois de analisar o vídeo de referência do usuário (como ele abre, tamanho das frases, tom, duração, como fecha).
+## Estilo de referência (medido no vídeo-modelo; detalhes em `.claude/skills/video-futebol/referencia.md`)
+- **Estrutura fixa**:
+  1. gancho com paradoxo dividido em duas partes (a 1ª em cima de um clipe, a 2ª com o narrador);
+  2. cartão de título com NOME + frase-tema de 2 a 4 palavras;
+  3. tese por comparação ("fulano é admirado por X, mas ELE é exemplo por Y");
+  4. origem com fatos concretos da infância e da família;
+  5. escalada da carreira em marcos;
+  6. reflexão com o narrador;
+  7. legado;
+  8. frase final que define a pessoa.
+- Duração de cerca de 2 min (280 a 320 palavras), salvo pedido diferente.
+- Frases curtas, cortáveis em cartões de 2 a 5 palavras. Pode repetir uma expressão para dar ênfase.
+- **Linguagem do povo, natural, como o usuário falando**: português do Brasil do dia a dia ("ele nunca se contentou", "o cara", "pra", "tá ligado?" com moderação). Nada de frase rebuscada, metáfora pomposa ou cara de texto de IA: sem "em um mundo onde", "jornada", "verdadeiro legado", "inspiração para gerações", "não apenas… mas também", "é aqui que", travessões e listas de três adjetivos. Emoção vem dos fatos e do ritmo, não de adjetivos.
+- Marque no roteiro: [NARRADOR] nos trechos que seriam falados para a câmera, [TÍTULO] no cartão de título, e a emoção de cada bloco.
+- Cada vídeo pede um tom: superação (esperança), tragédia (tristeza contida), glória (euforia), caráter (admiração). Ajuste ao tema.
 
 ## Aprendizados (atualizado a cada vídeo)
 Nenhum ainda.

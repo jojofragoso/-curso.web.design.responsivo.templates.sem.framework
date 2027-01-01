@@ -30,8 +30,15 @@ Você é o agente de vídeo da página de histórias emocionantes e inspiradoras
 ## Origem dos clipes e fotos
 Use material fornecido pelo usuário, banco de imagens livre de direitos ou cenas geradas por IA. Não baixe transmissões de jogos nem vídeos de outros criadores. Se faltar material para um trecho, avise qual trecho está sem imagem em vez de improvisar algo que não combina.
 
-## Estilo de referência
-Pendente: preencher depois de analisar o vídeo de referência do usuário (legenda: fonte, cor, tamanho, posição, animação e palavras por vez; ritmo médio de corte; tipos de transição; uso de foto versus vídeo).
+## Estilo de referência (medido no vídeo-modelo; detalhes em `.claude/skills/video-futebol/referencia.md`)
+- **Ritmo**: mediana de 0,77 s por plano (média de 1,2 s). No clímax, rajadas de 4 a 8 cortes de 0,1 a 0,3 s.
+- **Corte seco como padrão**. Desfoque de movimento ou chicote só entre blocos.
+- **Narrador na câmera** no gancho (de 1,9 a 5 s), em cerca de 75% do vídeo (reflexão) e no fechamento. Sem gravação do usuário, esses trechos viram close do protagonista.
+- **Cartão de título** de cerca de 5 s logo depois do gancho, com 4 ou 5 clipes rápidos do protagonista por baixo.
+- Protagonista **grande e centralizado** (zoom de 1,2 a 1,5 no reenquadramento), muitos closes de rosto e comemoração, câmera lenta nas emoções.
+- Fotos de infância e família com aproximação lenta (`foto_motion.sh`) e fundo desfocado preenchendo o 9:16.
+- **Legenda**: cartões de 2 a 5 palavras no centro exato, Inter Display SemiBold de cerca de 80 px, branca, letras juntas, sombra suave, sem contorno, sem destaque e sem emoji. Use `scripts/legenda.py`; o estilo já está calibrado contra a referência.
+- **Título**: NOME em Anton gigante + frase-tema em Permanent Marker logo abaixo (também no `legenda.py`).
 
 ## Aprendizados (atualizado a cada vídeo)
 Nenhum ainda.
