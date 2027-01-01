@@ -22,6 +22,7 @@ Depois leia `aprendizados.md` na raiz do projeto: são as correções de vídeos
    - Se o conector do ElevenLabs estiver disponível, gere com a voz que o usuário escolheu e registre a voz em `aprendizados.md`.
    - Senão, peça o MP3 ao usuário.
    - Não gaste créditos sem o roteiro aprovado.
+2b. **Pausa do título**: o MP3 de narração quase sempre vem corrido. Abra a pausa: `bash scripts/pausa_titulo.sh narracao.mp3 FIM_DO_GANCHO 5.5 narracao_pausa.wav` (corte logo depois da frase que apresenta o jogador, se houver). Some a pausa a todos os tempos de fala depois do corte.
 3. **Alinhamento**: `python3 scripts/alinhar.py narracao.mp3 roteiro.txt falas.json --max-palavras 4`. Gera os cartões de legenda com tempos e os tempos de cada frase.
 4. **Material visual** (`agente-video`)
    - Liste por frase qual imagem entra: clipe, foto ou narrador.
@@ -35,12 +36,12 @@ Depois leia `aprendizados.md` na raiz do projeto: são as correções de vídeos
    - Gere a lista de cortes (`cortes.json`) para o som.
 6. **Som** (`agente-som`)
    - Música emocional sem letra, livre de direitos ou do usuário.
-   - **O pico da música cai na apresentação do jogador** (cartão de título). Se o usuário disser onde está o pico, comece a música em (pico − tempo da apresentação). Suba a música ali. Efeitos só nas transições fortes.
+   - **O pico da música cai na apresentação do jogador** (cartão de título), no começo da pausa do título. Durante a pausa a música sobe cerca de 4,8x (+13,6 dB) e fica uns 6 a 8 dB acima da fala. Faça isso com automação de volume no arquivo da música, salvo em WAV float. Se o usuário disser onde está o pico, comece a música em (pico − tempo da apresentação). Suba a música ali. Efeitos só nas transições fortes.
    - Mixagem: `bash scripts/mix.sh narracao.wav musica.mp3 efeitos.wav audio_final.wav -16`.
 7. **Imagem** (`agente-imagem`)
    - `bash scripts/grade.sh montagem.mp4 tratado.mp4 padrao`. Use `dor` na infância e nas derrotas, `gloria` nos títulos e `arquivo` em fotos e vídeos antigos. Pode tratar cada trecho com um preset antes de juntar.
 8. **Legenda e título**
-   - Monte `legenda.json` com as `falas` do passo 3 e o `titulo` (NOME em maiúsculas + frase-tema curta em maiúsculas, nos tempos do cartão de título).
+   - Monte `legenda.json` com as `falas` do passo 3 e o `titulo` (NOME em maiúsculas + frase-tema curta em maiúsculas, nos tempos do cartão de título, cobrindo toda a pausa). O título pode ser o jogador ou o time.
    - `python3 scripts/legenda.py legenda.json legenda.ass`.
    - Queime com `ffmpeg -i tratado.mp4 -i audio_final.wav -vf "ass=legenda.ass:fontsdir=<pasta da skill>/fonts" -map 0:v -map 1:a -c:v libx264 -b:v 14M -maxrate 16M -bufsize 32M -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -r 30 -shortest final.mp4`.
 9. **Revisão** (`agente-revisor`): confere o vídeo final contra `referencia.md` e a lista de verificação dele. Só entregue depois de aprovado.

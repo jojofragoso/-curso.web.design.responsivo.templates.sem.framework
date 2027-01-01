@@ -41,4 +41,5 @@ Use material fornecido pelo usuário, banco de imagens livre de direitos ou cena
 - **Título**: NOME em Anton gigante + frase-tema em Permanent Marker logo abaixo (também no `legenda.py`).
 
 ## Aprendizados (atualizado a cada vídeo)
+- **Regra fixa**: a pausa do título (5 a 8 s sem narração) é coberta por 8 a 12 lances rápidos da história (de 0,5 a 0,8 s cada), com o título por cima o tempo todo.
 Nenhum ainda.

@@ -48,3 +48,10 @@ Método: quadros a 1 por segundo; detecção de cortes (filtro de cena do ffmpeg
 - Usa **fatos concretos e verificáveis** da vida do jogador (idade, cidade, família, números, títulos).
 - Termina definindo a pessoa numa frase só, que serve de lição para quem assiste.
 - Duração: cerca de 2 minutos, umas 280 a 320 palavras.
+
+## Pausa do título (confirmado num 2º vídeo do mesmo criador, "BARÇA · LA CRISIS ALREDEDOR DEL 8-2")
+- O gancho vai até uns 10 s, com o narrador na câmera no fim.
+- Em seguida **a narração para por 5 a 8 s** (7,7 s nesse vídeo; cerca de 5 s no do Ronaldo).
+- Durante a pausa entra o cartão de título sobre lances rápidos da história, e **a música sobe cerca de 11 dB** e vira a protagonista.
+- Quando a narração volta, a música desce para baixo da voz de novo.
+- O título pode ser um time (BARÇA, UNITED) e não só um jogador. A frase manuscrita pode ficar **embaixo** (UNITED / ESPIRAL DE DECADENCIA) ou **em cima** do nome (LA CRISIS ALREDEDOR DEL 8-2 / BARÇA).

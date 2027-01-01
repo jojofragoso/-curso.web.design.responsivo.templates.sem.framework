@@ -50,4 +50,5 @@ Cada vídeo começa com você.
 - Cada vídeo pede um tom: superação (esperança), tragédia (tristeza contida), glória (euforia), caráter (admiração). Ajuste ao tema.
 
 ## Aprendizados (atualizado a cada vídeo)
+- **Regra fixa**: o roteiro prevê a **pausa do título**. Depois do gancho (e da frase que apresenta o jogador ou o time, se houver), a narração para por 5 a 8 s. Marque como [PAUSA DO TÍTULO: NOME / FRASE-TEMA]. O texto para o gerador de voz não muda; a pausa é aberta na edição.
 - 2027-01-01, Ronaldo Angelim (teste): o usuário reprovou o roteiro por soar sensacionalista e "de filme" (frases-soco, narração de lance, suspense). A regra do tom de conversa explicativa entrou no estilo acima. A frase-gancho pedida pelo usuário ("Eu não tenho vaidade. Minha vaidade é jogar no Flamengo.") entra como ele pedir, mesmo sem fonte confirmada: quando o usuário manda incluir, avise uma vez e depois obedeça.
